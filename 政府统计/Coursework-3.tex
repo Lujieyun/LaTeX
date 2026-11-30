@@ -1,0 +1,436 @@
+\documentclass[UTF8,a4paper,zihao=-4,fontset=none]{ctexart}
+
+\usepackage[margin=2cm]{geometry}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\usepackage{amsmath}
+\usepackage{tabularx}
+
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.25em}
+\pagestyle{plain}
+
+% 正文：宋体
+\setCJKmainfont{Songti SC Light}
+
+% 题目和小标题：黑体
+\setCJKsansfont[AutoFakeBold=2]{Heiti SC Light}
+
+\begin{document}
+
+\section*{政府统计第三次作业}
+
+\begin{center}
+    姓名：卢洁芸 \qquad 学号：2026213102
+\end{center}
+
+\noindent{\sffamily\bfseries
+第1题：住户调查中的居民可支配收入与资金流量核算中的居民可支配收入之间的区别
+}
+
+\medskip
+\noindent{\sffamily\bfseries 区别：}
+
+\medskip
+\noindent{\sffamily\bfseries 区别一：所属统计体系和核算思路不同}
+
+\medskip
+\noindent{\sffamily\bfseries （一）住户调查中的居民可支配收入}
+
+住户调查从居民家庭出发，
+通过抽样选取住户，
+利用日记账、问卷等方式收集资料，
+并推算居民收入情况。
+
+按照收入来源，
+住户调查将居民可支配收入分为四类：
+
+\[
+\text{居民可支配收入}=\text{工资性收入}+\text{经营净收入}+\text{财产净收入}+\text{转移净收入}
+\]
+
+其中：
+
+\begin{itemize}
+    \item 工资性收入：居民受雇劳动取得的收入；
+    \item 经营净收入：居民从事经营活动取得的净收入；
+    \item 财产净收入：与居民拥有财产有关的净收入；
+    \item 转移净收入：居民取得的转移性收入与相关转移性支出之差。
+\end{itemize}
+
+住户调查侧重回答：
+居民家庭通过哪些渠道取得收入？
+不同居民的收入水平和结构有什么差异？
+
+\medskip
+\noindent{\sffamily\bfseries （二）资金流量核算中的居民可支配收入}
+
+资金流量核算从整个居民部门出发，
+考察居民部门在国民经济中的收入形成、
+初次分配、再分配以及收入使用情况。
+
+其核算思路可以简化为：
+
+\[
+\text{初次分配取得收入}\longrightarrow\text{再分配调整收入}\longrightarrow\text{可支配收入}\longrightarrow\text{消费和储蓄}
+\]
+
+\[
+\text{居民部门可支配收入}=\text{居民部门初次收入}+\text{经常转移净收入}
+\]
+
+其中，初次收入与生产活动和财产关系有关；
+经常转移净收入是取得的经常转移收入
+减去支付的经常转移支出。
+
+居民部门可支配收入的使用可以表示为：
+
+\[
+\text{居民部门可支配收入}=\text{居民部门最终消费}+\text{居民部门储蓄}
+\]
+
+因此，资金流量核算侧重回答：
+居民部门在整个国民经济中取得多少收入，
+这些收入如何分配和使用？
+
+\medskip
+\noindent{\sffamily\bfseries 区别二：财产收入的具体分类不同}
+
+住户调查中的财产净收入，
+与资金流量核算中的财产收入，
+具体包含的项目不完全相同。
+
+住户调查将以下项目计入财产净收入：
+
+\begin{enumerate}
+    \item 出租房屋净收入；
+    \item 出租其他资产净收入；
+    \item 自有住房折算净租金等。
+\end{enumerate}
+
+而在资金流量核算中，
+这些项目需要按照国民经济核算的规则分类，
+并不都作为财产收入处理。
+
+\medskip
+\noindent{\sffamily\bfseries （一）出租房屋净收入}
+
+\noindent\textbf{住户调查：}
+居民出租房屋取得的净收入，计入财产净收入。
+
+\noindent\textbf{资金流量核算：}
+出租房屋被看作提供住房服务的生产活动，
+相关生产所得的净收益体现为营业盈余，
+而不是财产收入。
+
+也就是说，同一项出租房屋活动，
+在住户调查中计入财产净收入，
+在资金流量核算中则体现为与住房服务生产有关的营业盈余。
+
+\medskip
+\noindent{\sffamily\bfseries （二）自有住房折算净租金}
+
+居民住在自己拥有的住房中，
+虽然没有实际支付房租，也没有实际收到房租，
+但住房仍然为居民提供了居住服务。
+
+因此，统计核算需要估算自有住房提供的服务及其相关净收益。
+
+\noindent\textbf{住户调查：}
+将自有住房折算净租金计入财产净收入。
+
+\noindent\textbf{资金流量核算：}
+将自有住房提供的住房服务视为生产活动，
+其相关净收益体现为营业盈余，而不是财产收入。
+
+这里要注意：
+折算净租金不是居民实际收到的现金，
+但可以是统计核算中的收入。
+
+\medskip
+\noindent{\sffamily\bfseries （三）出租其他资产净收入}
+
+\noindent\textbf{住户调查：}
+将出租其他资产净收入计入财产净收入。
+
+\noindent\textbf{资金流量核算：}
+需要根据出租资产的具体类型和交易性质判断，
+不一定将其整体计入财产收入。
+
+\medskip
+\noindent{\sffamily\bfseries 区别三：资料来源和计算方法不同}
+
+\medskip
+\noindent{\sffamily\bfseries （一）住户调查}
+
+住户调查主要利用样本住户的记账、问卷等资料，
+按照抽样设计推算居民收入总体。
+
+其结果可能受到抽样误差、住户记账不完整，
+以及部分收入少报或漏报等因素影响。
+
+\medskip
+\noindent{\sffamily\bfseries （二）资金流量核算}
+
+资金流量核算综合利用多种统计资料和相关核算资料，
+对整个居民部门的收入进行核算，
+并与国民经济核算中的其他部门和项目进行衔接。
+
+其结果也可能受到基础资料不完整、
+估算方法及其他统计误差等因素影响。
+
+因此，两者可以概括为：
+
+\begin{itemize}
+    \item 住户调查：从样本住户出发，推算居民总体；
+    \item 资金流量核算：综合多种资料，核算整个居民部门。
+\end{itemize}
+
+\medskip
+\noindent{\sffamily\bfseries 区别四：统计结果的主要用途不同}
+
+\medskip
+\noindent{\sffamily\bfseries （一）住户调查}
+
+住户调查具有住户层面的资料，
+既可以计算居民人均可支配收入，也可以分析：
+
+\begin{itemize}
+    \item 居民收入的来源和结构；
+    \item 不同收入组之间的差异；
+    \item 不同地区、不同群体居民的收入情况。
+\end{itemize}
+
+因此，住户调查更适合分析居民收入水平、结构和分布。
+
+\medskip
+\noindent{\sffamily\bfseries （二）资金流量核算}
+
+资金流量核算侧重居民部门的宏观总量，可以分析：
+
+\begin{itemize}
+    \item 居民部门取得多少可支配收入；
+    \item 居民部门消费多少、储蓄多少；
+    \item 居民部门与企业、政府等部门之间的收入分配关系。
+\end{itemize}
+
+因此，资金流量核算更适合分析居民部门在整个国民经济中的地位，
+以及居民部门与其他部门的关系。
+
+\newpage
+
+\noindent{\sffamily\bfseries
+第2题：住户调查中的居民消费支出和支出法GDP中的居民消费支出之间的区别
+}
+
+\medskip
+\noindent{\sffamily\bfseries 区别：}
+
+\medskip
+\noindent{\sffamily\bfseries 区别一：}
+
+支出法 GDP 中的居民消费支出比住户调查中的居民消费支出单独列出两个类别，
+一是金融中介服务；
+二是保险服务。
+
+之所以单独列出金融中介服务和保险服务，是因为居民实际发生的相关收付款金额，
+并不一定等于国民经济核算中的服务价值。
+部分金融中介服务没有单独标价，需要根据有关资料间接估算其价值；
+居民支付的保险费也不能全部作为保险服务消费，需要按照国民经济核算方法估算保险服务价值。
+因此，在 GDP 核算中，需要对这两类服务的价值进行估算，并将其中属于住户最终消费的部分计入居民消费支出。
+
+\medskip
+\noindent{\sffamily\bfseries （一）金融中介服务}
+
+\medskip
+\noindent\textbf{1. 存款}
+
+\[
+\text{存款金融中介服务核算}
+\longrightarrow
+\text{按参考利率计算的利息}
+\left\{
+\begin{aligned}
+&\text{实际收到的存款利息} \\
+&\text{估算的服务价值} \longrightarrow \text{居民消费}
+\end{aligned}
+\right.
+\]
+
+\noindent
+其中，按参考利率计算的利息在国民经济核算中记为居民财产收入；
+用于住户最终消费的服务价值记为居民消费支出。
+
+\noindent
+存款的核算关系：
+\[
+\text{实际收到的存款利息}+\text{估算的服务价值}=\text{按参考利率计算的利息}
+\]
+
+\medskip
+\noindent\textbf{2. 贷款}
+
+\[
+\text{贷款金融中介服务核算}
+\longrightarrow
+\text{实际支付的贷款利息}
+\left\{
+\begin{aligned}
+&\text{按参考利率计算的利息} \\
+&\text{估算的服务价值} \longrightarrow \text{居民消费}
+\end{aligned}
+\right.
+\]
+
+其中，按参考利率计算的利息在国民经济核算中记为居民财产支出；
+用于住户最终消费的服务价值记为居民消费支出。
+
+贷款的核算关系：
+
+\[
+\text{实际支付的贷款利息}=\text{按参考利率计算的利息}+\text{估算的服务价值}
+\]
+
+\medskip
+\noindent{\sffamily\bfseries （二）保险服务}
+
+\[
+\text{保险服务}
+\quad
+\longrightarrow
+\quad
+\text{保险相关核算}
+\quad
+\left\{
+\begin{array}{l}
+\text{保险服务价值}
+\;\longrightarrow\;
+\text{居民消费等}
+\\[1.2em]
+\text{保险准备金}
+\;\longrightarrow\;
+\text{金融资产等}
+\\[1.2em]
+\text{保险赔付}
+\;\longrightarrow\;
+\text{按险种处理}
+\end{array}
+\right.
+\]
+
+\medskip
+\noindent{\sffamily\bfseries 区别二：}
+
+对于支出法 GDP 中居民消费支出的其余八个类别，
+部分项目利用住户调查中居民消费支出的相应资料计算，
+部分项目利用有关行政记录资料计算，
+部分项目利用其他有关调查资料计算。
+
+原因在于，住户调查中高收入住户的样本代表性可能不足，
+部分样本也可能存在少报或漏报现象。
+因此，直接利用住户调查资料推算某些项目时，
+结果可能偏低。对这些项目，GDP 核算会结合具体情况，
+利用相对更适合的资料来源进行推算。
+
+\medskip
+\noindent{\sffamily\bfseries 其余八大类的计算资料}
+
+\smallskip
+\noindent
+不同类别分别使用住户调查、行政记录和其他有关调查资料进行计算。
+
+% 第一组
+\[
+\left\{
+\vcenter{\hbox{%
+\begin{minipage}{0.88\linewidth}
+\begin{tabularx}{\linewidth}{@{}l c X@{}}
+\textbf{食品烟酒}
+& $\longrightarrow$
+& 住户调查资料。 \\[0.8em]
+
+\textbf{衣着}
+& $\longrightarrow$
+& 住户调查资料。
+\end{tabularx}
+\end{minipage}%
+}}
+\right.
+\]
+
+% 第二组
+\[
+\left\{
+\vcenter{\hbox{%
+\begin{minipage}{0.88\linewidth}
+\begin{tabularx}{\linewidth}{@{}l c X@{}}
+\textbf{居住}
+& $\longrightarrow$
+& 租赁住房、水电煤气费用：住户调查资料。 \newline
+  自有住房：GDP 生产核算中的自有住房服务价值。 \\[0.8em]
+
+\textbf{生活用品及服务}
+& $\longrightarrow$
+& 化妆品：限额以上批发和零售业化妆品零售额，
+  以及经济普查年度限额以上零售额所占比重资料。 \newline
+  家政服务：家政行业协会的家政服务收入资料。 \newline
+  另有生活用品及服务其他支出。
+\end{tabularx}
+\end{minipage}%
+}}
+\right.
+\]
+
+% 第三组
+\[
+\left\{
+\vcenter{\hbox{%
+\begin{minipage}{0.88\linewidth}
+\begin{tabularx}{\linewidth}{@{}l c X@{}}
+\textbf{交通和通信}
+& $\longrightarrow$
+& 购买汽车：中国汽车工业协会的国产轿车销售量、
+  海关的轿车进出口量、私人购买轿车比重等资料。 \newline
+  电信服务：工信部的电信业务收入、居民电信费比重等资料。 \newline
+  另有交通和通信其他支出。 \\[0.8em]
+
+\textbf{教育文化和娱乐}
+& $\longrightarrow$
+& 居民自费留学：教育部出国留学人数资料，
+  以及教育机构调查取得的自费留学人均费用资料。
+\end{tabularx}
+\end{minipage}%
+}}
+\right.
+\]
+
+% 第四组
+\[
+\left\{
+\vcenter{\hbox{%
+\begin{minipage}{0.88\linewidth}
+\begin{tabularx}{\linewidth}{@{}l c X@{}}
+\textbf{医疗保健}
+& $\longrightarrow$
+& 社保基金报销的药费：人力资源和社会保障部的
+  社会保险基金收支资料。 \newline
+  商业健康保险赔付的诊疗费：银保监会有关保险业务资料。 \newline
+  财政用于农村居民的新农合支出：卫健委的
+  全国新型农村合作医疗运行情况资料。 \newline
+  还包括城镇和农村居民个人支付的药品和诊疗费。 \\[0.8em]
+
+\textbf{其他用品及服务}
+& $\longrightarrow$
+& 金银珠宝首饰：限额以上批发和零售业金银珠宝首饰零售额，
+  以及经济普查年度限额以上零售额所占比重资料。 \newline
+  美容美发洗浴等服务：相关行业总产出和居民消费比重资料。 \newline
+  另有其他用品及服务其余支出。
+\end{tabularx}
+\end{minipage}%
+}}
+\right.
+\]
+
+\end{document}

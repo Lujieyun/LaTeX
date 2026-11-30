@@ -1,0 +1,32 @@
+\contentsline {section}{\numberline {1}MPT 与 UMPT 的基本概念}{3}{section.1}%
+\contentsline {subsection}{\numberline {1.1}最大功效检验（MPT）}{3}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}一致最大功效检验（UMPT）}{3}{subsection.1.2}%
+\contentsline {section}{\numberline {2}Neyman--Pearson 引理}{4}{section.2}%
+\contentsline {subsection}{\numberline {2.1}引理的基本内容}{4}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}为什么选择似然比大的样本点？}{5}{subsection.2.2}%
+\contentsline {section}{\numberline {3}如何利用 NP 引理寻找 UMPT？}{6}{section.3}%
+\contentsline {subsection}{\numberline {3.1}从简单备择假设出发}{6}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}如果最优检验不依赖于备择参数}{6}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}如果最优检验依赖于备择参数}{7}{subsection.3.3}%
+\contentsline {section}{\numberline {4}正态分布实例：从 MPT 得到 UMPT}{7}{section.4}%
+\contentsline {subsection}{\numberline {4.1}第一步：固定备择参数}{7}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}第二步：构造似然比}{8}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}第三步：确定临界值}{8}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}第四步：判断是否为 UMPT}{9}{subsection.4.4}%
+\contentsline {section}{\numberline {5}如何扩大原假设？}{10}{section.5}%
+\contentsline {subsection}{\numberline {5.1}第一步：计算功效函数}{10}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}第二步：证明功效函数单调递增}{10}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}第三步：验证检验水平}{11}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}第四步：证明仍然具有一致最大功效}{11}{subsection.5.4}%
+\contentsline {section}{\numberline {6}单边检验与双边检验}{12}{section.6}%
+\contentsline {subsection}{\numberline {6.1}单边假设检验}{12}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}双边假设检验}{13}{subsection.6.2}%
+\contentsline {section}{\numberline {7}单调似然比（MLR）}{14}{section.7}%
+\contentsline {subsection}{\numberline {7.1}MLR 的定义}{14}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}为什么 MLR 有助于寻找 UMPT？}{15}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}MLR 与 UMPT 的关系}{16}{subsection.7.3}%
+\contentsline {section}{\numberline {8}三个容易混淆的概念}{16}{section.8}%
+\contentsline {subsection}{\numberline {8.1}UMPT 不等于功效函数单调}{16}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}不同 MPT 不一定意味着 UMPT 不存在}{16}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}MLR 是充分工具，不是必要条件}{17}{subsection.8.3}%
+\contentsline {section}{\numberline {9}总结}{17}{section.9}%

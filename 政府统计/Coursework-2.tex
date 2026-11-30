@@ -1,0 +1,210 @@
+\documentclass[UTF8,a4paper,zihao=-4,fontset=none]{ctexart}
+
+\usepackage[margin=2cm]{geometry}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\usepackage{amsmath}
+\usepackage{tabularx}
+
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.25em}
+\pagestyle{plain}
+
+% 正文：宋体
+\setCJKmainfont{Songti SC Light}
+
+% 题目和小标题：黑体
+\setCJKsansfont[AutoFakeBold=2]{Heiti SC Light}
+
+\begin{document}
+
+\section*{政府统计第二次作业}
+
+\begin{center}
+    姓名：卢洁芸 \qquad 学号：2026213102
+\end{center}
+
+\noindent{\sffamily\bfseries
+第1题：什么是收⼊初次分配？
+}
+
+\textbf{答：}收入初次分配指生产活动创造的增加值在参与生产活动的生产要素所有者和政府之间的分配。
+
+\[
+\text{初次分配的主要指标}
+\left\{
+\begin{aligned}
+&\text{劳动者报酬} \\
+&\text{财产收入}
+\left\{
+\begin{aligned}
+&\text{投资收入} \\
+&\text{地租收入}
+\end{aligned}
+\right. \\
+&\text{生产税净额}
+\end{aligned}
+\right.
+\]
+
+其中，劳动者报酬是劳动力所有者因提供劳动而获得的收入；财产收入包括金融资产所有者获得的利息、红利等投资收入，以及自然资源所有者获得的地租收入。生产税净额等于生产税减去生产补贴。
+
+\[
+\text{收入初次分配的结果}
+\longrightarrow
+\text{形成}
+\left\{
+\begin{aligned}
+&\text{住户部门初次分配总收入} \\
+&\text{非金融企业部门初次分配总收入} \\
+&\text{金融机构部门初次分配总收入}\\
+&\text{政府部门初次分配总收入}
+\end{aligned}
+\right.
+\]
+
+\[
+\begin{aligned}
+\text{国民总收入}
+&= \text{四个国内机构部门初次分配总收入之和} \\
+&= \text{GDP}+\text{来自国外的净要素收入}
+\end{aligned}
+\]
+
+\newpage
+
+\noindent{\sffamily\bfseries
+第2题：什么是收⼊再分配？
+}
+
+\textbf{答：}
+收入再分配指在收入初次分配的基础上，经过经常转移对收入进行的再次分配。
+
+转移是指一个机构单位向另一个机构单位提供货物、服务或资产，但不向后者索取货物、服务或资产作为回报的交易。转移分为经常转移和资本转移，其中经常转移属于收入再分配，资本转移不属于收入再分配。
+
+\[
+\text{经常转移}
+\left\{
+\begin{aligned}
+&\text{所得税、财产税等经常税：对收入、利润征税及定期征收的财产税} \\[0.5em]
+&\text{社会保险缴款和福利：围绕社会保险计划发生的收支} \\[0.5em]
+&\text{社会保障补助：用于抚恤补助、社会救助等} \\[0.5em]
+&\text{其他经常转移：如非寿险净保费和赔付}
+\end{aligned}
+\right.
+\]
+
+\[
+\text{收入再分配的结果}
+\longrightarrow
+\text{形成}
+\left\{
+\begin{aligned}
+&\text{住户部门可支配总收入} \\
+&\text{非金融企业部门可支配总收入} \\
+&\text{金融机构部门可支配总收入}\\
+&\text{政府部门可支配总收入}
+\end{aligned}
+\right.
+\]
+
+\[
+\begin{aligned}
+\text{国民可支配总收入}
+&= \text{四个国内机构部门可支配总收入之和} \\
+&= \text{国民总收入}+\text{来自国外的经常转移净收入}
+\end{aligned}
+\]
+
+\newpage
+
+\noindent{\sffamily\bfseries
+第3题：国内⽣产总值、国⺠总收⼊、国⺠可⽀配总收⼊、国⺠总储蓄、对外净⾦融投资之间存在什么关系？
+}
+
+国内生产总值是资金流量核算的起点。生产活动创造的增加值经过收入初次分配和再分配，形成国民总收入和国民可支配总收入；国民可支配总收入扣除最终消费支出后形成国民总储蓄；国民总储蓄经过资本转移和非金融投资的调整，可以计算得到对外净金融投资。它们之间的关系如下：
+
+\begin{center}
+\begin{tikzpicture}[
+  indicator/.style={font=\normalsize,align=center},
+  flow/.style={-{Stealth[length=3mm,width=2mm]},line width=1.2pt},
+  branch/.style={-{Stealth[length=2.5mm,width=1.8mm]},line width=0.8pt}
+]
+
+% 五个指标
+\node[indicator] (gdp) at (0,0) {国内生产总值};
+\node[indicator] (gni) at (0,-4) {国民总收入};
+\node[indicator] (gndi) at (0,-8.8) {国民可支配总收入};
+\node[indicator] (saving) at (0,-11.3) {国民总储蓄};
+\node[indicator] (investment) at (0,-14.8) {对外净金融投资};
+
+% 国内生产总值 → 国民总收入
+\draw[flow] (gdp.south) -- (gni.north);
+
+\node[anchor=west] (primary) at (0.7,-1.3)
+  {\textbf{收入初次分配}};
+
+\draw[branch] (primary.east) -- ++(0.5,0)
+  node[anchor=west] {$\left\{
+  \begin{aligned}
+  &\text{劳动者报酬}\\
+  &\text{财产收入}\\
+  &\text{生产税净额}
+  \end{aligned}
+  \right.$};
+
+\node[anchor=west] at (0.7,-3.1)
+  {加：来自国外的净要素收入};
+
+% 国民总收入 → 国民可支配总收入
+\draw[flow] (gni.south) -- (gndi.north);
+
+\node[anchor=west,align=center] (redistribution) at (0.7,-5.7)
+  {\textbf{收入再分配}\\
+   （经常转移）};
+
+\draw[branch] (redistribution.east) -- ++(0.5,0)
+  node[anchor=west] {$\left\{
+  \begin{aligned}
+  &\text{所得税、财产税等经常税}\\
+  &\text{社会保险缴款和福利}\\
+  &\text{社会保障补助}\\
+  &\text{其他经常转移}
+  \end{aligned}
+  \right.$};
+
+\node[anchor=west] at (0.7,-7.9)
+  {加：来自国外的经常转移净收入};
+
+% 国民可支配总收入 → 国民总储蓄
+\draw[flow] (gndi.south) -- (saving.north)
+  node[midway,xshift=5mm,anchor=west,align=left]
+  {\textbf{收入使用}\\[0.3em]
+   减：最终消费支出};
+
+% 国民总储蓄 → 对外净金融投资
+\draw[flow] (saving.south) -- (investment.north)
+  node[midway,xshift=5mm,anchor=west,align=left]
+  {\textbf{资金筹集与运用}\\[0.3em]
+   加：来自国外的资本转移净收入\\[0.3em]
+   减：国家非金融投资};
+
+\end{tikzpicture}
+\end{center}
+
+\textbf{第一，国内生产总值与国民总收入。}
+国内生产总值反映国内生产活动创造的增加值；国民总收入是四个国内机构部门初次分配总收入之和。
+国内生产总值加上来自国外的净要素收入，等于国民总收入。其中，来自国外的净要素收入是从国外获得的相关要素收入减去支付给国外的相关要素收入。
+
+\textbf{第二，国民总收入与国民可支配总收入。}
+国民总收入加上来自国外的经常转移净收入，等于国民可支配总收入。国内机构部门之间的经常转移，在计算全国合计数时相互抵消，因此影响国民可支配总收入的是与国外之间的经常转移净收入。
+
+\textbf{第三，国民可支配总收入与国民总储蓄。}
+国民可支配总收入扣除最终消费支出后，形成国民总储蓄。最终消费支出包括住户最终消费支出和政府最终消费支出。国民总储蓄是收入中未用于最终消费的部分，并不等同于银行存款。
+
+\textbf{第四，国民总储蓄与对外净金融投资。}
+国民总储蓄加上来自国外的资本转移净收入，减去国家非金融投资，等于对外净金融投资。国家非金融投资包括资本形成总额和对外非生产非金融资产获得减处置。对外净金融投资反映一定时期内对外金融资产和负债交易的净结果，是流量指标，而不是某一时点的对外净金融资产存量。
+
+\end{document}

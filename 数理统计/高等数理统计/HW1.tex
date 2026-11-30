@@ -1,0 +1,617 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+
+\geometry{
+    left=2.5cm,
+    right=2.5cm,
+    top=2.5cm,
+    bottom=2.5cm
+}
+
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.3em}
+
+\begin{document}
+
+%==================== 标题与个人信息 ====================
+
+\begin{center}
+    {\LARGE\bfseries HW 1}
+
+    \vspace{1em}
+
+    {\large
+    姓名：卢洁芸
+    \qquad
+    学号：2026213102
+    }
+\end{center}
+
+\vspace{1.5em}
+
+%==================== Question 1 ====================
+
+\begin{enumerate}[
+    label=\textbf{(\arabic*)},
+    leftmargin=2em,
+    nosep
+]
+    \item Let $\mathcal{P}$ be the class of distributions of
+    two-dimensional vectors, $\mathbf{V}=(X,Y)$, with finite
+    second moments. Find a kernel, $h(\mathbf{V}_1,\mathbf{V}_2)$
+    of degree 2, for estimating the covariance.
+    Show that the corresponding U-statistic is the (unbiased)
+    sample covariance,
+    \[
+    \sigma_{xy}
+    =\frac{1}{n-1}\sum_{i=1}^n
+    (X_i-\bar X_n)(Y_i-\bar Y_n).
+    \]
+\end{enumerate}
+
+\vspace{2em}
+
+\begin{enumerate}
+    \item[] \textbf{解：}
+
+    设 $V_i=(X_i,Y_i)$，$i=1,\ldots,n$，为来自总体分布
+    $P$ 的独立同分布样本，且具有有限二阶矩。总体协方差为
+    \[
+    \operatorname{Cov}(X,Y)=E(XY)-E(X)E(Y).
+    \]
+
+    \textbf{（1）构造二阶核函数}
+
+    由题意，样本协方差为
+    \[
+    S_{XY}=\frac{1}{n-1}\sum_{i=1}^n
+    (X_i-\bar X_n)(Y_i-\bar Y_n).
+    \]
+
+    将其展开，得到
+    \[
+    \begin{aligned}
+    S_{XY}
+    &=\frac{1}{n-1}
+    \left[
+    \sum_{i=1}^n X_iY_i-n\bar X_n\bar Y_n
+    \right]\\
+    &=\frac{1}{n-1}
+    \left[
+    \sum_{i=1}^n X_iY_i
+    -\frac{1}{n}\sum_{i=1}^n\sum_{j=1}^n X_iY_j
+    \right].
+    \end{aligned}
+    \]
+
+    注意到
+    \[
+    (X_i-X_j)(Y_i-Y_j)
+    =X_iY_i+X_jY_j-X_iY_j-X_jY_i.
+    \]
+
+    因此，可以将样本协方差表示为两两观测值之间差值乘积的形式：
+    \[
+    \begin{aligned}
+    S_{XY}
+    &=\frac{1}{n(n-1)}
+    \sum_{1\leq i<j\leq n}
+    (X_i-X_j)(Y_i-Y_j)\\
+    &=\binom{n}{2}^{-1}
+    \sum_{1\leq i<j\leq n}
+    \frac{1}{2}(X_i-X_j)(Y_i-Y_j).
+    \end{aligned}
+    \]
+
+    由此，取二阶核函数
+    \[
+    h(V_1,V_2)
+    =\frac{1}{2}(X_1-X_2)(Y_1-Y_2).
+    \]
+
+    \textbf{（2）证明核函数的无偏性}
+
+    由于 $V_1,V_2$ 独立同分布，有
+    \[
+    \begin{aligned}
+    E[h(V_1,V_2)]
+    ={}&\frac{1}{2}E[(X_1-X_2)(Y_1-Y_2)]\\
+    ={}&\frac{1}{2}\big[
+    E(X_1Y_1)-E(X_1Y_2)\\
+    &\qquad-E(X_2Y_1)+E(X_2Y_2)
+    \big].
+    \end{aligned}
+    \]
+
+    其中，由于 $V_1,V_2$ 独立同分布，
+    \[
+    \begin{aligned}
+    E(X_1Y_1)&=E(XY),\\
+    E(X_2Y_2)&=E(XY),\\
+    E(X_1Y_2)&=E(X)E(Y),\\
+    E(X_2Y_1)&=E(X)E(Y).
+    \end{aligned}
+    \]
+
+    代入可得
+    \[
+    \begin{aligned}
+    E[h(V_1,V_2)]
+    &=\frac{1}{2}[2E(XY)-2E(X)E(Y)]\\
+    &=E(XY)-E(X)E(Y)\\
+    &=\operatorname{Cov}(X,Y).
+    \end{aligned}
+    \]
+
+    因此，所构造的核函数是总体协方差的无偏核函数。
+
+    \textbf{（3）证明对应的 U 统计量等于无偏样本协方差}
+
+    由二阶 U 统计量的定义，
+    \[
+    \begin{aligned}
+    U_n
+    &=\binom{n}{2}^{-1}
+    \sum_{1\leq i<j\leq n}h(V_i,V_j)\\
+    &=\frac{1}{n(n-1)}
+    \sum_{1\leq i<j\leq n}
+    (X_i-X_j)(Y_i-Y_j).
+    \end{aligned}
+    \]
+
+    下面证明
+    \[
+    \sum_{i<j}(X_i-X_j)(Y_i-Y_j)
+    =n\sum_{i=1}^n
+    (X_i-\bar X_n)(Y_i-\bar Y_n).
+    \]
+
+    将左边展开：
+    \[
+    \begin{aligned}
+    &\sum_{i<j}(X_i-X_j)(Y_i-Y_j)\\
+    ={}&\sum_{i<j}
+    (X_iY_i+X_jY_j-X_iY_j-X_jY_i)\\
+    ={}&(n-1)\sum_{i=1}^nX_iY_i
+    -\sum_{i\ne j}X_iY_j\\
+    ={}&(n-1)\sum_{i=1}^nX_iY_i\\
+    &-\left[
+    \left(\sum_{i=1}^nX_i\right)
+    \left(\sum_{j=1}^nY_j\right)
+    -\sum_{i=1}^nX_iY_i
+    \right]\\
+    ={}&n\sum_{i=1}^nX_iY_i
+    -n^2\bar X_n\bar Y_n\\
+    ={}&n\sum_{i=1}^n
+    (X_i-\bar X_n)(Y_i-\bar Y_n).
+    \end{aligned}
+    \]
+
+    其中，每个 $X_iY_i$ 在所有配对中恰好出现 $n-1$ 次。
+
+    因此，
+    \[
+    \begin{aligned}
+    U_n
+    &=\frac{1}{n(n-1)}
+    \sum_{i<j}(X_i-X_j)(Y_i-Y_j)\\
+    &=\frac{1}{n-1}
+    \sum_{i=1}^n
+    (X_i-\bar X_n)(Y_i-\bar Y_n).
+    \end{aligned}
+    \]
+
+    综上，所构造的二阶 U 统计量恰好等于无偏样本协方差。
+\end{enumerate}
+
+\vspace{2em}
+
+\newpage
+
+%==================== Question 2 ====================
+
+\begin{enumerate}[
+    label=\textbf{(\arabic*)},
+    leftmargin=2em,
+    nosep,
+    start=2
+]
+    \item Recall from the lecture that
+    \[
+    \xi_k=\operatorname{Var}(h_k(X_1,\ldots,X_k)),
+    \]
+    where
+    \[
+    h_k(x_1,\ldots,x_k)
+    =\mathbb{E}[h(x_1,\ldots,x_k,X_{k+1},\ldots,X_r)]
+    \]
+    for a kernel $h$. Consider
+    \[
+    h(x_1,x_2,x_3)
+    =\mathbb{I}_{(-\infty,0)}(x_1+x_2+x_3).
+    \]
+    Find $h_k$ and $\xi_k$ for $k=1,2,3$ for the U-statistic
+    with kernel $h$ based on independent random variables
+    $X_1,X_2,\ldots$ with a common cumulative distribution
+    function $F$.
+\end{enumerate}
+
+\vspace{2em}
+
+\begin{enumerate}
+    \item[] \textbf{解：}
+
+    核函数为 $h(x_1,x_2,x_3)=\mathbb{I}(x_1+x_2+x_3<0)$，
+    其阶数为 $r=3$。记
+    \[
+    F^{*2}(t)=\int_{\mathbb R}F(t-u)\,dF(u)
+    =P(X_2+X_3\leq t),
+    \qquad
+    \theta=P(X_1+X_2+X_3<0).
+    \]
+    由于 $F$ 不一定连续，用 $F(t-)$ 表示 $F$ 在 $t$ 处的左极限。
+
+    \textbf{$k=1$：}
+    \[
+    h_1(x_1)=P(X_2+X_3<-x_1)
+    =\int_{\mathbb R}F((-x_1-u)-)\,dF(u)
+    =F^{*2}((-x_1)-).
+    \]
+    因为 $E[h_1(X_1)]=\theta$，所以
+    \[
+    \xi_1=\operatorname{Var}\bigl(h_1(X_1)\bigr)
+    =\int_{\mathbb R}[F^{*2}((-x)-)]^2\,dF(x)-\theta^2.
+    \]
+
+    \textbf{$k=2$：}
+    \[
+    h_2(x_1,x_2)=P(X_3<-x_1-x_2)
+    =F((-x_1-x_2)-).
+    \]
+    因为 $E[h_2(X_1,X_2)]=\theta$，所以
+    \[
+    \xi_2=\operatorname{Var}\bigl(h_2(X_1,X_2)\bigr)
+    =\int_{\mathbb R^2}[F((-x-y)-)]^2\,dF(x)\,dF(y)-\theta^2.
+    \]
+
+    \textbf{$k=3$：}
+    \[
+    h_3(x_1,x_2,x_3)=\mathbb{I}(x_1+x_2+x_3<0).
+    \]
+    这是一个参数为 $\theta$ 的伯努利随机变量对应的核函数，故
+    \[
+    \xi_3=\operatorname{Var}\bigl(h_3(X_1,X_2,X_3)\bigr)
+    =\theta(1-\theta).
+    \]
+\end{enumerate}
+
+\vspace{2em}
+
+\newpage
+
+%==================== Question 3 ====================
+
+\begin{enumerate}[
+    label=\textbf{(\arabic*)},
+    leftmargin=2em,
+    nosep,
+    start=3
+]
+    \item Consider the kernel
+    \[
+    h(x_1,x_2)=\mathbb{I}(x_1+x_2>0).
+    \]
+    Evaluate
+    \[
+    \theta=\mathbb{E}(h(X_1,X_2))
+    \]
+    for $X_i\sim F=(1-\varepsilon)N(0,1)+\varepsilon N(\alpha,\beta)$.
+\end{enumerate}
+
+\vspace{2em}
+
+\begin{enumerate}
+    \item[] \textbf{解：}
+
+    记 $\Phi$ 为标准正态分布函数，假设 $X_1,X_2$ 相互独立，
+    且 $N(\alpha,\beta)$ 中的 $\beta$ 表示方差。由核函数的定义，
+    \[
+    \theta=E[h(X_1,X_2)]=P(X_1+X_2>0).
+    \]
+
+    根据混合分布，
+    \[
+    X_1+X_2\sim
+    (1-\varepsilon)^2N(0,2)
+    +2\varepsilon(1-\varepsilon)N(\alpha,1+\beta)
+    +\varepsilon^2N(2\alpha,2\beta).
+    \]
+
+    因此
+    \[
+    \begin{aligned}
+    \theta
+    &=(1-\varepsilon)^2\Phi(0)
+    +2\varepsilon(1-\varepsilon)
+    \Phi\left(\frac{\alpha}{\sqrt{1+\beta}}\right)\\
+    &\quad
+    +\varepsilon^2
+    \Phi\left(\frac{2\alpha}{\sqrt{2\beta}}\right).
+    \end{aligned}
+    \]
+
+    由 $\Phi(0)=1/2$，得到
+    \[
+    \theta=\frac{(1-\varepsilon)^2}{2}
+    +2\varepsilon(1-\varepsilon)
+    \Phi\left(\frac{\alpha}{\sqrt{1+\beta}}\right)
+    +\varepsilon^2
+    \Phi\left(\frac{\sqrt{2}\alpha}{\sqrt{\beta}}\right).
+    \]
+\end{enumerate}
+\vspace{2em}
+
+\newpage
+
+%==================== Question 4 ====================
+
+\begin{enumerate}[
+    label=\textbf{(\arabic*)},
+    leftmargin=2em,
+    nosep,
+    start=4
+]
+    \item Complete the derivation in Example 6 about the
+    Wilcoxon one-sample rank statistic in lecture.
+    That is, show that for
+    \[
+    T^+=\sum_{i=1}^n R_i\mathbb{I}(X_i>0),
+    \]
+    where $R_i$ is the rank statistic,
+    \[
+    T^+
+    =\sum_{i<j}\mathbb{I}(X_i+X_j>0)
+    +\sum_{i=1}^n\mathbb{I}(X_i>0).
+    \]
+\end{enumerate}
+
+\vspace{2em}
+
+\begin{enumerate}
+    \item[] \textbf{解：}
+
+    假设 $|X_1|,\ldots,|X_n|$ 两两不同。根据秩统计量的定义，
+    $|X_i|$ 的秩为
+    \[
+    R_i=\sum_{j=1}^n\mathbb I(|X_j|\leq |X_i|).
+    \]
+    将其代入 $T^+$，得到
+    \[
+    T^+=\sum_{i=1}^n\sum_{j=1}^n
+    \mathbb I(|X_j|\leq |X_i|)\mathbb I(X_i>0).
+    \]
+
+    将求和分为 $i=j$ 和 $i\ne j$ 两部分。由于
+    $\mathbb I(|X_i|\leq |X_i|)=1$，因此
+    \[
+    T^+=\sum_{i=1}^n\mathbb I(X_i>0)
+    +\sum_{i\ne j}
+    \mathbb I(|X_j|\leq |X_i|)\mathbb I(X_i>0).
+    \]
+
+    对于每一对 $i<j$，将 $(i,j)$ 和 $(j,i)$ 两项合并，
+    记其和为
+    \[
+    A_{ij}=
+    \mathbb I(|X_j|\leq |X_i|)\mathbb I(X_i>0)
+    +\mathbb I(|X_i|\leq |X_j|)\mathbb I(X_j>0).
+    \]
+    由于 $|X_i|\ne |X_j|$，两个绝对值比较的示性函数中
+    恰有一个为 $1$。于是，$A_{ij}=1$ 当且仅当
+    $X_i,X_j$ 中绝对值较大的那个数为正。
+
+    另一方面，因为 $|X_i|\ne |X_j|$，两数之和的符号由
+    绝对值较大的那个数决定。因此
+    \[
+    A_{ij}=\mathbb I(X_i+X_j>0).
+    \]
+
+    最后，将 $i\ne j$ 的各项按无序对 $i<j$ 合并，可得
+    \[
+    T^+
+    =\sum_{i=1}^n\mathbb I(X_i>0)
+    +\sum_{i<j}\mathbb I(X_i+X_j>0).
+    \]
+    从而得到所需结论。
+\end{enumerate}
+
+\vspace{2em}
+
+\newpage
+
+%==================== Question 5 ====================
+
+\begin{enumerate}[
+    label=\textbf{(\arabic*)},
+    leftmargin=2em,
+    nosep,
+    start=5
+]
+    \item Show the Hoeffding's lemma to complete the proof of
+    Hoeffding's inequality in lecture.
+
+    That is, let $X$ be a random variable such that
+    $\mathbb{E}(X)=0$ and $X\in[a,b]$ almost surely; for any
+    $s\in\mathbb{R}$, it holds
+    \[
+    \mathbb{E}(e^{sX})
+    \leq e^{s^2(b-a)^2/8}.
+    \]
+\end{enumerate}
+
+\vspace{2em}
+
+\begin{enumerate}
+    \item[] \textbf{解：}
+
+    若 $a=b$，由 $E(X)=0$ 可知 $X=0$，结论显然成立。
+    
+    以下设 $a<b$。由 $E(X)=0$ 和 $a\leq X\leq b$，
+    可知 $a\leq 0\leq b$。
+
+    对任意 $s\in\mathbb R$，由指数函数的凸性，
+    \[
+    e^{sX}
+    \leq \frac{b-X}{b-a}e^{sa}
+    +\frac{X-a}{b-a}e^{sb}.
+    \]
+    两边取期望，并利用 $E(X)=0$，得到
+    \[
+    E(e^{sX})
+    \leq \frac{b}{b-a}e^{sa}
+    +\frac{-a}{b-a}e^{sb}.
+    \]
+
+    令
+    \[
+    g(s)=\log\left(
+    \frac{b}{b-a}e^{sa}
+    +\frac{-a}{b-a}e^{sb}
+    \right).
+    \]
+    则 $g(0)=g'(0)=0$。记
+    \[
+    p_s=\frac{b e^{sa}}{b e^{sa}-a e^{sb}}.
+    \]
+    直接求导可得
+    \[
+    g''(s)=(b-a)^2p_s(1-p_s)
+    \leq \frac{(b-a)^2}{4},
+    \]
+    其中使用了 $0\leq p_s\leq 1$。
+
+    由泰勒公式，对任意 $s\in\mathbb R$，存在介于 $0$ 与 $s$
+    之间的 $c$，使得
+    \[
+    g(s)=g(0)+sg'(0)+\frac{s^2}{2}g''(c)
+    \leq \frac{s^2(b-a)^2}{8}.
+    \]
+    因此
+    \[
+    E(e^{sX})\leq e^{g(s)}
+    \leq \exp\left\{\frac{s^2(b-a)^2}{8}\right\}.
+    \]
+    证毕。
+\end{enumerate}
+
+\vspace{2em}
+
+\newpage
+
+%==================== Question 6 ====================
+
+\begin{enumerate}[
+    label=\textbf{(\arabic*)},
+    leftmargin=2em,
+    nosep,
+    start=6
+]
+    \item Complete the proof of Theorem 3 in lecture by showing
+    that for
+    \[
+    V_i=
+    \mathbb{E}(f\mid X_1,\ldots,X_i)
+    -\mathbb{E}(f\mid X_1,\ldots,X_{i-1}),
+    \]
+    define
+    \[
+    \begin{aligned}
+    L_i={}&\inf_x
+    \mathbb{E}(f\mid X_1,\ldots,X_{i-1},x)\\
+    &-\mathbb{E}(f\mid X_1,\ldots,X_{i-1}),
+    \end{aligned}
+    \]
+    and
+    \[
+    \begin{aligned}
+    U_i={}&\sup_x
+    \mathbb{E}(f\mid X_1,\ldots,X_{i-1},x)\\
+    &-\mathbb{E}(f\mid X_1,\ldots,X_{i-1}),
+    \end{aligned}
+    \]
+    then it holds
+
+    \begin{enumerate}[label=(\alph*), nosep]
+        \item $L_i\leq V_i$ almost surely; and
+        \item $U_i-L_i\leq c_i$.
+    \end{enumerate}
+\end{enumerate}
+
+\vspace{2em}
+
+\begin{enumerate}
+    \item[] \textbf{解：}
+
+    记 $\mathcal F_i=\sigma(X_1,\ldots,X_i)$。对固定的
+    $X_1,\ldots,X_{i-1}$，令
+    \[
+    g_i(x)=E(f\mid X_1,\ldots,X_{i-1},x).
+    \]
+    则
+    \[
+    V_i=g_i(X_i)-E(f\mid\mathcal F_{i-1}),
+    \]
+    且
+    \[
+    L_i=\inf_x g_i(x)-E(f\mid\mathcal F_{i-1}),
+    \qquad
+    U_i=\sup_x g_i(x)-E(f\mid\mathcal F_{i-1}).
+    \]
+
+    \textbf{(a)} 由下确界的定义，
+    \[
+    \inf_x g_i(x)\leq g_i(X_i).
+    \]
+    两边减去 $E(f\mid\mathcal F_{i-1})$，即得
+    \[
+    L_i\leq V_i\qquad\text{几乎处处}.
+    \]
+
+    \textbf{(b)} 由 $X_1,\ldots,X_n$ 的独立性，
+    \[
+    g_i(x)=
+    E\!\left[
+    f(X_1,\ldots,X_{i-1},x,X_{i+1},\ldots,X_n)
+    \mid\mathcal F_{i-1}
+    \right].
+    \]
+    对任意 $x,x'$，由条件期望的性质和有界差分条件，
+    \[
+    \begin{aligned}
+    |g_i(x)-g_i(x')|
+    &\leq E\!\left[
+    \left|f(X_1,\ldots,x,\ldots,X_n)
+    -f(X_1,\ldots,x',\ldots,X_n)\right|
+    \mid\mathcal F_{i-1}\right]\\
+    &\leq c_i.
+    \end{aligned}
+    \]
+    因此
+    \[
+    \sup_x g_i(x)-\inf_x g_i(x)\leq c_i.
+    \]
+    在 $U_i-L_i$ 中，条件期望项相消，故
+    \[
+    U_i-L_i
+    =\sup_x g_i(x)-\inf_x g_i(x)
+    \leq c_i
+    \qquad\text{几乎处处}.
+    \]
+    证毕。
+\end{enumerate}
+
+\end{document}

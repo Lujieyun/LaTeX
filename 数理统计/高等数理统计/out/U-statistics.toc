@@ -1,0 +1,118 @@
+\contentsline {section}{\numberline {1}Bootstrap}{4}{}%
+\contentsline {subsection}{\numberline {1.1}Bootstrap 的基本思想}{4}{}%
+\contentsline {subsubsection}{\numberline {1.1.1}Bootstrap 样本的数量}{5}{}%
+\contentsline {subsubsection}{\numberline {1.1.2}最可能的 Bootstrap 样本}{5}{}%
+\contentsline {subsection}{\numberline {1.2}样本均值的精度}{6}{}%
+\contentsline {subsubsection}{\numberline {1.2.1}单样本}{6}{}%
+\contentsline {subsubsection}{\numberline {1.2.2}双样本}{6}{}%
+\contentsline {subsection}{\numberline {1.3}经验分布与 Plug-in 原则}{7}{}%
+\contentsline {subsubsection}{\numberline {1.3.1}经验分布}{7}{}%
+\contentsline {subsubsection}{\numberline {1.3.2}Plug-in 原则}{7}{}%
+\contentsline {subsection}{\numberline {1.4}Bootstrap 标准误估计}{8}{}%
+\contentsline {subsubsection}{\numberline {1.4.1}Bootstrap 算法}{8}{}%
+\contentsline {subsubsection}{\numberline {1.4.2}非参数 Bootstrap 与误差来源}{9}{}%
+\contentsline {subsubsection}{\numberline {1.4.3}参数 Bootstrap}{9}{}%
+\contentsline {subsubsection}{\numberline {1.4.4}Bootstrap 失败的例子}{9}{}%
+\contentsline {subsection}{\numberline {1.5}更复杂的数据结构}{10}{}%
+\contentsline {subsubsection}{\numberline {1.5.1}单样本问题}{10}{}%
+\contentsline {subsubsection}{\numberline {1.5.2}双样本问题}{10}{}%
+\contentsline {subsection}{\numberline {1.6}回归模型}{11}{}%
+\contentsline {subsubsection}{\numberline {1.6.1}残差 Bootstrap}{12}{}%
+\contentsline {subsubsection}{\numberline {1.6.2}残差重抽样与样本对重抽样}{13}{}%
+\contentsline {subsubsection}{\numberline {1.6.3}Hormone 数据}{13}{}%
+\contentsline {subsection}{\numberline {1.7}偏差估计}{13}{}%
+\contentsline {subsubsection}{\numberline {1.7.1}Monte Carlo 偏差估计}{14}{}%
+\contentsline {subsubsection}{\numberline {1.7.2}重抽样向量与改进的偏差估计}{14}{}%
+\contentsline {subsection}{\numberline {1.8}Bootstrap 标准误与置信区间}{15}{}%
+\contentsline {subsection}{\numberline {1.9}Bootstrap 假设检验}{16}{}%
+\contentsline {subsubsection}{\numberline {1.9.1}双样本分布检验}{16}{}%
+\contentsline {paragraph}{合并样本 Bootstrap 算法。}{17}{}%
+\contentsline {paragraph}{Studentized 统计量。}{17}{}%
+\contentsline {subsubsection}{\numberline {1.9.2}只检验两个总体均值是否相等}{18}{}%
+\contentsline {subsubsection}{\numberline {1.9.3}单样本检验}{18}{}%
+\contentsline {subsection}{\numberline {1.10}Jackknife}{20}{}%
+\contentsline {subsubsection}{\numberline {1.10.1}Jackknife 标准误的系数}{20}{}%
+\contentsline {subsubsection}{\numberline {1.10.2}Jackknife 偏差的系数}{21}{}%
+\contentsline {subsubsection}{\numberline {1.10.3}例子：考试成绩数据}{21}{}%
+\contentsline {subsubsection}{\numberline {1.10.4}伪值}{22}{}%
+\contentsline {subsubsection}{\numberline {1.10.5}Jackknife 与 Bootstrap 的关系}{22}{}%
+\contentsline {section}{\numberline {2}Empirical Likelihood}{24}{}%
+\contentsline {subsection}{\numberline {2.1}参数似然}{24}{}%
+\contentsline {subsubsection}{\numberline {2.1.1}似然函数}{24}{}%
+\contentsline {subsubsection}{\numberline {2.1.2}似然推断}{25}{}%
+\contentsline {subsection}{\numberline {2.2}非参数方法与经验分布}{26}{}%
+\contentsline {subsection}{\numberline {2.3}非参数似然比}{27}{}%
+\contentsline {subsection}{\numberline {2.4}均值的经验似然}{28}{}%
+\contentsline {subsubsection}{\numberline {2.4.1}经验似然定理}{28}{}%
+\contentsline {subsection}{\numberline {2.5}单变量均值经验似然的计算}{29}{}%
+\contentsline {subsubsection}{\numberline {2.5.1}边界情形}{29}{}%
+\contentsline {subsubsection}{\numberline {2.5.2}Lagrange 乘子法}{30}{}%
+\contentsline {subsubsection}{\numberline {2.5.3}凸对偶形式}{31}{}%
+\contentsline {subsection}{\numberline {2.6}经验似然定理的渐近展开}{31}{}%
+\contentsline {subsection}{\numberline {2.7}覆盖误差与校准}{32}{}%
+\contentsline {subsubsection}{\numberline {2.7.1}Bartlett 修正}{32}{}%
+\contentsline {subsubsection}{\numberline {2.7.2}其他校准方法}{32}{}%
+\contentsline {subsection}{\numberline {2.8}多变量均值的经验似然}{33}{}%
+\contentsline {subsubsection}{\numberline {2.8.1}与 Hotelling 统计量的比较}{34}{}%
+\contentsline {subsection}{\numberline {2.9}均值的光滑函数}{34}{}%
+\contentsline {subsubsection}{\numberline {2.9.1}一般形式}{35}{}%
+\contentsline {subsection}{\numberline {2.10}估计方程}{36}{}%
+\contentsline {subsection}{\numberline {2.11}估计方程的经验似然}{37}{}%
+\contentsline {subsubsection}{\numberline {2.11.1}带有干扰参数的估计方程}{37}{}%
+\contentsline {subsection}{\numberline {2.12}基于似然的估计方程}{38}{}%
+\contentsline {subsubsection}{\numberline {2.12.1}得分函数}{38}{}%
+\contentsline {subsubsection}{\numberline {2.12.2}边际似然与条件似然}{38}{}%
+\contentsline {subsection}{\numberline {2.13}辅助信息与条件经验似然}{38}{}%
+\contentsline {subsection}{\numberline {2.14}回归经验似然}{40}{}%
+\contentsline {subsubsection}{\numberline {2.14.1}线性回归}{40}{}%
+\contentsline {subsubsection}{\numberline {2.14.2}Logistic 回归}{41}{}%
+\contentsline {section}{\numberline {3}Statistical Decision Theory}{42}{}%
+\contentsline {subsection}{\numberline {3.1}统计推断与统计决策}{42}{}%
+\contentsline {subsection}{\numberline {3.2}偏差、方差与损失函数}{42}{}%
+\contentsline {subsection}{\numberline {3.3}风险函数}{43}{}%
+\contentsline {subsubsection}{\numberline {3.3.1}均方误差与偏差--方差分解}{43}{}%
+\contentsline {subsection}{\numberline {3.4}风险比较与最优决策规则}{43}{}%
+\contentsline {subsection}{\numberline {3.5}限制估计量的类别}{44}{}%
+\contentsline {subsubsection}{\numberline {3.5.1}一致最小方差无偏估计量}{45}{}%
+\contentsline {subsubsection}{\numberline {3.5.2}最佳线性无偏估计量}{45}{}%
+\contentsline {subsection}{\numberline {3.6}最大风险与极小极大规则}{45}{}%
+\contentsline {subsection}{\numberline {3.7}Bayes 风险与 Bayes 规则}{46}{}%
+\contentsline {subsubsection}{\numberline {3.7.1}后验风险}{47}{}%
+\contentsline {subsubsection}{\numberline {3.7.2}计算 Bayes 规则}{48}{}%
+\contentsline {section}{\numberline {4}U-statistics}{50}{}%
+\contentsline {subsection}{\numberline {4.1}Variance Estimation}{50}{}%
+\contentsline {subsection}{\numberline {4.2}Definition of U-statistics}{51}{}%
+\contentsline {subsection}{\numberline {4.3}Examples of U-statistics}{51}{}%
+\contentsline {subsection}{\numberline {4.4}Properties of U-statistics}{54}{}%
+\contentsline {subsubsection}{\numberline {4.4.1}Lower variance}{54}{}%
+\contentsline {subsubsection}{\numberline {4.4.2}Concentration}{55}{}%
+\contentsline {subsection}{\numberline {4.5}Asymptotic Variance}{57}{}%
+\contentsline {subsubsection}{\numberline {4.5.1}Variance}{59}{}%
+\contentsline {section}{\numberline {5}Conditional Expectation}{62}{}%
+\contentsline {subsection}{\numberline {5.1}Asymptotic Distribution}{62}{}%
+\contentsline {subsection}{\numberline {5.2}Projection}{63}{}%
+\contentsline {subsection}{\numberline {5.3}Conditional Expectation}{65}{}%
+\contentsline {subsection}{\numberline {5.4}Conditioning on Statistics}{67}{}%
+\contentsline {subsection}{\numberline {5.5}Properties of Conditional Expectation}{68}{}%
+\contentsline {section}{\numberline {6}U-statistics and Hájek Projection}{71}{}%
+\contentsline {subsection}{\numberline {6.1}Hájek Projection}{71}{}%
+\contentsline {subsection}{\numberline {6.2}Hoeffding 分解}{72}{}%
+\contentsline {subsubsection}{\numberline {6.2.1}二阶核的分解}{73}{}%
+\contentsline {subsection}{\numberline {6.3}单样本 U-statistic 的渐近分布}{74}{}%
+\contentsline {subsection}{\numberline {6.4}双样本 U-statistics}{76}{}%
+\contentsline {subsubsection}{\numberline {6.4.1}双样本 U-statistic 的渐近分布}{77}{}%
+\contentsline {section}{\numberline {7}Concentration}{80}{}%
+\contentsline {subsection}{\numberline {7.1}Sub-Gaussian Random Variables}{80}{}%
+\contentsline {subsubsection}{\numberline {7.1.1}Motivation}{80}{}%
+\contentsline {subsubsection}{\numberline {7.1.2}Definitions and Tail Behavior}{81}{}%
+\contentsline {subsubsection}{\numberline {7.1.3}Moment Behavior}{82}{}%
+\contentsline {subsubsection}{\numberline {7.1.4}Independent Sub-Gaussian Variables}{83}{}%
+\contentsline {subsubsection}{\numberline {7.1.5}The Sub-Gaussian Norm}{84}{}%
+\contentsline {subsection}{\numberline {7.2}Sub-Exponential Random Variables}{84}{}%
+\contentsline {subsubsection}{\numberline {7.2.1}Motivation and Definitions}{84}{}%
+\contentsline {subsubsection}{\numberline {7.2.2}Bernstein Inequalities}{86}{}%
+\contentsline {subsection}{\numberline {7.3}Maximal Inequalities}{87}{}%
+\contentsline {subsubsection}{\numberline {7.3.1}Maximum over a Finite Set}{87}{}%
+\contentsline {subsubsection}{\numberline {7.3.2}Maxima over Convex Polytopes}{88}{}%
+\contentsline {subsubsection}{\numberline {7.3.3}Epsilon-Nets}{90}{}%
+\contentsline {subsubsection}{\numberline {7.3.4}Maximum over the Euclidean Ball}{90}{}%

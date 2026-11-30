@@ -1,0 +1,1005 @@
+\documentclass[12pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{mathtools}
+\DeclareMathOperator*{\argmin}{argmin}
+\DeclareMathOperator*{\argmax}{argmax}
+
+% 页边距
+\geometry{
+    left=1.8cm,
+    right=1.8cm,
+    top=1.6cm,
+    bottom=1.8cm
+}
+
+% 段落与列表间距
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\setlist[enumerate]{
+    leftmargin=2em,
+    itemsep=0.4em,
+    topsep=0.4em
+}
+
+% 页码置于页面底部居中
+\pagestyle{plain}
+
+\begin{document}
+
+\begin{center}
+    {\Large \textbf{《统计学习》作业 1}}
+
+    \vspace{1em}
+
+    {\large 姓名：卢洁芸 \quad 学号：2026213102}
+    
+\end{center}
+
+\noindent
+说明：本次作业全部为理论分析题，共 7 题。
+作业提交 PDF 格式文件，截止日期为：2026 年 11 月 19 日 23:59。
+
+\vspace{1em}
+
+\noindent\textbf{第 1 题}
+
+\begin{enumerate}
+    \item[(a)] 证明以下定理：对二类分类问题，取损失函数为 0-1 损失，
+    当假设空间是有限个函数的集合
+    $\mathcal{F}=\{f_1,f_2,\ldots,f_d\}$ 时，对任意一个函数
+    $f\in\mathcal{F}$，至少以概率 $1-\delta$（$0<\delta<1$），
+    以下不等式成立：
+    \begin{equation}
+        R(f)\leq \hat{R}(f)+\varepsilon(d,N,\delta).
+    \end{equation}
+    其中，$R(f)$ 是泛化误差，$\hat{R}(f)$ 是在训练数据上的平均损失，
+    \begin{equation}
+        \varepsilon(d,N,\delta)
+        =
+        \sqrt{\frac{1}{2N}
+        \left(\log d+\log\frac{1}{\delta}\right)}.
+    \end{equation}
+
+    \item[(b)] 说明为何需要限制函数的个数有限，如果 $d$ 随着
+    $N$ 趋于无穷定理是否成立。
+
+    \item[(c)] 假如是多分类问题，或者回归问题，针对合适的损失函数，
+    结论是否仍然成立？
+\end{enumerate}
+
+\vspace{1em}
+
+\begin{enumerate}
+    \item[\textbf{解}]
+    \begin{enumerate}
+        \item[(a)]
+
+        固定任意 $f\in\mathcal{F}$。设训练样本
+        \[
+        D=\{(X_1,Y_1),(X_2,Y_2),\ldots,(X_N,Y_N)\}
+        \]
+        独立同分布地来自总体分布 $P$。
+
+        由于采用 0-1 损失函数，定义第 $i$ 个训练样本对应的损失随机变量为
+        \[
+        Z_i=L(Y_i,f(X_i))
+        =\mathbb{I}(Y_i\neq f(X_i)),
+        \qquad i=1,\ldots,N.
+        \]
+        其中，$\mathbb{I}(\cdot)$ 为示性函数，因此 $Z_i\in[0,1]$。
+
+        又因为训练样本 $(X_i,Y_i)$ 独立同分布，所以经过相同的损失函数变换后，$Z_1,\ldots,Z_N$ 仍然是独立同分布的随机变量。
+
+        根据真实风险的定义，
+        \[
+        \begin{aligned}
+        R(f)
+        &=E_{(X,Y)\sim P}[L(Y,f(X))]\\
+        &=P(f(X)\neq Y).
+        \end{aligned}
+        \]
+        由于每个训练样本均来自总体分布 $P$，因此
+        \[
+        E(Z_i)=E[L(Y_i,f(X_i))]=R(f).
+        \]
+
+        又因为
+        \[
+        \hat R(f)=\frac{1}{N}\sum_{i=1}^{N}L(Y_i,f(X_i))
+        =\frac{1}{N}\sum_{i=1}^{N}Z_i,
+        \]
+        所以
+        \[
+        \begin{aligned}
+        E[\hat R(f)]
+        &=E\left[\frac{1}{N}\sum_{i=1}^{N}Z_i\right]\\
+        &=\frac{1}{N}\sum_{i=1}^{N}E(Z_i)\\
+        &=\frac{1}{N}\sum_{i=1}^{N}R(f)\\
+        &=R(f).
+        \end{aligned}
+        \]
+        因此，经验风险是泛化误差（真实风险）的无偏估计量。
+
+        由于 $Z_i\in[0,1]$ 且相互独立，根据 Hoeffding 不等式的单侧形式，对任意 $\varepsilon>0$，有
+        \[
+        P\left(R(f)-\hat R(f)>\varepsilon\right)
+        \leq \exp(-2N\varepsilon^2).
+        \]
+
+        由于假设空间 $\mathcal{F}=\{f_1,f_2,\ldots,f_d\}$ 包含 $d$ 个函数，利用 Union Bound（并集上界），得到
+        \[
+        \begin{aligned}
+        &P\left(\exists f\in\mathcal{F}:
+        R(f)>\hat R(f)+\varepsilon\right)\\
+        &\leq\sum_{j=1}^{d}
+        P\left(R(f_j)>\hat R(f_j)+\varepsilon\right)\\
+        &\leq d\exp(-2N\varepsilon^2).
+        \end{aligned}
+        \]
+
+        为使上述概率不超过 $\delta$，只需令
+        \[
+        d\exp(-2N\varepsilon^2)\leq\delta.
+        \]
+        两边取对数并整理，得到
+        \[
+        \begin{aligned}
+        -2N\varepsilon^2
+        &\leq \log\delta-\log d,\\
+        2N\varepsilon^2
+        &\geq \log d+\log\frac{1}{\delta}.
+        \end{aligned}
+        \]
+        因此，
+        \[
+        \varepsilon\geq
+        \sqrt{\frac{1}{2N}
+        \left(\log d+\log\frac{1}{\delta}\right)}.
+        \]
+
+        取
+        \[
+        \varepsilon(d,N,\delta)
+        =\sqrt{\frac{1}{2N}
+        \left(\log d+\log\frac{1}{\delta}\right)},
+        \]
+        则有
+        \[
+        P\left(
+        \exists f\in\mathcal{F}:
+        R(f)>\hat R(f)+\varepsilon(d,N,\delta)
+        \right)\leq\delta.
+        \]
+        因此，至少以概率 $1-\delta$，对所有 $f\in\mathcal{F}$ 同时成立：
+        \[
+        R(f)\leq\hat R(f)+\varepsilon(d,N,\delta).
+        \]
+        证毕。
+
+        \item[(b)]
+
+        （1）在 (a) 的证明中，关键步骤是利用 Union Bound 对假设空间中所有函数的偏差进行统一控制：
+        \[
+        \begin{aligned}
+        &P\left(\exists f\in\mathcal{F}:
+        R(f)>\hat R(f)+\varepsilon\right)\\
+        &\leq\sum_{f\in\mathcal{F}}
+        P\left(R(f)>\hat R(f)+\varepsilon\right).
+        \end{aligned}
+        \]
+
+        当假设空间包含有限个函数时，可以利用 Hoeffding 不等式得到
+        \[
+        P\left(\exists f\in\mathcal{F}:
+        R(f)>\hat R(f)+\varepsilon\right)
+        \leq d\exp(-2N\varepsilon^2).
+        \]
+
+        如果假设空间包含无限多个函数，虽然并集上界仍然成立，但上述有限求和将变为无穷求和。仅凭每个函数对应的概率上界，通常无法得到一个有意义的统一概率界。因此，有限性是上述证明方法能够直接得到该泛化误差上界的重要条件。
+    
+        （2）若 $d$ 随着 $N\to\infty$ 趋于无穷，定理是否成立？
+
+        若对于每一个样本量 $N$，假设空间仍然是有限的，记其函数个数为 $d(N)$，则对于每个 $N$，上述概率不等式仍然成立。此时泛化误差上界为
+        \[
+        \varepsilon(N,d,\delta)
+        =\sqrt{\frac{1}{2N}
+        \left(\log d(N)+\log\frac{1}{\delta}\right)}.
+        \]
+
+        在固定 $\delta$ 的情况下，泛化误差上界是否趋于 $0$，取决于 $d(N)$ 的增长速度：
+
+        \begin{itemize}
+            \item 若 $d(N)=N^k$，其中 $k>0$ 为常数，则
+            \[
+            \log d(N)=k\log N,
+            \]
+            从而
+            \[
+            \varepsilon(N,d,\delta)
+            =O\left(\sqrt{\frac{\log N}{N}}\right)
+            \longrightarrow 0.
+            \]
+
+            \item 若 $d(N)=e^{cN}$，其中 $c>0$ 为常数，则
+            \[
+            \begin{aligned}
+            \varepsilon(N,d,\delta)
+            &=\sqrt{\frac{1}{2N}
+            \left(cN+\log\frac{1}{\delta}\right)}\\
+            &\longrightarrow\sqrt{\frac{c}{2}}>0.
+            \end{aligned}
+            \]
+            此时该泛化误差上界不再趋于 $0$，因而无法通过这一上界保证泛化误差随样本量增加而趋于 $0$。
+
+            \item 更一般地，若
+            \[
+            \log d(N)=o(N),
+            \]
+            则
+            \[
+            \varepsilon(N,d,\delta)\longrightarrow 0.
+            \]
+        \end{itemize}
+
+        因此，$\log d(N)=o(N)$ 是上述泛化误差上界在固定 $\delta$ 下趋于 $0$ 的充要条件。需要注意，这并不是原概率不等式成立的充要条件：只要每个 $N$ 对应的假设空间仍然有限，原概率不等式就仍然成立；$\log d(N)=o(N)$ 进一步保证了该上界具有渐近收敛性。
+
+        \item[(c)]
+
+        \textbf{多分类问题：}
+
+        考虑 $K$ 类分类问题，输出空间为
+        \[
+        \mathcal{Y}=\{1,2,\ldots,K\}.
+        \]
+        仍然采用 0-1 损失函数：
+        \[
+        L(y,f(x))=\mathbb{I}(y\neq f(x)).
+        \]
+
+        此时，无论类别数量 $K$ 为多少，单个样本的损失仍然只取 $0$ 或 $1$，即
+        \[
+        0\leq L(y,f(x))\leq 1.
+        \]
+        因此，Hoeffding 不等式仍然适用。对于有限假设空间 $\mathcal{F}=\{f_1,\ldots,f_d\}$，沿用 (a) 中的推导，可以得到
+        \[
+        \begin{aligned}
+        P\Bigg(
+        \forall f\in\mathcal{F},\ 
+        R(f)\leq\hat R(f)+
+        \sqrt{\frac{1}{2N}
+        \left(\log d+\log\frac{1}{\delta}\right)}
+        \Bigg)\geq 1-\delta.
+        \end{aligned}
+        \]
+        因此，结论对采用 0-1 损失的多分类问题仍然成立，且泛化误差上界的形式不变。
+
+        \textbf{回归问题：}
+
+        考虑回归问题，采用平方损失函数
+        \[
+        L(y,f(x))=(y-f(x))^2.
+        \]
+
+        如果平方损失没有上界，则不能直接使用 (a) 中针对有界随机变量的 Hoeffding 不等式。
+
+        若进一步假设训练样本独立同分布，且真实值和所有候选函数的预测值均有界，即
+        \[
+        |Y|\leq M,\qquad |f(X)|\leq M,
+        \qquad \forall f\in\mathcal{F},
+        \]
+        则有
+        \[
+        0\leq (Y-f(X))^2\leq 4M^2.
+        \]
+
+        因此，损失随机变量的取值范围为 $[0,4M^2]$。根据 Hoeffding 不等式的单侧形式，对任意固定的 $f\in\mathcal{F}$，有
+        \[
+        \begin{aligned}
+        P(R(f)-\hat R(f)>\varepsilon)
+        &\leq\exp\left(
+        -\frac{2N\varepsilon^2}{(4M^2)^2}
+        \right)\\
+        &=\exp\left(-\frac{N\varepsilon^2}{8M^4}\right).
+        \end{aligned}
+        \]
+
+        再利用 Union Bound，对有限假设空间中的 $d$ 个函数同时进行控制：
+        \[
+        \begin{aligned}
+        &P\left(\exists f\in\mathcal{F}:
+        R(f)>\hat R(f)+\varepsilon\right)\\
+        &\leq d\exp\left(-\frac{N\varepsilon^2}{8M^4}\right).
+        \end{aligned}
+        \]
+
+        令右端不超过 $\delta$，即
+        \[
+        d\exp\left(-\frac{N\varepsilon^2}{8M^4}\right)
+        \leq\delta,
+        \]
+        解得
+        \[
+        \varepsilon
+        =2M^2\sqrt{\frac{2}{N}
+        \left(\log d+\log\frac{1}{\delta}\right)}.
+        \]
+
+        因此，在真实值和预测值均有界的条件下，至少以概率 $1-\delta$，对所有 $f\in\mathcal{F}$ 同时有
+        \[
+        R(f)\leq\hat R(f)+
+        2M^2\sqrt{\frac{2}{N}
+        \left(\log d+\log\frac{1}{\delta}\right)}.
+        \]
+
+    \end{enumerate}
+\end{enumerate}
+
+
+\clearpage
+
+\noindent\textbf{第 2 题}
+
+考虑 $\ell_2$ 软间隔 SVM：
+\[
+\begin{aligned}
+\min_{w,b,\xi}\quad
+&\frac{1}{2}\lVert w\rVert^2
++\frac{C}{2}\sum_{i=1}^{m}\xi_i^2
+\qquad
+\text{s.t.}\quad
+y_i(w^{T}x_i+b)\geq 1-\xi_i,
+\quad i=1,\ldots,m.
+\end{aligned}
+\]
+注意这里没有显式约束 $\xi_i\geq 0$。
+
+\begin{enumerate}
+    \item[(a)] 证明非负约束 $\xi_i\geq 0$ 可以去掉，
+    即无论是否加入该约束，最优目标值相同。
+
+    \item[(b)] 写出该问题的拉格朗日函数（乘子 $\alpha_i\geq 0$）。
+
+    \item[(c)] 对 $w,b,\xi$ 求偏导并令其为零，
+    解出 $w,b,\xi$ 与 $\alpha$ 的关系。
+\end{enumerate}
+\vspace{1em}
+
+\begin{enumerate}
+    
+    \item[\textit{解 (a)}]
+    固定任意 $w,b$，令
+    \[
+    a_i=1-y_i(w^Tx_i+b).
+    \]
+    则约束可写为 $\xi_i\geq a_i$。由于 $C>0$，关于 $\xi_i$ 的目标函数 $\frac{C}{2}\xi_i^2$ 在 $\xi_i=0$ 处取得最小值，因此：
+
+    \[
+    \xi_i^*=
+    \begin{cases}
+    0, & a_i\leq 0,\\
+    a_i, & a_i>0.
+    \end{cases}
+    \]
+
+    即
+    \[
+    \xi_i^*=\max\{0,1-y_i(w^Tx_i+b)\}\geq 0.
+    \]
+
+    因此，对于任意给定的 $w,b$，最优的 $\xi_i$ 均自动满足非负约束，故可以去掉 $\xi_i\geq 0$，且不改变原问题的最优目标值。
+    \hfill
+
+    \item[\textit{(b)}]
+    引入 Lagrange 乘子 $\alpha_i\ge 0$（$i=1,\ldots,m$），拉格朗日函数为：
+    \[
+    L(w,b,\xi,\alpha)=\frac12\|w\|^2+\frac C2\sum_{i=1}^m\xi_i^2
+    -\sum_{i=1}^m\alpha_i\bigl[y_i(w^T x_i+b)-1+\xi_i\bigr].
+    \]
+
+    \item[\textit{(c)}]
+    分别求偏导并令为零：
+    \[
+    \frac{\partial L}{\partial w}=w-\sum_{i=1}^m\alpha_i y_i x_i=0
+    \;\Longrightarrow\;
+    w=\sum_{i=1}^m\alpha_i y_i x_i.
+    \]
+    \[
+    \frac{\partial L}{\partial b}=-\sum_{i=1}^m\alpha_i y_i=0
+    \;\Longrightarrow\;
+    \sum_{i=1}^m\alpha_i y_i=0.
+    \]
+    \[
+    \frac{\partial L}{\partial\xi_i}=C\xi_i-\alpha_i=0
+    \;\Longrightarrow\;
+    \xi_i=\frac{\alpha_i}{C},\qquad i=1,\ldots,m.
+    \]
+    由此得到 $w$、$b$（通过约束 $\sum\alpha_i y_i=0$ 隐式确定）和
+    $\xi_i$ 均可用 $\alpha$ 表示。
+\end{enumerate}
+
+\clearpage
+
+\noindent\textbf{第 3 题}
+
+CART 分类树中，每一步均使用基尼指数来选择切分变量，请说明：
+
+\begin{enumerate}
+    \item[(a)] 基尼指数可以看作是信息熵的泰勒一阶近似。
+
+    \item[(b)] 每一步引入特征切分数据之后，
+    用基尼指数刻画的数据不确定性是否单调下降？
+\end{enumerate}
+\vspace{1em}
+
+\begin{enumerate}
+    \item[\textit{解 (a)}]
+    
+    \textbf{证明：} 对于 $K$ 分类问题，设某结点上各类别所占比例为 $p_1,\ldots,p_K$，则信息熵和基尼指数分别为
+    \[
+    H(p)=-\sum_{k=1}^K p_k\ln p_k,\qquad
+    G(p)=1-\sum_{k=1}^K p_k^2.
+    \]
+    
+    对函数 $f(p)=-\ln p$ 在 $p=1$ 处进行一阶泰勒展开，有
+    \[
+    -\ln p\approx -\ln 1-\frac{1}{1}(p-1)=1-p.
+    \]
+    
+    将其代入信息熵的定义式：
+    \[
+    \begin{aligned}
+    H(p)
+    &=\sum_{k=1}^Kp_k(-\ln p_k)\\
+    &\approx\sum_{k=1}^Kp_k(1-p_k)\\
+    &=\sum_{k=1}^Kp_k-\sum_{k=1}^Kp_k^2\\
+    &=1-\sum_{k=1}^Kp_k^2\\
+    &=G(p).
+    \end{aligned}
+    \]
+    
+    因此，基尼指数可以看作信息熵在纯结点附近的一阶泰勒近似。
+    \hfill
+
+    \item[\textit{(b)}]
+    
+    \textbf{是单调不增的。}
+    
+    设当前数据集 $D$ 被划分为两个子集 $D_L,D_R$，其样本比例分别为
+    \[
+    w_L=\frac{N_L}{N},\qquad w_R=\frac{N_R}{N},
+    \]
+    且 $w_L+w_R=1$。设第 $k$ 类在两个子集中的比例分别为 $p_{Lk},p_{Rk}$，则划分前该类的比例为
+    \[
+    p_k=w_Lp_{Lk}+w_Rp_{Rk}.
+    \]
+    
+    划分前的基尼指数为
+    \[
+    G(D)=1-\sum_{k=1}^Kp_k^2.
+    \]
+    
+    划分后的加权基尼指数为
+    \[
+    G(D,A)=w_LG(D_L)+w_RG(D_R).
+    \]
+    
+    因此，划分前后的基尼指数之差为
+    \[
+    \begin{aligned}
+    &G(D)-G(D,A)\\
+    &=\sum_{k=1}^K\left[w_Lp_{Lk}^2+w_Rp_{Rk}^2
+    -(w_Lp_{Lk}+w_Rp_{Rk})^2\right]\\
+    &=w_Lw_R\sum_{k=1}^K(p_{Lk}-p_{Rk})^2\\
+    &\geq 0.
+    \end{aligned}
+    \]
+    
+    所以
+    \[
+    G(D,A)\leq G(D).
+    \]
+    
+    当两个子集都非空时，$w_L,w_R>0$，等号成立当且仅当：
+    \[
+    p_{Lk}=p_{Rk},\quad k=1,\ldots,K.
+    \]
+
+    也就是说，两个子集的类别比例完全相同。
+
+    这意味着：虽然数据集被划分了，但是两个子集的类别分布没有发生变化，因此整体不确定性没有下降。
+   
+    \hfill
+\end{enumerate}
+
+\clearpage
+
+\noindent\textbf{第 4 题}
+
+AdaBoost 算法等价于在加法模型框架下使用指数损失函数。
+若将该损失改为 Logistic 损失：
+\[
+L(f)=\log\bigl(1+\exp(-yf)\bigr),
+\]
+则可以得到 LogitBoost 算法。请在 Logistic 损失和加法模型框架下
+推导该算法每一步的训练过程，其中实际计算时 $L(f)$ 用在
+$f_{m-1}$ 处的二阶泰勒展开进行近似。
+\vspace{1em}
+
+
+\begin{enumerate}
+    \item[\textbf{解}]
+
+    记 $y_i\in\{-1,1\}$，Logistic 损失为
+    \[
+    L(y_i,f)=\log\bigl(1+e^{-y_if}\bigr).
+    \]
+    加法模型框架下，最终模型为 $f_M(x)=\sum_{m=1}^M\beta_m b_m(x)$，
+    每一步在当前模型 $f_{m-1}$ 上添加新的基学习器 $\beta_m b_m(x)$。
+
+    将损失函数在 $f_{m-1}(x_i)$ 处做二阶 Taylor 展开：
+    \[
+    \begin{aligned}
+    &L\bigl(y_i,f_{m-1}(x_i)+\beta_m b_m(x_i)\bigr)\\
+    \approx{}&L\bigl(y_i,f_{m-1}(x_i)\bigr)
+    +L_i'\beta_m b_m(x_i)
+    +\frac12L_i''\bigl(\beta_m b_m(x_i)\bigr)^2.
+    \end{aligned}
+    \]
+
+    其中，$L_i'$ 和 $L_i''$ 分别表示损失函数在
+    $f=f_{m-1}(x_i)$ 处的一阶和二阶导数。计算得
+    \[
+    L'(y,f)=\frac{-ye^{-yf}}{1+e^{-yf}},
+    \qquad
+    L''(y,f)=\frac{e^{-yf}}{(1+e^{-yf})^2}.
+    \]
+
+    记
+    \[
+    p_i=\frac{1}{1+\exp(-f_{m-1}(x_i))},
+    \]
+    则
+    \[
+    L_i'=
+    \begin{cases}
+        -(1-p_i), & y_i=1,\\
+        p_i, & y_i=-1,
+    \end{cases}
+    \qquad
+    L_i''=p_i(1-p_i).
+    \]
+
+    令 $y_i^*=(y_i+1)/2\in\{0,1\}$，可统一写成
+    \[
+    L_i'=p_i-y_i^*,
+    \qquad
+    L_i''=p_i(1-p_i).
+    \]
+
+    忽略与当前待求参数无关的常数项，第 $m$ 步的优化问题为
+    \[
+    \min_{\beta_m,b_m}\sum_{i=1}^N
+    \left[L_i'\beta_m b_m(x_i)
+    +\frac12L_i''\beta_m^2b_m^2(x_i)\right].
+    \]
+
+    配方得
+    \[
+    \begin{aligned}
+    &L_i'\beta_m b_m(x_i)
+    +\frac12L_i''\beta_m^2b_m^2(x_i)\\
+    &\quad=\frac12L_i''
+    \left(\beta_m b_m(x_i)+\frac{L_i'}{L_i''}\right)^2
+    -\frac{(L_i')^2}{2L_i''}.
+    \end{aligned}
+    \]
+
+    因此，令
+    \[
+    z_i=-\frac{L_i'}{L_i''}
+    =\frac{y_i^*-p_i}{p_i(1-p_i)},
+    \qquad
+    w_i=L_i''=p_i(1-p_i),
+    \]
+    即可将优化问题转化为加权最小二乘问题：
+    \[
+    (\beta_m,b_m)=
+    \arg\min_{\beta,b}\sum_{i=1}^N
+    w_i\bigl(z_i-\beta b(x_i)\bigr)^2.
+    \]
+
+    更新加法模型：
+    \[
+    f_m(x)=f_{m-1}(x)+\beta_m b_m(x).
+    \]
+
+    重复以上步骤直至 $M$ 轮结束，得到最终模型 $f_M(x)$，
+    分类决策为 $\operatorname{sgn}(f_M(x))$。
+\end{enumerate}
+
+
+\clearpage
+
+\noindent\textbf{第 5 题}
+
+\begin{enumerate}
+    \item[(a)] 推导 Logistic 回归中对数似然函数关于回归系数的一阶导数和二阶导数。
+
+    \item[(b)] 一般情况下，极大似然估计 $\hat{\theta}_n$ 的渐近分布有如下形式：
+    \begin{equation}
+        \sqrt{n}\,(\hat{\theta}_n-\theta)
+        \xrightarrow{d}
+        N\bigl(0,I(\theta)^{-1}\bigr).
+    \end{equation}
+    其中 $I(\theta)$ 是单位样本的 Fisher 信息矩阵。设计矩阵 $X$ 视为给定，且极大似然估计满足上述渐近分布所需的正则条件。请给出 Logistic 回归中回归系数的极大似然估计的具体渐近分布。
+
+    \item[(c)] 证明 Logistic 回归模型中，若数据是线性可分的，则回归系数的极大似然估计会趋于无穷。
+\end{enumerate}
+
+\vspace{1em}
+
+\begin{enumerate}
+    \item[\textbf{解}]
+    \begin{enumerate}
+        \item[(a)]
+        设 $y_i\in\{0,1\}$，$\pi_i=P(y_i=1\mid x_i)=\dfrac{e^{x_i^T\beta}}{1+e^{x_i^T\beta}}$。
+
+        对数似然函数为
+        \[
+        \begin{aligned}
+        \ell(\beta)
+        &=\sum_{i=1}^N\bigl[y_i\log\pi_i+(1-y_i)\log(1-\pi_i)\bigr]\\
+        &=\sum_{i=1}^N\bigl[y_i x_i^T\beta-\log(1+e^{x_i^T\beta})\bigr].
+        \end{aligned}
+        \]
+
+        一阶导数为
+        \[
+        \frac{\partial\ell}{\partial\beta}
+        =\sum_{i=1}^N(y_i-\pi_i)x_i
+        =X^T(y-\pi).
+        \]
+
+        二阶导数为
+        \[
+        \frac{\partial^2\ell}{\partial\beta\partial\beta^T}
+        =-\sum_{i=1}^N\pi_i(1-\pi_i)x_ix_i^T
+        =-X^TWX,
+        \]
+        其中 $X=(x_1,\ldots,x_N)^T$，
+        $W=\operatorname{diag}\bigl(\pi_i(1-\pi_i)\bigr)$。
+        由于 $\pi_i(1-\pi_i)>0$，Hessian 矩阵负半定，故对数似然函数为凹函数。
+
+        \item[(b)]
+        设 $\beta_0$ 为真实回归系数。在正则条件下，极大似然估计满足
+        \[
+        \sqrt{N}(\hat\beta-\beta_0)
+        \xrightarrow{d}
+        N\bigl(0,I(\beta_0)^{-1}\bigr),
+        \]
+        其中单位样本的 Fisher 信息矩阵为
+        \[
+        I(\beta_0)
+        =\lim_{N\to\infty}\frac{1}{N}X^TW_0X,
+        \]
+        $W_0=\operatorname{diag}\bigl(\pi_{i0}(1-\pi_{i0})\bigr)$，
+        $\pi_{i0}=\dfrac{e^{x_i^T\beta_0}}{1+e^{x_i^T\beta_0}}$。
+
+        因此，有限样本下的渐近正态近似为
+        \[
+        \hat\beta\approx
+        N\left(\beta_0,(X^TW_0X)^{-1}\right).
+        \]
+
+        \item[(c)]
+        若数据线性可分，则存在 $\beta^*$，使得
+        \[
+        \begin{cases}
+        x_i^T\beta^*>0, & y_i=1,\\
+        x_i^T\beta^*<0, & y_i=0.
+        \end{cases}
+        \]
+
+        考虑 $\beta=t\beta^*$，其中 $t>0$。记
+        $s_i=(2y_i-1)x_i^T\beta^*>0$，则对数似然函数为
+        \[
+        \begin{aligned}
+        \ell(t\beta^*)
+        &=\sum_{i=1}^N
+        \left[y_i\log\pi_i+(1-y_i)\log(1-\pi_i)\right]\\
+        &=-\sum_{i=1}^N\log(1+e^{-ts_i}).
+        \end{aligned}
+        \]
+
+        当 $t\to\infty$ 时，
+        \[
+        \ell(t\beta^*)\longrightarrow 0.
+        \]
+
+        又因为任意有限的 $\beta$ 均有 $\ell(\beta)<0$，而 $0$ 是对数似然函数的上界，因此该上界无法在有限参数处取得。
+
+        故线性可分时，极大似然估计不存在有限解，回归系数沿可分离方向发散。
+    \end{enumerate}
+\end{enumerate}
+
+\clearpage
+
+\noindent\textbf{第 6 题}
+
+EM 算法可以用于以下指数分布族模型的学习。
+完全数据的概率分布的密度函数是
+\[
+p(x,z\mid\theta)
+=
+h(x,z)\,g(\theta)
+\exp\bigl(\phi(\theta)\cdot s(x,z)\bigr),
+\]
+其中，$\phi(\theta)$ 是自然参数，$s(x,z)$ 是充分统计量。
+
+\begin{enumerate}
+    \item[(a)] 说明高斯混合模型和三硬币模型是这个模型的特殊情况。
+
+    \item[(b)] 给出上述一般形式下的具体学习算法步骤。
+\end{enumerate}
+\vspace{1em}
+
+\begin{enumerate}
+    \item[\textbf{解}]
+    \begin{enumerate}
+        \item[(a)]
+        \textbf{高斯混合模型（GMM）：}
+
+        设 $K$ 个高斯分量，隐变量 $z\in\{1,\ldots,K\}$ 表示样本所属的分量，且 $P(z=k)=\pi_k$。则完全数据的联合密度为
+        \[
+        p(x,z=k\mid\theta)
+        =\pi_k\frac{1}{(2\pi)^{d/2}|\Sigma_k|^{1/2}}
+        \exp\left[-\frac12(x-\mu_k)^T\Sigma_k^{-1}(x-\mu_k)\right].
+        \]
+
+        将指数部分展开，得到
+        \[
+        \begin{aligned}
+        p(x,z=k\mid\theta)
+        =\frac{1}{(2\pi)^{d/2}}\exp\Bigl\{
+        &\log\pi_k-\frac12\log|\Sigma_k|\\
+        &-\frac12\mu_k^T\Sigma_k^{-1}\mu_k
+        +\mu_k^T\Sigma_k^{-1}x
+        -\frac12x^T\Sigma_k^{-1}x
+        \Bigr\}.
+        \end{aligned}
+        \]
+
+        记 $A_k=\Sigma_k^{-1}$，并令 $\mathbb I(z=k)$ 为示性函数，则可写为
+        \[
+        p(x,z\mid\theta)
+        =h(x,z)\exp\left\{\sum_{k=1}^K
+        \phi_k(\theta)^Ts_k(x,z)\right\},
+        \]
+        其中
+        \[
+        h(x,z)=(2\pi)^{-d/2},
+        \]
+        \[
+        \phi_k(\theta)=
+        \begin{pmatrix}
+        \log\pi_k-\frac12\log|\Sigma_k|-\frac12\mu_k^TA_k\mu_k\\
+        A_k\mu_k\\
+        -\frac12 A_k
+        \end{pmatrix},
+        \qquad
+        s_k(x,z)=
+        \begin{pmatrix}
+        \mathbb I(z=k)\\
+        \mathbb I(z=k)x\\
+        \mathbb I(z=k)xx^T
+        \end{pmatrix}.
+        \]
+        其中最后一项的乘积按矩阵内积理解。因此，高斯混合模型可以写成题目给出的指数族形式。
+
+        \textbf{三硬币模型：}
+
+        设隐变量 $z\in\{0,1\}$ 表示选择哪枚硬币，$P(z=1)=\pi$；当 $z=1$ 时使用硬币 1，正面概率为 $p_1$，当 $z=0$ 时使用硬币 0，正面概率为 $p_0$。则
+        \[
+        p(x,z\mid\theta)
+        =\pi^z(1-\pi)^{1-z}
+        p_1^{zx}(1-p_1)^{z(1-x)}
+        p_0^{(1-z)x}(1-p_0)^{(1-z)(1-x)}.
+        \]
+
+        取
+        \[
+        \begin{aligned}
+        g(\theta)&=(1-\pi)(1-p_0),\\
+        \phi(\theta)&=
+        \begin{pmatrix}
+        \log\frac{\pi(1-p_1)}{(1-\pi)(1-p_0)}\\
+        \log\frac{p_1}{1-p_1}\\
+        \log\frac{p_0}{1-p_0}
+        \end{pmatrix},\\
+        s(x,z)&=
+        \begin{pmatrix}
+        z\\
+        zx\\
+        (1-z)x
+        \end{pmatrix},
+        \qquad h(x,z)=1,
+        \end{aligned}
+        \]
+        即可将联合分布写成
+        \[
+        p(x,z\mid\theta)
+        =h(x,z)g(\theta)
+        \exp\bigl(\phi(\theta)^Ts(x,z)\bigr).
+        \]
+        因此，三硬币模型也是该指数族模型的特殊情况。
+
+        \item[(b)]
+        设观测数据为 $\mathcal X=\{x_1,\ldots,x_N\}$，隐变量为 $\mathcal Z=\{z_1,\ldots,z_N\}$，当前参数估计为 $\theta^{(t)}$。
+
+        \textbf{E 步：}
+
+        计算隐变量的后验分布 $p(z_i\mid x_i,\theta^{(t)})$，并求充分统计量的条件期望
+        \[
+        \bar s_i^{(t)}
+        =\mathbb E_{z_i\mid x_i,\theta^{(t)}}[s(x_i,z_i)]
+        =\sum_{z_i}p(z_i\mid x_i,\theta^{(t)})s(x_i,z_i).
+        \]
+
+        由完全数据的指数族形式，得到
+        \[
+        \begin{aligned}
+        Q(\theta\mid\theta^{(t)})
+        &=\mathbb E_{\mathcal Z\mid\mathcal X,\theta^{(t)}}
+        [\log p(\mathcal X,\mathcal Z\mid\theta)]\\
+        &=\sum_{i=1}^N\mathbb E[\log h(x_i,z_i)]
+        +N\log g(\theta)
+        +\phi(\theta)^T\sum_{i=1}^N\bar s_i^{(t)}.
+        \end{aligned}
+        \]
+        其中第一项与 $\theta$ 无关。
+
+        \textbf{M 步：}
+
+        最大化 $Q$ 函数，更新参数：
+        \[
+        \theta^{(t+1)}
+        =\arg\max_\theta
+        \left\{
+        N\log g(\theta)
+        +\phi(\theta)^T\sum_{i=1}^N\bar s_i^{(t)}
+        \right\}.
+        \]
+
+        根据具体模型求解上述最大化问题；若存在解析解，则直接求得参数更新值，否则可采用数值优化方法。重复 E 步和 M 步，直至参数估计或对数似然函数收敛。
+    \end{enumerate}
+\end{enumerate}
+
+\clearpage
+
+\noindent\textbf{第 7 题}
+
+\begin{enumerate}
+    \item[(a)] 推导隐马尔可夫模型的维特比算法中 $\delta_t(i)$ 的迭代公式。
+
+    \item[(b)] 用前向概率和后向概率推导如下结论：
+    \[
+    \begin{aligned}
+    P(o\mid\lambda)
+    ={}&\sum_{i=1}^{I}\sum_{j=1}^{I}
+    \alpha_t(i)\,
+    P(i_{t+1}=s_j\mid i_t=s_i)\\
+    &\quad\cdot P(o_{t+1}\mid i_{t+1}=s_j)\,
+    \beta_{t+1}(j),
+    \end{aligned}
+    \]
+    其中 $t=1,2,\ldots,T-1$。
+\end{enumerate}
+
+\begin{enumerate}
+    \item[\textbf{解}]
+    \begin{enumerate}
+        \item[(a)]
+        定义 $\delta_t(i)$ 为在时刻 $t$ 到达状态 $s_i$，且已经观测到 $o_1,\ldots,o_t$ 的所有可能状态序列中，概率最大的一个，即
+        \[
+        \delta_t(i)=
+        \max_{i_1,\ldots,i_{t-1}}
+        P(i_1,\ldots,i_{t-1},i_t=s_i,o_1,\ldots,o_t\mid\lambda).
+        \]
+
+        考虑时刻 $t+1$ 到达状态 $s_j$ 的情况。由于隐马尔可夫模型具有马尔可夫性，当前状态只与前一时刻的状态有关，因此有
+        \[
+        \begin{aligned}
+        \delta_{t+1}(j)
+        &=\max_{i_1,\ldots,i_t}
+        P(i_1,\ldots,i_t,i_{t+1}=s_j,
+        o_1,\ldots,o_{t+1}\mid\lambda)\\
+        &=\max_{1\leq i\leq I}
+        \left\{
+        \delta_t(i)a_{ij}b_j(o_{t+1})
+        \right\}.
+        \end{aligned}
+        \]
+
+        因此，维特比算法的递推公式为
+        \[
+        \delta_{t+1}(j)
+        =\max_{1\leq i\leq I}
+        \left\{\delta_t(i)a_{ij}\right\}
+        b_j(o_{t+1})
+        \]
+
+        初始条件为
+        \[
+        \delta_1(i)=\pi_i b_i(o_1),
+        \qquad i=1,\ldots,I.
+        \]
+
+        最后，通过
+        \[
+        P^*=\max_{1\leq i\leq I}\delta_T(i)
+        \]
+        得到最优状态序列的概率，并利用递推过程中记录的最优前驱状态，反向回溯得到最优状态序列。
+
+        \item[(b)]
+        前向概率和后向概率分别定义为
+        \[
+        \alpha_t(i)=P(o_1,\ldots,o_t,i_t=s_i\mid\lambda),
+        \]
+        \[
+        \beta_t(i)=P(o_{t+1},\ldots,o_T\mid i_t=s_i,\lambda).
+        \]
+
+        根据全概率公式，将观测序列按照时刻 $t$ 的状态进行划分，有
+        \[
+        P(o\mid\lambda)
+        =\sum_{i=1}^I\alpha_t(i)\beta_t(i).
+        \]
+
+        又由后向概率的递推公式，
+        \[
+        \beta_t(i)
+        =\sum_{j=1}^I a_{ij}b_j(o_{t+1})\beta_{t+1}(j).
+        \]
+
+        将其代入上式，得到
+        \[
+        \begin{aligned}
+        P(o\mid\lambda)
+        &=\sum_{i=1}^I\alpha_t(i)
+        \sum_{j=1}^I a_{ij}b_j(o_{t+1})\beta_{t+1}(j)\\
+        &=\sum_{i=1}^I\sum_{j=1}^I
+        \alpha_t(i)a_{ij}b_j(o_{t+1})
+        \beta_{t+1}(j).
+        \end{aligned}
+        \]
+
+        其中，
+        \[
+        a_{ij}=P(i_{t+1}=s_j\mid i_t=s_i),
+        \]
+        \[
+        b_j(o_{t+1})
+        =P(o_{t+1}\mid i_{t+1}=s_j).
+        \]
+
+        因此，
+        \[
+        \begin{aligned}
+        P(o\mid\lambda)
+        ={}&\sum_{i=1}^{I}\sum_{j=1}^{I}
+        \alpha_t(i)
+        P(i_{t+1}=s_j\mid i_t=s_i)\\
+        &\quad\cdot P(o_{t+1}\mid i_{t+1}=s_j)
+        \beta_{t+1}(j),
+        \end{aligned}
+        \]
+        对任意 $t=1,2,\ldots,T-1$ 均成立，得证。
+    \end{enumerate}
+\end{enumerate}
+
+\vspace{1em}
+
+\end{document}

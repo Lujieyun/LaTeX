@@ -1,0 +1,365 @@
+\documentclass[UTF8,a4paper,zihao=-4,fontset=none]{ctexart}
+
+\usepackage[margin=2cm]{geometry}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\usepackage{amsmath}
+\usepackage{tabularx}
+
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.25em}
+\pagestyle{plain}
+
+% 正文：宋体
+\setCJKmainfont{Songti SC Light}
+
+% 题目和小标题：黑体
+\setCJKsansfont[AutoFakeBold=2]{Heiti SC Light}
+
+\begin{document}
+
+\section*{政府统计第一次作业}
+
+\begin{center}
+    姓名：卢洁芸 \qquad 学号：2026213102
+\end{center}
+
+\noindent{\sffamily\bfseries
+第1题：支出法 GDP 中的居民消费支出与住户调查中的居民消费支出之间存在哪些区别与联系？
+}
+
+\medskip
+\noindent{\sffamily\bfseries 联系：}
+
+住户调查中的居民消费支出资料，是支出法 GDP 中居民消费支出核算的重要基础资料。
+两者都反映居民消费情况，但 GDP 核算需要按照国民经济核算的概念和范围，对有关资料进行调整和补充。
+
+\medskip
+\noindent{\sffamily\bfseries 区别：}
+
+\medskip
+\noindent{\sffamily\bfseries 区别一：}
+
+支出法 GDP 中的居民消费支出比住户调查中的居民消费支出单独列出两个类别，
+一是金融中介服务；
+二是保险服务。
+
+之所以单独列出金融中介服务和保险服务，是因为居民实际发生的相关收付款金额，
+并不一定等于国民经济核算中的服务价值。
+部分金融中介服务没有单独标价，需要根据有关资料间接估算其价值；
+居民支付的保险费也不能全部作为保险服务消费，需要按照国民经济核算方法估算保险服务价值。
+因此，在 GDP 核算中，需要对这两类服务的价值进行估算，并将其中属于住户最终消费的部分计入居民消费支出。
+
+\medskip
+\noindent{\sffamily\bfseries （一）金融中介服务}
+
+\medskip
+\noindent\textbf{1. 存款}
+
+\[
+\text{存款金融中介服务核算}
+\longrightarrow
+\text{按参考利率计算的利息}
+\left\{
+\begin{aligned}
+&\text{实际收到的存款利息} \\
+&\text{估算的服务价值} \longrightarrow \text{居民消费}
+\end{aligned}
+\right.
+\]
+
+\noindent
+其中，按参考利率计算的利息在国民经济核算中记为居民财产收入；
+用于住户最终消费的服务价值记为居民消费支出。
+
+\noindent
+存款的核算关系：
+\[
+\text{实际收到的存款利息}+\text{估算的服务价值}=\text{按参考利率计算的利息}
+\]
+
+\medskip
+\noindent\textbf{2. 贷款}
+
+\[
+\text{贷款金融中介服务核算}
+\longrightarrow
+\text{实际支付的贷款利息}
+\left\{
+\begin{aligned}
+&\text{按参考利率计算的利息} \\
+&\text{估算的服务价值} \longrightarrow \text{居民消费}
+\end{aligned}
+\right.
+\]
+
+其中，按参考利率计算的利息在国民经济核算中记为居民财产支出；
+用于住户最终消费的服务价值记为居民消费支出。
+
+贷款的核算关系：
+
+\[
+\text{实际支付的贷款利息}=\text{按参考利率计算的利息}+\text{估算的服务价值}
+\]
+
+\medskip
+\noindent{\sffamily\bfseries （二）保险服务}
+
+\[
+\text{保险服务}
+\quad
+\longrightarrow
+\quad
+\text{保险相关核算}
+\quad
+\left\{
+\begin{array}{l}
+\text{保险服务价值}
+\;\longrightarrow\;
+\text{居民消费等}
+\\[1.2em]
+\text{保险准备金}
+\;\longrightarrow\;
+\text{金融资产等}
+\\[1.2em]
+\text{保险赔付}
+\;\longrightarrow\;
+\text{按险种处理}
+\end{array}
+\right.
+\]
+
+\medskip
+\noindent{\sffamily\bfseries 区别二：}
+
+对于支出法 GDP 中居民消费支出的其余八个类别，
+部分项目利用住户调查中居民消费支出的相应资料计算，
+部分项目利用有关行政记录资料计算，
+部分项目利用其他有关调查资料计算。
+
+原因在于，住户调查中高收入住户的样本代表性可能不足，
+部分样本也可能存在少报或漏报现象。
+因此，直接利用住户调查资料推算某些项目时，
+结果可能偏低。对这些项目，GDP 核算会结合具体情况，
+利用相对更适合的资料来源进行推算。
+
+\medskip
+\noindent{\sffamily\bfseries 其余八大类的计算资料}
+
+\smallskip
+\noindent
+不同类别分别使用住户调查、行政记录和其他有关调查资料进行计算。
+
+% 第一组
+\[
+\left\{
+\vcenter{\hbox{%
+\begin{minipage}{0.88\linewidth}
+\begin{tabularx}{\linewidth}{@{}l c X@{}}
+\textbf{食品烟酒}
+& $\longrightarrow$
+& 住户调查资料。 \\[0.8em]
+
+\textbf{衣着}
+& $\longrightarrow$
+& 住户调查资料。
+\end{tabularx}
+\end{minipage}%
+}}
+\right.
+\]
+
+% 第二组
+\[
+\left\{
+\vcenter{\hbox{%
+\begin{minipage}{0.88\linewidth}
+\begin{tabularx}{\linewidth}{@{}l c X@{}}
+\textbf{居住}
+& $\longrightarrow$
+& 租赁住房、水电煤气费用：住户调查资料。 \newline
+  自有住房：GDP 生产核算中的自有住房服务价值。 \\[0.8em]
+
+\textbf{生活用品及服务}
+& $\longrightarrow$
+& 化妆品：限额以上批发和零售业化妆品零售额，
+  以及经济普查年度限额以上零售额所占比重资料。 \newline
+  家政服务：家政行业协会的家政服务收入资料。 \newline
+  另有生活用品及服务其他支出。
+\end{tabularx}
+\end{minipage}%
+}}
+\right.
+\]
+
+% 第三组
+\[
+\left\{
+\vcenter{\hbox{%
+\begin{minipage}{0.88\linewidth}
+\begin{tabularx}{\linewidth}{@{}l c X@{}}
+\textbf{交通和通信}
+& $\longrightarrow$
+& 购买汽车：中国汽车工业协会的国产轿车销售量、
+  海关的轿车进出口量、私人购买轿车比重等资料。 \newline
+  电信服务：工信部的电信业务收入、居民电信费比重等资料。 \newline
+  另有交通和通信其他支出。 \\[0.8em]
+
+\textbf{教育文化和娱乐}
+& $\longrightarrow$
+& 居民自费留学：教育部出国留学人数资料，
+  以及教育机构调查取得的自费留学人均费用资料。
+\end{tabularx}
+\end{minipage}%
+}}
+\right.
+\]
+
+% 第四组
+\[
+\left\{
+\vcenter{\hbox{%
+\begin{minipage}{0.88\linewidth}
+\begin{tabularx}{\linewidth}{@{}l c X@{}}
+\textbf{医疗保健}
+& $\longrightarrow$
+& 社保基金报销的药费：人力资源和社会保障部的
+  社会保险基金收支资料。 \newline
+  商业健康保险赔付的诊疗费：银保监会有关保险业务资料。 \newline
+  财政用于农村居民的新农合支出：卫健委的
+  全国新型农村合作医疗运行情况资料。 \newline
+  还包括城镇和农村居民个人支付的药品和诊疗费。 \\[0.8em]
+
+\textbf{其他用品及服务}
+& $\longrightarrow$
+& 金银珠宝首饰：限额以上批发和零售业金银珠宝首饰零售额，
+  以及经济普查年度限额以上零售额所占比重资料。 \newline
+  美容美发洗浴等服务：相关行业总产出和居民消费比重资料。 \newline
+  另有其他用品及服务其余支出。
+\end{tabularx}
+\end{minipage}%
+}}
+\right.
+\]
+
+\newpage
+
+\noindent{\sffamily\bfseries
+第2题：支出法 GDP 中的固定资本形成总额与投资统计中的全社会固定资产投资存在哪些区别与联系？
+}
+
+\medskip
+\noindent{\sffamily\bfseries 联系：}
+
+投资统计中的全社会固定资产投资统计资料，
+是支出法 GDP 中固定资本形成总额核算的基础资料。
+在核算固定资本形成总额时，需要以这些资料为基础，
+按照国民经济核算的要求进行补充和调整。
+
+\medskip
+\noindent{\sffamily\bfseries 区别：}
+
+支出法 GDP 中的固定资本形成总额，
+以投资统计中的全社会固定资产投资资料为基础，
+但需要进行补充和调整，主要包括两个方面：
+
+\noindent 1. \textbf{统计口径和范围方面的补充与调整：}
+根据固定资本形成总额的核算要求，
+对投资统计资料中的有关项目进行剔除或补充。（两个补充一个剔除）
+
+\[
+\begin{gathered}
+    \text{全社会} \\
+    \text{固定资产投资资料}
+\end{gathered}
+\left\{
+\begin{aligned}
+&\text{项目投资}
+  &&\longrightarrow \text{补充500万元以下建设项目投资} \\
+&\text{（计划总投资500万元及以上）} \\[1.2em]
+&\text{房地产开发投资}
+  &&\longrightarrow \text{补充商品房销售增值} \\
+&\text{（从开发商投资角度统计）}
+  &&\phantom{\longrightarrow}\text{（商品房销售价值与投资成本的差额）} \\[1.2em]
+&\text{农户投资}
+\end{aligned}
+\right.
+\]
+
+\[
+\text{需要剔除}
+\left\{
+\begin{aligned}
+&\text{土地购置费}
+  &&\longrightarrow \text{土地不是生产出来的资产，} \\
+&  &&\phantom{\longrightarrow}\text{单纯购买土地不形成当期新生产的固定资产} \\[1.2em]
+&\text{旧建筑物和旧设备购置费}
+  &&\longrightarrow \text{资产在以前生产，再次买卖只是所有权转移，} \\
+&  &&\phantom{\longrightarrow}\text{计入当期会造成重复计算}
+\end{aligned}
+\right.
+\]
+
+\noindent 2. \textbf{数据质量方面的评估与调整：}
+某些地方因制定不切实际的计划目标并进行政绩考核，
+可能导致全社会固定资产投资数据存在一定程度的高估。
+因此，需要利用建筑业总产值、建筑业营业税、
+钢材和水泥的生产销售情况、
+建筑工程机械的生产、销售和利用情况等资料，
+对投资数据质量进行评估，并根据评估情况进行必要调整。
+
+\newpage
+
+\noindent{\sffamily\bfseries
+第3题：支出法 GDP 中的货物和服务净出口与海关统计中的贸易差额存在哪些区别与联系？
+}
+
+\medskip
+\noindent{\sffamily\bfseries 联系：}
+
+两者都反映出口与进口的差额，都包含货物进出口的内容。
+海关货物进出口统计是支出法 GDP 中货物进出口核算的重要基础资料；
+在核算货物和服务净出口时，还需要按照国民经济核算的要求进行口径调整，并结合服务进出口数据。
+
+\medskip
+\noindent{\sffamily\bfseries 区别：}
+
+\[
+\text{区别}
+\left\{
+\begin{aligned}
+&\text{统计范围}
+  \left\{
+  \begin{aligned}
+  &\text{海关贸易差额：货物进出口} \\
+  &\text{GDP 净出口：货物和服务进出口}
+  \end{aligned}
+  \right. \\[1.5em]
+&\text{进口货物计价}
+  \left\{
+  \begin{aligned}
+  &\text{海关统计：到岸价格}
+    \left\{
+    \begin{aligned}
+    &\text{离岸价格} \\
+    &\text{国际运输费} \\
+    &\text{运输保险费}
+    \end{aligned}
+    \right. \\[0.8em]
+  &\text{GDP 核算：离岸价格}
+  \end{aligned}
+  \right. \\[1.5em]
+&\text{计算增速时的价格口径}
+  \left\{
+  \begin{aligned}
+  &\text{海关统计增速：现价} \\
+  &\text{GDP 实际增速：不变价}
+  \end{aligned}
+  \right.
+\end{aligned}
+\right.
+\]
+
+\end{document}

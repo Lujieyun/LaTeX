@@ -1,0 +1,146 @@
+\documentclass[11pt]{article}
+
+% ==========================================
+% Packages
+% ==========================================
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{enumitem}
+
+% ==========================================
+% Mathematical Commands
+% ==========================================
+
+% Expectation
+\newcommand{\E}{\mathbb{E}}
+
+% Probability
+\newcommand{\Prob}{\mathbb{P}}
+
+% Variance
+\newcommand{\Var}{\operatorname{Var}}
+
+% Covariance
+\newcommand{\Cov}{\operatorname{Cov}}
+
+% Real numbers
+\newcommand{\R}{\mathbb{R}}
+
+% ==========================================
+% Theorem Environments
+% ==========================================
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+
+% ==========================================
+% Homework Information
+% ==========================================
+
+\title{
+    Advanced Statistics\\
+    Homework 1
+}
+
+\author{Joanne}
+
+\date{\today}
+
+% ==========================================
+% Document
+% ==========================================
+
+\begin{document}
+
+\maketitle
+
+% ==========================================
+% Problem 1
+% ==========================================
+
+\section*{Problem 1}
+
+Let $X_1,\ldots,X_n$ be i.i.d. random variables
+with
+
+\[
+\E[X_i]=\mu,
+\qquad
+\Var(X_i)=\sigma^2.
+\]
+
+Show that
+
+\[
+\Var(\bar X_n)=\frac{\sigma^2}{n}.
+\]
+
+\subsection*{Solution}
+
+Since the observations are independent,
+
+\begin{align*}
+\Var(\bar X_n)
+&=
+\Var\left(
+\frac{1}{n}\sum_{i=1}^{n}X_i
+\right)\\
+&=
+\frac{1}{n^2}
+\sum_{i=1}^{n}\Var(X_i)\\
+&=
+\frac{\sigma^2}{n}.
+\end{align*}
+
+% ==========================================
+% Problem 2
+% ==========================================
+
+\section*{Problem 2}
+
+Suppose that
+
+\[
+X_i\overset{i.i.d.}{\sim}N(\mu,\sigma^2).
+\]
+
+Find the maximum likelihood estimator of $\mu$.
+
+\subsection*{Solution}
+
+The log-likelihood function is
+
+\[
+\ell(\mu)
+=
+-\frac{n}{2}\log(2\pi\sigma^2)
+-\frac{1}{2\sigma^2}
+\sum_{i=1}^{n}(X_i-\mu)^2.
+\]
+
+Differentiating with respect to $\mu$,
+
+\[
+\frac{\partial\ell(\mu)}{\partial\mu}
+=
+\frac{1}{\sigma^2}
+\sum_{i=1}^{n}(X_i-\mu).
+\]
+
+Setting the derivative equal to zero gives
+
+\[
+\boxed{
+\hat{\mu}_{MLE}
+=
+\frac{1}{n}\sum_{i=1}^{n}X_i
+}.
+\]
+
+\end{document}

@@ -1,0 +1,4142 @@
+\documentclass[UTF8,12pt,a4paper]{ctexrep}
+
+% ============================================================
+%                       宏包设置
+% ============================================================
+
+% 数学公式
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+
+% 页面设置
+\usepackage{geometry}
+
+\geometry{
+    a4paper,
+    left=2.5cm,
+    right=2.5cm,
+    top=1.8cm,
+    bottom=2.5cm
+}
+
+% 颜色与重点框
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+
+% 列表
+\usepackage{enumitem}
+
+% 超链接
+\usepackage[
+    colorlinks=true,
+    linkcolor=blue!50!black
+]{hyperref}
+
+% ============================================================
+%                       页面排版
+% ============================================================
+
+\ctexset{
+    chapter = {
+        beforeskip = 0pt,
+        afterskip = 15pt
+    },
+    section = {
+        beforeskip = 18pt,
+        afterskip = 10pt
+    },
+    subsection = {
+        beforeskip = 14pt,
+        afterskip = 8pt
+    }
+}
+
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.5em}
+
+\linespread{1.25}
+
+% ============================================================
+%                       颜色定义
+% ============================================================
+
+\definecolor{mygreen}{RGB}{20,115,85}
+\definecolor{lightgreen}{RGB}{239,249,239}
+
+\definecolor{myblue}{RGB}{35,85,160}
+\definecolor{lightblue}{RGB}{240,246,255}
+
+\definecolor{myred}{RGB}{170,60,60}
+\definecolor{lightred}{RGB}{255,245,245}
+
+% ============================================================
+%                       重点框定义
+% ============================================================
+
+% 绿色：重要结论
+\newtcolorbox{importantbox}[1][重要结论]{
+    enhanced,
+    breakable,
+    colback=lightgreen,
+    colframe=mygreen,
+    colbacktitle=mygreen,
+    coltitle=white,
+    fonttitle=\bfseries,
+    title={#1},
+    boxrule=1pt,
+    arc=5pt,
+    left=12pt,
+    right=12pt,
+    top=10pt,
+    bottom=10pt
+}
+
+% 蓝色：核心理解
+\newtcolorbox{conceptbox}[1][核心理解]{
+    enhanced,
+    breakable,
+    colback=lightblue,
+    colframe=myblue,
+    colbacktitle=myblue,
+    coltitle=white,
+    fonttitle=\bfseries,
+    title={#1},
+    boxrule=1pt,
+    arc=5pt,
+    left=12pt,
+    right=12pt,
+    top=10pt,
+    bottom=10pt
+}
+
+% 红色：注意事项
+\newtcolorbox{warningbox}[1][注意]{
+    enhanced,
+    breakable,
+    colback=lightred,
+    colframe=myred,
+    colbacktitle=myred,
+    coltitle=white,
+    fonttitle=\bfseries,
+    title={#1},
+    boxrule=1pt,
+    arc=5pt,
+    left=12pt,
+    right=12pt,
+    top=10pt,
+    bottom=10pt
+}
+
+% ============================================================
+%                       常用数学命令
+% ============================================================
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+
+% ============================================================
+%                       文档信息
+% ============================================================
+
+\title{\Huge\bfseries 统计推断}
+\author{}
+\date{}
+
+% ============================================================
+%                       文档开始
+% ============================================================
+
+\begin{document}
+
+\maketitle
+
+\clearpage
+
+
+% ============================================================
+%                       第八章
+% ============================================================
+
+\setcounter{chapter}{7}
+\chapter{假设检验}
+
+
+% ============================================================
+\section{MPT 与 UMPT 的基本概念}
+% ============================================================
+
+\subsection{最大功效检验（MPT）}
+
+考虑简单原假设与简单备择假设：
+
+\[
+H_0:\theta=\theta_0
+\qquad
+\text{vs.}
+\qquad
+H_1:\theta=\theta_1.
+\]
+
+其中 $\theta_0$ 和 $\theta_1$ 都是确定的参数值。
+
+设检验函数为 $\phi(X)$。
+
+对于非随机化检验：
+
+\[
+\phi(X)=
+\begin{cases}
+1, & \text{拒绝 }H_0,\\[4pt]
+0, & \text{不拒绝 }H_0.
+\end{cases}
+\]
+
+对于随机化检验，允许：
+
+\[
+0\leq\phi(X)\leq1.
+\]
+
+此时 $\phi(X)$ 表示观察到样本 $X$ 后，
+拒绝原假设的概率。
+
+功效函数定义为：
+
+\[
+\boxed{
+\beta_\phi(\theta)
+=
+\E_\theta[\phi(X)].
+}
+\]
+
+给定显著性水平 $\alpha$，
+我们要求检验满足：
+
+\[
+\E_{\theta_0}[\phi(X)]
+\leq\alpha.
+\]
+
+在所有满足上述约束的检验中，
+如果存在检验 $\phi^*$，使：
+
+\[
+\boxed{
+\beta_{\phi^*}(\theta_1)
+\geq
+\beta_\phi(\theta_1)
+}
+\]
+
+对所有其他水平不超过 $\alpha$ 的检验 $\phi$ 都成立，
+则称 $\phi^*$ 为最大功效检验
+（Most Powerful Test，MPT）。
+
+\begin{conceptbox}[MPT 的核心思想]
+
+固定显著性水平 $\alpha$，
+意味着控制第一类错误概率：
+
+\[
+P_{\theta_0}(\text{拒绝 }H_0)
+\leq\alpha.
+\]
+
+然后指定一个备择参数 $\theta_1$，
+在所有满足水平约束的检验中，
+选择使功效
+
+\[
+\beta_\phi(\theta_1)
+\]
+
+达到最大的检验。
+
+因此，MPT 的本质是：
+
+\[
+\boxed{
+\begin{aligned}
+\max_{\phi}\quad
+&\beta_\phi(\theta_1)\\[6pt]
+\text{subject to}\quad
+&\beta_\phi(\theta_0)\leq\alpha.
+\end{aligned}
+}
+\]
+
+\end{conceptbox}
+
+
+\subsection{一致最大功效检验（UMPT）}
+
+现在考虑复合备择假设：
+
+\[
+H_0:\theta=\theta_0
+\qquad
+\text{vs.}
+\qquad
+H_1:\theta>\theta_0.
+\]
+
+此时备择参数空间为：
+
+\[
+\Theta_1=(\theta_0,\infty).
+\]
+
+如果存在同一个水平不超过 $\alpha$ 的检验
+$\phi^*$，使得：
+
+\[
+\boxed{
+\beta_{\phi^*}(\theta)
+\geq
+\beta_\phi(\theta),
+\qquad
+\forall\theta\in\Theta_1
+}
+\]
+
+对所有其他水平不超过 $\alpha$ 的检验
+$\phi$ 都成立，
+则称 $\phi^*$ 为一致最大功效检验
+（Uniformly Most Powerful Test，UMPT）。
+
+\begin{importantbox}[MPT 与 UMPT 的本质区别]
+
+\textbf{MPT：}
+
+在指定的一个备择参数 $\theta_1$ 下，
+检验的功效达到最大。
+
+\[
+\boxed{
+\max_\phi\beta_\phi(\theta_1)
+}
+\]
+
+\medskip
+
+\textbf{UMPT：}
+
+同一个检验在备择参数空间中的
+每一个参数值下都具有最大功效。
+
+\[
+\boxed{
+\beta_{\phi^*}(\theta)
+=
+\sup_{\phi:\,\text{水平}\leq\alpha}
+\beta_\phi(\theta),
+\quad
+\forall\theta\in\Theta_1.
+}
+\]
+
+因此：
+
+\[
+\boxed{
+\text{UMPT}
+=
+\text{对所有备择参数同时成立的 MPT}.
+}
+\]
+
+\end{importantbox}
+
+需要注意，MPT 与 UMPT 都要求固定显著性水平
+$\alpha$。
+
+两者真正的区别在于：
+是否要求同一个检验在所有备择参数下
+同时达到最大功效。
+
+
+% ============================================================
+\section{Neyman--Pearson 引理}
+% ============================================================
+
+\subsection{Neyman--Pearson 引理的内容}
+
+考虑简单假设检验：
+
+\[
+H_0:\theta=\theta_0
+\qquad
+\text{vs.}
+\qquad
+H_1:\theta=\theta_1.
+\]
+
+记：
+
+\[
+f_0(x)=f(x\mid\theta_0),
+\]
+
+\[
+f_1(x)=f(x\mid\theta_1).
+\]
+
+Neyman--Pearson 引理指出：
+
+对于给定的显著性水平 $\alpha$，
+可以构造如下形式的检验函数：
+
+\[
+\boxed{
+\phi^*(x)=
+\begin{cases}
+1,
+& f_1(x)>k f_0(x),\\[4pt]
+\gamma(x),
+& f_1(x)=k f_0(x),\\[4pt]
+0,
+& f_1(x)<k f_0(x),
+\end{cases}
+}
+\]
+
+其中：
+
+\[
+0\leq\gamma(x)\leq1.
+\]
+
+通过适当选择 $k$ 和边界随机化概率，
+使：
+
+\[
+\E_{\theta_0}[\phi^*(X)]
+=
+\alpha.
+\]
+
+那么 $\phi^*$ 就是水平 $\alpha$ 的 MPT。
+
+当 $f_0(x)>0$ 时，
+其拒绝条件可以写为：
+
+\[
+\boxed{
+\frac{f(x\mid\theta_1)}
+{f(x\mid\theta_0)}
+>k.
+}
+\]
+
+\begin{importantbox}[Neyman--Pearson 引理的核心结论]
+
+对于简单原假设与简单备择假设，
+在第一类错误概率不超过 $\alpha$ 的约束下：
+
+\[
+\boxed{
+\text{优先将似然比最大的样本点放入拒绝域。}
+}
+\]
+
+由此构造的检验具有最大功效。
+
+\end{importantbox}
+
+
+
+% ============================================================
+\section{从 MPT 到 UMPT}
+% ============================================================
+
+\subsection{利用 NP 引理寻找 UMPT}
+
+考虑：
+
+\[
+H_0:\theta=\theta_0
+\qquad
+\text{vs.}
+\qquad
+H_1:\theta>\theta_0.
+\]
+
+首先任意固定：
+
+\[
+\theta_1>\theta_0.
+\]
+
+将原问题暂时变成：
+
+\[
+H_0:\theta=\theta_0
+\qquad
+\text{vs.}
+\qquad
+H_1:\theta=\theta_1.
+\]
+
+根据 NP 引理，
+可以构造针对 $\theta_1$ 的 MPT。
+
+其拒绝域通常具有形式：
+
+\[
+R_{\theta_1}^*
+=
+\left\{
+x:
+\frac{f(x\mid\theta_1)}
+{f(x\mid\theta_0)}
+>k_{\theta_1}
+\right\}.
+\]
+
+这里用下标 $\theta_1$ 表示：
+拒绝域可能依赖于具体的备择参数。
+
+如果对于所有：
+
+\[
+\theta_1>\theta_0,
+\]
+
+我们都能够得到同一个检验 $\phi^*$，
+那么该检验对每个备择参数都是 MPT。
+
+因此：
+
+\[
+\boxed{
+\beta_{\phi^*}(\theta)
+\geq
+\beta_\phi(\theta),
+\qquad
+\forall\theta>\theta_0.
+}
+\]
+
+这就满足 UMPT 的定义。
+
+\begin{importantbox}[从 MPT 得到 UMPT 的关键条件]
+
+如果存在同一个水平 $\alpha$ 的检验，
+使它对复合备择假设中的每一个参数值
+都是 MPT，那么这个检验就是 UMPT。
+
+即：
+
+\[
+\boxed{
+\text{共同的 MPT}
+\Longrightarrow
+\text{UMPT}.
+}
+\]
+
+\end{importantbox}
+
+
+\subsection{如果 MPT 依赖于备择参数怎么办？}
+
+假设不同备择参数对应不同的最优拒绝域：
+
+\[
+R_{\theta_1}^*
+\neq
+R_{\theta_2}^*.
+\]
+
+这说明针对不同的备择参数，
+可能需要不同的最优检验。
+
+但不能仅凭这一点断言 UMPT 不存在。
+
+\begin{warningbox}[MPT 不唯一的问题]
+
+因为 MPT 可能不唯一，所以：
+
+\[
+\boxed{
+R_{\theta_1}^*
+\neq R_{\theta_2}^*
+\not\Rightarrow
+\text{UMPT 不存在}.
+}
+\]
+
+只有当我们证明：
+不存在一个对所有备择参数都具有最大功效的
+共同检验时，
+才能断言 UMPT 不存在。
+
+\end{warningbox}
+
+
+% ============================================================
+\section{正态分布实例：从 MPT 构造 UMPT}
+% ============================================================
+
+设：
+
+\[
+X_1,\ldots,X_n
+\overset{iid}{\sim}
+N(\theta,\sigma^2),
+\]
+
+其中 $\sigma^2$ 已知。
+
+考虑：
+
+\[
+H_0:\theta=\theta_0
+\qquad
+\text{vs.}
+\qquad
+H_1:\theta>\theta_0.
+\]
+
+我们的目标是寻找水平为 $\alpha$ 的 UMPT。
+
+
+\subsection{第一步：固定备择参数}
+
+任取：
+
+\[
+\theta_1>\theta_0.
+\]
+
+考虑简单假设检验：
+
+\[
+H_0:\theta=\theta_0
+\qquad
+\text{vs.}
+\qquad
+H_1:\theta=\theta_1.
+\]
+
+
+\subsection{第二步：构造似然比}
+
+联合似然函数为：
+
+\[
+L(\theta)
+=
+\left(
+\frac{1}{\sqrt{2\pi}\sigma}
+\right)^n
+\exp\left[
+-\frac{1}{2\sigma^2}
+\sum_{i=1}^{n}(X_i-\theta)^2
+\right].
+\]
+
+因此：
+
+\[
+\frac{L(\theta_1)}{L(\theta_0)}
+=
+\exp\left[
+\frac{n(\theta_1-\theta_0)}{\sigma^2}\bar X
+-
+\frac{n(\theta_1^2-\theta_0^2)}{2\sigma^2}
+\right].
+\]
+
+由于：
+
+\[
+\theta_1>\theta_0,
+\]
+
+所以：
+
+\[
+\frac{n(\theta_1-\theta_0)}{\sigma^2}>0.
+\]
+
+因此似然比关于 $\bar X$ 严格递增。
+
+根据 NP 引理，
+MPT 的拒绝域具有形式：
+
+\[
+\boxed{
+\bar X>c.
+}
+\]
+
+
+\subsection{第三步：利用显著性水平确定临界值}
+
+在 $H_0$ 下：
+
+\[
+\bar X
+\sim
+N\left(
+\theta_0,\frac{\sigma^2}{n}
+\right).
+\]
+
+要求：
+
+\[
+P_{\theta_0}(\bar X>c)=\alpha.
+\]
+
+标准化：
+
+\[
+P\left(
+Z>
+\frac{c-\theta_0}{\sigma/\sqrt n}
+\right)
+=
+\alpha,
+\]
+
+其中：
+
+\[
+Z\sim N(0,1).
+\]
+
+记 $z_\alpha$ 为标准正态分布的上侧
+$\alpha$ 分位数：
+
+\[
+P(Z>z_\alpha)=\alpha.
+\]
+
+于是：
+
+\[
+c
+=
+\theta_0+
+z_\alpha\frac{\sigma}{\sqrt n}.
+\]
+
+因此：
+
+\[
+\boxed{
+R^*
+=
+\left\{
+\bar X>
+\theta_0+
+z_\alpha\frac{\sigma}{\sqrt n}
+\right\}.
+}
+\]
+
+
+\subsection{第四步：证明它是 UMPT}
+
+注意，我们最初固定了：
+
+\[
+\theta_1>\theta_0.
+\]
+
+但是最终得到的拒绝域：
+
+\[
+R^*
+=
+\left\{
+\bar X>
+\theta_0+
+z_\alpha\frac{\sigma}{\sqrt n}
+\right\}
+\]
+
+完全不依赖于 $\theta_1$。
+
+因此，对于任意：
+
+\[
+\theta_1>\theta_0,
+\]
+
+通过 NP 引理得到的 MPT 都是同一个检验。
+
+\begin{importantbox}[正态单边检验的 UMPT]
+
+对于：
+
+\[
+X_i\overset{iid}{\sim}N(\theta,\sigma^2),
+\]
+
+其中 $\sigma^2$ 已知，
+
+检验：
+
+\[
+H_0:\theta=\theta_0
+\qquad
+\text{vs.}
+\qquad
+H_1:\theta>\theta_0
+\]
+
+的水平 $\alpha$ 的 UMPT 拒绝域为：
+
+\[
+\boxed{
+\bar X>
+\theta_0+
+z_\alpha\frac{\sigma}{\sqrt n}.
+}
+\]
+
+\end{importantbox}
+
+
+% ============================================================
+\section{如何扩大原假设？}
+% ============================================================
+
+现在将原假设扩大为：
+
+\[
+H_0:\theta\leq\theta_0
+\qquad
+\text{vs.}
+\qquad
+H_1:\theta>\theta_0.
+\]
+
+我们希望证明之前得到的拒绝域：
+
+\[
+R^*
+=
+\left\{
+\bar X>
+\theta_0+
+z_\alpha\frac{\sigma}{\sqrt n}
+\right\}
+\]
+
+仍然是 UMPT。
+
+
+\subsection{计算功效函数}
+
+根据定义：
+
+\[
+\beta(\theta)
+=
+P_\theta(X\in R^*).
+\]
+
+因此：
+
+\[
+\beta(\theta)
+=
+P_\theta\left(
+\bar X>
+\theta_0+
+z_\alpha\frac{\sigma}{\sqrt n}
+\right).
+\]
+
+标准化：
+
+\[
+\boxed{
+\beta(\theta)
+=
+1-\Phi\left(
+z_\alpha+
+\frac{\sqrt n(\theta_0-\theta)}{\sigma}
+\right).
+}
+\]
+
+
+\subsection{证明功效函数单调递增}
+
+对 $\theta$ 求导：
+
+\[
+\beta'(\theta)
+=
+\frac{\sqrt n}{\sigma}
+\varphi\left(
+z_\alpha+
+\frac{\sqrt n(\theta_0-\theta)}{\sigma}
+\right).
+\]
+
+其中 $\varphi$ 为标准正态密度函数。
+
+因为：
+
+\[
+\varphi(x)>0,
+\]
+
+所以：
+
+\[
+\boxed{
+\beta'(\theta)>0.
+}
+\]
+
+因此功效函数关于 $\theta$ 严格递增。
+
+
+\subsection{验证扩大后的显著性水平}
+
+由于功效函数单调递增：
+
+\[
+\sup_{\theta\leq\theta_0}
+\beta(\theta)
+=
+\beta(\theta_0).
+\]
+
+而：
+
+\[
+\beta(\theta_0)=\alpha.
+\]
+
+因此：
+
+\[
+\boxed{
+\sup_{\theta\leq\theta_0}
+P_\theta(X\in R^*)
+=
+\alpha.
+}
+\]
+
+说明扩大原假设以后，
+该检验仍然具有真实水平 $\alpha$。
+
+
+\subsection{证明仍然具有一致最大功效}
+
+对于简单原假设：
+
+\[
+H_0:\theta=\theta_0,
+\]
+
+我们已经证明，
+该检验在所有 $\theta>\theta_0$ 下
+都具有最大功效。
+
+现在将原假设扩大为：
+
+\[
+H_0:\theta\leq\theta_0.
+\]
+
+任何满足：
+
+\[
+\sup_{\theta\leq\theta_0}
+\E_\theta[\phi(X)]
+\leq\alpha
+\]
+
+的候选检验，
+一定也满足：
+
+\[
+\E_{\theta_0}[\phi(X)]
+\leq\alpha.
+\]
+
+因此，扩大原假设以后，
+允许参与竞争的检验集合变小。
+
+既然我们的检验在原来更大的候选集合中
+已经具有最大功效，
+那么在现在更小的候选集合中
+仍然具有最大功效。
+
+所以该检验仍然是 UMPT。
+
+\begin{importantbox}[扩大原假设的两个关键步骤]
+
+将简单原假设扩大为复合原假设时，
+需要验证：
+
+\medskip
+
+\textbf{第一：水平约束仍然成立。}
+
+\[
+\boxed{
+\sup_{\theta\in\Theta_0}
+\beta(\theta)
+\leq\alpha.
+}
+\]
+
+\textbf{第二：原检验的最大功效性质仍然成立。}
+
+扩大原假设后，
+参与竞争的水平 $\alpha$ 检验集合变小。
+
+如果原检验仍然满足新的水平约束，
+那么它原来的最大功效性质就会保留下来。
+
+\end{importantbox}
+
+
+% ============================================================
+\section{单边检验与双边检验}
+% ============================================================
+
+\subsection{单边假设检验}
+
+单边假设检验是指参数只朝一个方向
+偏离给定值。
+
+例如：
+
+\[
+H_0:\theta\leq\theta_0
+\qquad
+\text{vs.}
+\qquad
+H_1:\theta>\theta_0,
+\]
+
+或者：
+
+\[
+H_0:\theta\geq\theta_0
+\qquad
+\text{vs.}
+\qquad
+H_1:\theta<\theta_0.
+\]
+
+对于正态均值检验，
+当备择假设为 $\theta>\theta_0$ 时，
+较大的 $\bar X$ 更支持备择假设。
+
+因此不同备择参数通常对应
+相同方向的拒绝域。
+
+这为 UMPT 的存在创造了条件。
+
+
+\subsection{双边假设检验}
+
+考虑：
+
+\[
+H_0:\theta=\theta_0
+\qquad
+\text{vs.}
+\qquad
+H_1:\theta\neq\theta_0.
+\]
+
+备择假设包括两个方向：
+
+\[
+\theta>\theta_0
+\qquad
+\text{和}
+\qquad
+\theta<\theta_0.
+\]
+
+仍然考虑：
+
+\[
+X_i\overset{iid}{\sim}N(\theta,\sigma^2),
+\]
+
+其中 $\sigma^2$ 已知。
+
+当：
+
+\[
+\theta_1>\theta_0,
+\]
+
+NP 引理给出的 MPT 拒绝域是：
+
+\[
+\boxed{
+\bar X>
+\theta_0+
+z_\alpha\frac{\sigma}{\sqrt n}.
+}
+\]
+
+当：
+
+\[
+\theta_1<\theta_0,
+\]
+
+NP 引理给出的 MPT 拒绝域是：
+
+\[
+\boxed{
+\bar X<
+\theta_0-
+z_\alpha\frac{\sigma}{\sqrt n}.
+}
+\]
+
+因此：
+
+\begin{itemize}
+    \item 右侧备择参数要求右尾拒绝域；
+    \item 左侧备择参数要求左尾拒绝域。
+\end{itemize}
+
+两者发生冲突。
+
+\begin{importantbox}[为什么双边检验通常不存在 UMPT？]
+
+对于正态均值双边检验：
+
+\[
+H_0:\theta=\theta_0
+\qquad
+\text{vs.}
+\qquad
+H_1:\theta\neq\theta_0,
+\]
+
+当 $0<\alpha<1$ 时：
+
+右侧备择参数要求将第一类错误概率
+分配给右尾；
+
+左侧备择参数要求将第一类错误概率
+分配给左尾。
+
+由于两个方向的最优拒绝域不能统一，
+因此不存在 UMPT。
+
+\end{importantbox}
+
+但是，不存在 UMPT 并不代表
+不能构造双边检验。
+
+例如：
+
+\[
+\boxed{
+\left|
+\frac{\bar X-\theta_0}{\sigma/\sqrt n}
+\right|
+>
+z_{\alpha/2}.
+}
+\]
+
+这是常见的水平 $\alpha$ 双边检验，
+但它不是整个双边备择假设下的 UMPT。
+
+
+% ============================================================
+\section{单调似然比（MLR）与 UMPT 的关系}
+% ============================================================
+
+\subsection{单调似然比的定义}
+
+考虑带有实值参数 $\theta$ 的一族概率密度函数
+或概率质量函数：
+
+\[
+\{g(t\mid\theta):\theta\in\Theta\}.
+\]
+
+其中 $g(t\mid\theta)$ 是统计量 $T$
+在参数 $\theta$ 下的概率密度函数
+或概率质量函数。
+
+任取两个参数：
+
+\[
+\theta_2>\theta_1.
+\]
+
+构造似然比：
+
+\[
+\boxed{
+R(t)
+=
+\frac{g(t\mid\theta_2)}
+{g(t\mid\theta_1)}.
+}
+\]
+
+如果对于任意 $\theta_2>\theta_1$，
+上述似然比在适当的支撑集上
+都是关于 $t$ 的单调函数
+（非减或者非增），
+则称该分布族关于统计量 $T$
+具有单调似然比性质
+（Monotone Likelihood Ratio，MLR）。
+
+\begin{importantbox}[MLR 的数学定义]
+
+对于任意：
+
+\[
+\theta_2>\theta_1,
+\]
+
+考虑：
+
+\[
+R(t)=
+\frac{g(t\mid\theta_2)}
+{g(t\mid\theta_1)}.
+\]
+
+如果：
+
+\[
+t_2>t_1
+\Longrightarrow
+R(t_2)\geq R(t_1),
+\]
+
+则称似然比关于 $t$ 非减。
+
+如果：
+
+\[
+t_2>t_1
+\Longrightarrow
+R(t_2)\leq R(t_1),
+\]
+
+则称似然比关于 $t$ 非增。
+
+按照本教材的定义，
+这两种情况都属于单调似然比性质。
+
+\end{importantbox}
+
+\begin{conceptbox}[MLR 的直观理解]
+
+如果似然比关于 $t$ 非减，
+那么统计量 $T$ 越大，
+数据相对越支持较大的参数 $\theta_2$。
+
+如果似然比关于 $t$ 非增，
+那么统计量 $T$ 越小，
+数据相对越支持较大的参数 $\theta_2$。
+
+因此，MLR 描述的是：
+
+随着统计量 $T$ 的取值变化，
+数据对两个不同参数的相对支持程度
+具有固定的单调方向。
+
+\end{conceptbox}
+
+
+\subsection{MLR 为什么能够帮助寻找 UMPT？}
+
+考虑：
+
+\[
+H_0:\theta=\theta_0
+\qquad
+\text{vs.}
+\qquad
+H_1:\theta>\theta_0.
+\]
+
+任意固定：
+
+\[
+\theta_1>\theta_0.
+\]
+
+根据 NP 引理，
+MPT 应当优先拒绝满足：
+
+\[
+\frac{f(x\mid\theta_1)}
+{f(x\mid\theta_0)}
+>k
+\]
+
+的样本点。
+
+如果分布族关于 $T(X)$
+具有 MLR 性质，
+那么似然比关于 $T(X)$ 非减。
+
+因此，较大的 $T(X)$
+应该优先进入拒绝域。
+
+在适当条件下，
+可以构造：
+
+\[
+\boxed{
+R^*=\{T(X)>c_\alpha\}.
+}
+\]
+
+其中临界值由：
+
+\[
+P_{\theta_0}(T(X)>c_\alpha)=\alpha
+\]
+
+确定。
+
+如果 $T(X)$ 是离散型统计量，
+则可能需要在临界值处进行随机化。
+
+由于临界值由原假设下的分布
+和显著性水平 $\alpha$ 决定，
+而不依赖于具体选择的 $\theta_1$，
+
+所以同一个检验对所有
+$\theta_1>\theta_0$
+都具有最大功效。
+
+于是得到 UMPT。
+
+
+\begin{importantbox}[MLR 与 UMPT 的重要结论]
+
+对于具有单调似然比性质的分布族，
+在适当的条件下，
+可以针对单边假设构造 UMPT。
+
+这正是 Karlin--Rubin 定理的核心思想。
+
+\[
+\boxed{
+\text{MLR}
++
+\text{合适的单边假设}
+\Longrightarrow
+\text{UMPT}.
+}
+\]
+
+\end{importantbox}
+
+需要注意：
+
+MLR 是构造 UMP 检验的重要充分条件，
+但不是 UMP 检验存在的必要条件。
+
+
+% ============================================================
+\section{Karlin-Rubin定理}
+% ============================================================
+\textcolor{blue}{注：什么时候能够保证一个复合假设检验存在 UMP 检验？
+又应该怎样构造这个 UMP 检验？}
+
+考虑检验问题：
+\[
+H_0:\theta\leq\theta_0
+\qquad
+\text{vs.}
+\qquad
+H_1:\theta>\theta_0.
+\]
+假设T是$\theta$的充分统计量并且T的概率密度函数族或者分布函数族
+
+
+
+% ============================================================
+\section{几个容易混淆的概念}
+% ============================================================
+
+\subsection{UMPT 不等于功效函数单调}
+
+UMPT 的定义是：
+
+\[
+\boxed{
+\beta_{\phi^*}(\theta)
+\geq
+\beta_\phi(\theta),
+\qquad
+\forall\theta\in\Theta_1.
+}
+\]
+
+它比较的是：
+
+不同检验在同一个参数值下的功效。
+
+而功效函数单调是指：
+
+\[
+\theta_2>\theta_1
+\Longrightarrow
+\beta_{\phi^*}(\theta_2)
+\geq
+\beta_{\phi^*}(\theta_1).
+\]
+
+它比较的是：
+
+同一个检验在不同参数值下的功效。
+
+\begin{warningbox}[不要混淆两个概念]
+
+\textbf{UMPT：}
+
+比较不同检验在同一个参数值下的功效。
+
+\medskip
+
+\textbf{功效函数单调：}
+
+比较同一个检验在不同参数值下的功效。
+
+两者不是同一个概念。
+
+\end{warningbox}
+
+
+\subsection{不同 MPT 不一定意味着 UMPT 不存在}
+
+因为 MPT 可能不唯一。
+
+真正决定 UMPT 是否存在的，
+是能否找到一个共同的检验，
+使其对所有备择参数同时具有最大功效。
+
+
+\subsection{MLR 是充分条件，而不是必要条件}
+
+具有 MLR 性质的分布族，
+在适当条件下可以构造单边 UMPT。
+
+但 UMPT 的存在，
+并不必然意味着分布族具有 MLR 性质。
+
+
+% ============================================================
+\section{本节总结}
+% ============================================================
+
+\begin{importantbox}[Neyman--Pearson 引理与 UMPT 的联系]
+
+Neyman--Pearson 引理首先解决
+简单假设对简单假设的 MPT 问题。
+
+对于复合备择假设，
+我们可以分别固定每一个备择参数，
+利用 NP 引理寻找 MPT。
+
+如果这些 MPT 能够统一为同一个检验，
+那么这个检验就是 UMPT。
+
+\[
+\boxed{
+\begin{gathered}
+\text{固定显著性水平 }\alpha\\[6pt]
+\Downarrow\\[6pt]
+\text{固定一个备择参数 }\theta_1\\[6pt]
+\Downarrow\\[6pt]
+\text{利用 NP 引理寻找 MPT}\\[6pt]
+\Downarrow\\[6pt]
+\text{检查是否存在共同的最优检验}\\[6pt]
+\Downarrow\\[6pt]
+\text{得到 UMPT}
+\end{gathered}
+}
+\]
+
+\end{importantbox}
+
+
+\begin{conceptbox}[最终记忆]
+
+\textbf{MPT：}
+
+在指定备择参数下，功效最大。
+
+\medskip
+
+\textbf{UMPT：}
+
+同一个检验在所有备择参数下，
+功效都最大。
+
+\medskip
+
+\textbf{Neyman--Pearson 引理：}
+
+通过似然比构造简单假设检验的 MPT。
+
+\medskip
+
+\textbf{MLR：}
+
+在合适的单边假设检验中，
+帮助证明不同备择参数对应共同的
+最优拒绝规则，从而构造 UMPT。
+
+\end{conceptbox}
+
+
+
+% ============================================================
+%                       第九章
+% ============================================================
+
+\setcounter{chapter}{8}
+\chapter{区间估计}
+
+
+% ============================================================
+\section{均匀分布总体的区间估计}
+% ============================================================
+
+\subsection{例 9.1.6：均匀分布的区间估计}
+
+设：
+
+\[
+X_1,X_2,\ldots,X_n
+\overset{iid}{\sim}
+U(0,\theta),
+\qquad
+\theta>0.
+\]
+
+令：
+
+\[
+Y=\max\{X_1,X_2,\ldots,X_n\}.
+\]
+
+我们考虑以下两个关于 $\theta$
+的候选区间估计量：
+
+\[
+\boxed{
+C_1(X)=[aY,bY],
+\qquad 1\leq a<b,
+}
+\]
+
+以及：
+
+\[
+\boxed{
+C_2(X)=[Y+c,Y+d],
+\qquad 0\leq c<d.
+}
+\]
+
+下面分别计算它们的覆盖概率。
+
+
+% ============================================================
+\subsubsection{第一个区间的覆盖概率}
+% ============================================================
+
+考虑：
+
+\[
+C_1(X)=[aY,bY].
+\]
+
+其覆盖概率为：
+
+\[
+\begin{aligned}
+P_\theta(\theta\in C_1(X))
+&=
+P_\theta(aY\leq\theta\leq bY)\\[6pt]
+&=
+P_\theta\left(
+\frac{1}{b}
+\leq
+\frac{Y}{\theta}
+\leq
+\frac{1}{a}
+\right).
+\end{aligned}
+\]
+
+令：
+
+\[
+\boxed{
+T=\frac{Y}{\theta}.
+}
+\]
+
+由于：
+
+\[
+\frac{X_i}{\theta}
+\overset{iid}{\sim}U(0,1),
+\]
+
+因此：
+
+\[
+T
+=
+\max_{1\leq i\leq n}
+\frac{X_i}{\theta}.
+\]
+
+根据顺序统计量的分布性质：
+
+若：
+
+\[
+Z_1,\ldots,Z_n
+\overset{iid}{\sim}U(0,1),
+\]
+
+则第 $i$ 个顺序统计量满足：
+
+\[
+Z_{(i)}
+\sim
+\operatorname{Beta}(i,n-i+1).
+\]
+
+特别地：
+
+\[
+Z_{(n)}
+\sim
+\operatorname{Beta}(n,1).
+\]
+
+因此：
+
+\[
+\boxed{
+T=\frac{Y}{\theta}
+\sim
+\operatorname{Beta}(n,1).
+}
+\]
+
+其概率密度函数为：
+
+\[
+f_T(t)=nt^{n-1},
+\qquad 0<t<1.
+\]
+
+所以：
+
+\[
+\begin{aligned}
+P_\theta(\theta\in C_1(X))
+&=
+P_\theta\left(
+\frac{1}{b}
+\leq T\leq
+\frac{1}{a}
+\right)\\[6pt]
+&=
+\int_{1/b}^{1/a}
+nt^{n-1}\,dt\\[6pt]
+&=
+\left(\frac{1}{a}\right)^n
+-
+\left(\frac{1}{b}\right)^n.
+\end{aligned}
+\]
+
+最终得到：
+
+\[
+\boxed{
+P_\theta(\theta\in C_1(X))
+=
+a^{-n}-b^{-n}.
+}
+\]
+
+\begin{importantbox}[第一个区间的重要性质]
+
+对于区间：
+
+\[
+C_1(X)=[aY,bY],
+\]
+
+其覆盖概率为：
+
+\[
+\boxed{
+P_\theta(\theta\in C_1(X))
+=
+a^{-n}-b^{-n}.
+}
+\]
+
+注意这个结果不依赖于未知参数 $\theta$。
+
+因此，该区间的置信系数为：
+
+\[
+\boxed{
+1-\alpha
+=
+a^{-n}-b^{-n}.
+}
+\]
+
+这里假设 $a,b$ 已经固定，
+并且满足 $1\leq a<b$。
+
+\end{importantbox}
+
+
+% ============================================================
+\subsubsection{第二个区间的覆盖概率}
+% ============================================================
+
+现在考虑：
+
+\[
+C_2(X)=[Y+c,Y+d].
+\]
+
+其覆盖概率为：
+
+\[
+\begin{aligned}
+P_\theta(\theta\in C_2(X))
+&=
+P_\theta(Y+c\leq\theta\leq Y+d)\\[6pt]
+&=
+P_\theta(\theta-d\leq Y\leq\theta-c).
+\end{aligned}
+\]
+
+两边同时除以 $\theta$：
+
+\[
+P_\theta(\theta\in C_2(X))
+=
+P_\theta\left(
+1-\frac{d}{\theta}
+\leq
+\frac{Y}{\theta}
+\leq
+1-\frac{c}{\theta}
+\right).
+\]
+
+令：
+
+\[
+T=\frac{Y}{\theta}
+\sim\operatorname{Beta}(n,1).
+\]
+
+当：
+
+\[
+\theta\geq d
+\]
+
+时，积分上下限都位于 $[0,1]$ 内。
+
+因此：
+
+\[
+\begin{aligned}
+P_\theta(\theta\in C_2(X))
+&=
+\int_{1-d/\theta}^{1-c/\theta}
+nt^{n-1}\,dt\\[6pt]
+&=
+\left(1-\frac{c}{\theta}\right)^n
+-
+\left(1-\frac{d}{\theta}\right)^n.
+\end{aligned}
+\]
+
+所以：
+
+\[
+\boxed{
+P_\theta(\theta\in C_2(X))
+=
+\left(1-\frac{c}{\theta}\right)^n
+-
+\left(1-\frac{d}{\theta}\right)^n,
+\qquad
+\theta\geq d.
+}
+\]
+
+与第一个区间不同，
+这里的覆盖概率依赖于未知参数 $\theta$。
+
+
+% ============================================================
+\subsubsection{第二个区间的置信系数}
+% ============================================================
+
+考虑：
+
+\[
+\lim_{\theta\to\infty}
+P_\theta(\theta\in C_2(X)).
+\]
+
+由上面的结果：
+
+\[
+\begin{aligned}
+&\lim_{\theta\to\infty}
+P_\theta(\theta\in C_2(X))\\[6pt]
+&=
+\lim_{\theta\to\infty}
+\left[
+\left(1-\frac{c}{\theta}\right)^n
+-
+\left(1-\frac{d}{\theta}\right)^n
+\right]\\[6pt]
+&=1-1\\[6pt]
+&=0.
+\end{aligned}
+\]
+
+因此：
+
+\[
+\boxed{
+\lim_{\theta\to\infty}
+P_\theta(\theta\in C_2(X))
+=0.
+}
+\]
+
+由于覆盖概率始终非负，
+所以：
+
+\[
+\boxed{
+\inf_{\theta>0}
+P_\theta(\theta\in C_2(X))
+=0.
+}
+\]
+
+这意味着第二个区间的置信系数为：
+
+\[
+\boxed{
+1-\alpha=0.
+}
+\]
+
+
+\begin{importantbox}[例 9.1.6 的核心结论]
+
+对于均匀分布总体：
+
+\[
+X_i\overset{iid}{\sim}U(0,\theta),
+\]
+
+令：
+
+\[
+Y=\max_iX_i.
+\]
+
+第一个区间：
+
+\[
+C_1(X)=[aY,bY]
+\]
+
+的覆盖概率为：
+
+\[
+\boxed{
+P_\theta(\theta\in C_1(X))
+=
+a^{-n}-b^{-n}.
+}
+\]
+
+它不依赖于 $\theta$，
+因此可以通过选择 $a,b$
+构造具有指定置信水平的区间。
+
+\medskip
+
+第二个区间：
+
+\[
+C_2(X)=[Y+c,Y+d]
+\]
+
+的覆盖概率依赖于 $\theta$，
+并且：
+
+\[
+\boxed{
+\inf_{\theta>0}
+P_\theta(\theta\in C_2(X))
+=0.
+}
+\]
+
+因此，该区间的置信系数为 $0$。
+
+\end{importantbox}
+
+
+% ============================================================
+\subsubsection{为什么第二个区间不能提供可靠的置信保证？}
+% ============================================================
+
+第二个区间：
+
+\[
+[Y+c,Y+d]
+\]
+
+具有固定长度：
+
+\[
+d-c.
+\]
+
+但是当 $\theta$ 越来越大时，
+总体的取值范围也越来越大。
+
+此时使用固定长度的区间
+去覆盖未知参数 $\theta$，
+其覆盖概率会逐渐趋近于 $0$。
+
+因此，该区间不能提供统一的置信保证。
+
+
+\begin{conceptbox}[置信系数的真正含义]
+
+对于一般置信集 $C(X)$，
+其置信系数定义为：
+
+\[
+\boxed{
+\inf_{\theta\in\Theta}
+P_\theta(\theta\in C(X)).
+}
+\]
+
+如果希望置信水平至少为 $1-\alpha$，
+就要求：
+
+\[
+\boxed{
+\inf_{\theta\in\Theta}
+P_\theta(\theta\in C(X))
+\geq1-\alpha.
+}
+\]
+
+注意：
+
+覆盖概率不一定必须独立于 $\theta$。
+
+真正重要的是，
+覆盖概率在整个参数空间中
+必须具有一个足够大的统一下界。
+
+\end{conceptbox}
+
+
+% ============================================================
+\subsection{枢轴量的作用}
+% ============================================================
+
+在第一个区间中，
+我们使用了统计量：
+
+\[
+\boxed{
+T=\frac{Y}{\theta}.
+}
+\]
+
+并且证明：
+
+\[
+T\sim\operatorname{Beta}(n,1).
+\]
+
+它的分布不依赖于未知参数 $\theta$。
+
+因此，$T$ 是一个枢轴量
+（Pivot）。
+
+\begin{importantbox}[枢轴量的核心思想]
+
+枢轴量是样本与未知参数的函数，
+其概率分布不依赖于未知参数。
+
+利用枢轴量，
+我们可以先构造：
+
+\[
+P(a\leq T\leq b)=1-\alpha,
+\]
+
+再通过代数变形，
+得到关于未知参数 $\theta$ 的置信区间。
+
+这就是利用枢轴量构造置信区间的基本思想。
+
+
+\end{importantbox}
+
+
+% ============================================================
+\subsection{分布函数枢轴量}
+% ============================================================
+
+\noindent
+\textbf{定理 9.2.12（连续分布枢轴量）}
+
+设 \(T\) 是连续型统计量，其分布函数为
+\[
+F_T(t\mid\theta)=P_\theta(T\leq t).
+\]
+
+令
+\[
+\alpha_1+\alpha_2=\alpha,
+\qquad
+\alpha_1,\alpha_2\geq 0,
+\qquad
+0<\alpha<1.
+\]
+
+对每个 \(t\in\mathcal T\)，按照以下两种情况定义
+\(\theta_L(t)\) 和 \(\theta_U(t)\)。
+
+\medskip
+\noindent
+\textbf{(i)} 如果 \(F_T(t\mid\theta)\) 关于 \(\theta\) 递减，
+则 \(\theta_L(t)\) 和 \(\theta_U(t)\) 由下列方程确定：
+\[
+\begin{aligned}
+F_T\bigl(t\mid\theta_U(t)\bigr)&=\alpha_1,\\
+F_T\bigl(t\mid\theta_L(t)\bigr)&=1-\alpha_2.
+\end{aligned}
+\]
+
+\noindent
+\textbf{(ii)} 如果 \(F_T(t\mid\theta)\) 关于 \(\theta\) 递增，
+则 \(\theta_L(t)\) 和 \(\theta_U(t)\) 由下列方程确定：
+\[
+\begin{aligned}
+F_T\bigl(t\mid\theta_L(t)\bigr)&=\alpha_1,\\
+F_T\bigl(t\mid\theta_U(t)\bigr)&=1-\alpha_2.
+\end{aligned}
+\]
+
+则随机区间
+\[
+\bigl[\theta_L(T),\theta_U(T)\bigr]
+\]
+是参数 \(\theta\) 的 \(1-\alpha\) 置信区间。
+
+\bigskip
+
+\medskip
+\noindent
+\textbf{证明：}
+
+由于 \(T\) 是连续型统计量，根据概率积分变换，
+\[
+F_T(T\mid\theta)\sim U(0,1).
+\]
+
+因此，对任意 \(\theta\)，有
+\[
+P_\theta\left(
+\alpha_1
+\leq F_T(T\mid\theta)
+\leq 1-\alpha_2
+\right)
+=1-\alpha_1-\alpha_2
+=1-\alpha.
+\]
+
+下面分别讨论 \(F_T(t\mid\theta)\) 关于 \(\theta\) 的单调方向。
+以下假设相应的端点方程有解，且能据此完成反解。
+
+\medskip
+\noindent
+\textbf{(i) \(F_T(t\mid\theta)\) 关于 \(\theta\) 严格递减。}
+
+由端点的定义，
+\[
+\begin{aligned}
+F_T\bigl(t\mid\theta_U(t)\bigr)&=\alpha_1,\\
+F_T\bigl(t\mid\theta_L(t)\bigr)&=1-\alpha_2.
+\end{aligned}
+\]
+
+因为 \(F_T(t\mid\theta)\) 关于 \(\theta\) 严格递减，所以
+\[
+F_T(t\mid\theta)\geq\alpha_1
+\quad\Longleftrightarrow\quad
+\theta\leq\theta_U(t),
+\]
+并且
+\[
+F_T(t\mid\theta)\leq1-\alpha_2
+\quad\Longleftrightarrow\quad
+\theta\geq\theta_L(t).
+\]
+
+将两个条件合并，得到
+\[
+\alpha_1
+\leq F_T(t\mid\theta)
+\leq 1-\alpha_2
+\quad\Longleftrightarrow\quad
+\theta_L(t)\leq\theta\leq\theta_U(t).
+\]
+
+因此，
+\[
+\begin{aligned}
+P_\theta\bigl(
+\theta_L(T)\leq\theta\leq\theta_U(T)
+\bigr)
+&=
+P_\theta\left(
+\alpha_1
+\leq F_T(T\mid\theta)
+\leq 1-\alpha_2
+\right)\\
+&=1-\alpha.
+\end{aligned}
+\]
+
+\medskip
+\noindent
+\textbf{(ii) \(F_T(t\mid\theta)\) 关于 \(\theta\) 严格递增。}
+
+由端点的定义，
+\[
+\begin{aligned}
+F_T\bigl(t\mid\theta_L(t)\bigr)&=\alpha_1,\\
+F_T\bigl(t\mid\theta_U(t)\bigr)&=1-\alpha_2.
+\end{aligned}
+\]
+
+因为 \(F_T(t\mid\theta)\) 关于 \(\theta\) 严格递增，所以
+\[
+F_T(t\mid\theta)\geq\alpha_1
+\quad\Longleftrightarrow\quad
+\theta\geq\theta_L(t),
+\]
+并且
+\[
+F_T(t\mid\theta)\leq1-\alpha_2
+\quad\Longleftrightarrow\quad
+\theta\leq\theta_U(t).
+\]
+
+于是同样有
+\[
+\alpha_1
+\leq F_T(t\mid\theta)
+\leq 1-\alpha_2
+\quad\Longleftrightarrow\quad
+\theta_L(t)\leq\theta\leq\theta_U(t).
+\]
+
+从而
+\[
+P_\theta\bigl(
+\theta_L(T)\leq\theta\leq\theta_U(T)
+\bigr)=1-\alpha.
+\]
+
+综上，
+\[
+\boxed{
+\bigl[\theta_L(T),\theta_U(T)\bigr]
+}
+\]
+是参数 \(\theta\) 的 \(1-\alpha\) 置信区间。
+\hfill\(\square\)
+
+\medskip
+\noindent
+
+
+\noindent
+\textbf{定理 9.2.14（离散分布情形）}
+
+设 \(T\) 是离散型统计量，其分布函数为
+\[
+F_T(t\mid\theta)=P_\theta(T\leq t).
+\]
+
+令
+\[
+\alpha_1+\alpha_2=\alpha,
+\qquad
+\alpha_1,\alpha_2\geq 0,
+\qquad
+0<\alpha<1.
+\]
+
+对每个 \(t\in\mathcal T\)，按照以下两种情况定义
+\(\theta_L(t)\) 和 \(\theta_U(t)\)。
+
+\medskip
+\noindent
+\textbf{(i)} 如果 \(F_T(t\mid\theta)\) 对每个 \(t\) 关于
+\(\theta\) 递减，则 \(\theta_L(t)\) 和 \(\theta_U(t)\)
+由下列方程确定：
+\[
+\begin{aligned}
+P_{\theta_U(t)}(T\leq t)&=\alpha_1,\\
+P_{\theta_L(t)}(T\geq t)&=\alpha_2.
+\end{aligned}
+\]
+
+\noindent
+\textbf{(ii)} 如果 \(F_T(t\mid\theta)\) 对每个 \(t\) 关于
+\(\theta\) 递增，则 \(\theta_L(t)\) 和 \(\theta_U(t)\)
+由下列方程确定：
+\[
+\begin{aligned}
+P_{\theta_U(t)}(T\geq t)&=\alpha_1,\\
+P_{\theta_L(t)}(T\leq t)&=\alpha_2.
+\end{aligned}
+\]
+
+则随机区间
+\[
+\bigl[\theta_L(T),\theta_U(T)\bigr]
+\]
+是参数 \(\theta\) 的 \(1-\alpha\) 置信区间。
+
+\medskip
+
+\noindent
+
+\medskip
+\noindent
+\textbf{证明：}
+
+为了简化记号，记
+\[
+F_\theta(t)=P_\theta(T\leq t),
+\qquad
+\overline F_\theta(t)=P_\theta(T\geq t).
+\]
+
+由于 \(T\) 是离散型统计量，需要特别注意：
+\[
+\overline F_\theta(t)
+=1-P_\theta(T<t)
+=1-F_\theta(t-),
+\]
+其中
+\[
+F_\theta(t-)=\lim_{s\uparrow t}F_\theta(s).
+\]
+
+下面分四个部分证明。
+
+\medskip
+\noindent
+\textbf{第一部分：证明两个尾概率变换都具有超均匀性。}
+
+首先证明：对于任意随机变量 \(Y\) 及其分布函数 \(F_Y\)，都有
+\[
+P\bigl(F_Y(Y)\leq x\bigr)\leq x,
+\qquad 0\leq x\leq1.
+\]
+
+固定任意一个 \(x\in[0,1]\)，定义集合
+\[
+A_x=\{y:F_Y(y)\leq x\}.
+\]
+
+根据集合的定义，
+\[
+F_Y(Y)\leq x
+\quad\Longleftrightarrow\quad
+Y\in A_x.
+\]
+
+因此，
+\[
+P\bigl(F_Y(Y)\leq x\bigr)=P(Y\in A_x).
+\]
+
+接下来观察集合 \(A_x\) 的形式。由于分布函数 \(F_Y\) 非减，
+如果 \(y\in A_x\)，那么对于任意 \(z<y\)，都有
+\[
+F_Y(z)\leq F_Y(y)\leq x.
+\]
+
+因此 \(z\in A_x\)。这说明 \(A_x\) 是一个向左延伸的集合；
+若它有有限的右端点 \(c\)，则只能是
+\[
+A_x=(-\infty,c]
+\qquad\text{或}\qquad
+A_x=(-\infty,c).
+\]
+
+\medskip
+\noindent
+\textbf{第一种情形：\(A_x=(-\infty,c]\)。}
+
+此时
+\[
+\{F_Y(Y)\leq x\}
+=
+\{Y\in A_x\}
+=
+\{Y\leq c\}.
+\]
+
+所以，根据分布函数的定义，
+\[
+P\bigl(F_Y(Y)\leq x\bigr)
+=P(Y\leq c)
+=F_Y(c).
+\]
+
+又因为
+\[
+c\in A_x.
+\]
+
+再根据 \(A_x\) 的定义，
+\[
+y\in A_x\quad\Longleftrightarrow\quad F_Y(y)\leq x,
+\]
+可得
+\[
+F_Y(c)\leq x.
+\]
+
+因此，在这种情形下，
+\[
+\boxed{
+P\bigl(F_Y(Y)\leq x\bigr)
+=F_Y(c)\leq x.
+}
+\]
+
+
+\medskip
+\noindent
+\textbf{第二种情形：\(A_x=(-\infty,c)\)。}
+
+根据集合 \(A_x\) 的定义，
+\[
+F_Y(Y)\leq x
+\quad\Longleftrightarrow\quad
+Y\in A_x.
+\]
+
+由于 \(A_x=(-\infty,c)\)，因此
+\[
+\{F_Y(Y)\leq x\}
+=
+\{Y\in A_x\}
+=
+\{Y<c\}.
+\]
+
+所以，
+\[
+P\bigl(F_Y(Y)\leq x\bigr)=P(Y<c).
+\]
+
+下面说明为什么 \(P(Y<c)=F_Y(c-)\)。取一列数
+\[
+c_n=c-\frac1n,\qquad n=1,2,\ldots,
+\]
+则 \(c_n\uparrow c\)，并且事件序列满足
+\[
+\{Y\leq c_n\}\uparrow\{Y<c\}.
+\]
+
+由概率的下连续性，
+\[
+\begin{aligned}
+P(Y<c)
+&=\lim_{n\to\infty}P(Y\leq c_n)\\
+&=\lim_{n\to\infty}F_Y(c_n)\\
+&=F_Y(c-).
+\end{aligned}
+\]
+
+因此，
+\[
+P\bigl(F_Y(Y)\leq x\bigr)=F_Y(c-).
+\]
+
+另一方面，由于 \(A_x=(-\infty,c)\)，对于每个 \(y<c\)，
+都有 \(y\in A_x\)。根据 \(A_x\) 的定义，
+\[
+F_Y(y)\leq x,\qquad \forall\,y<c.
+\]
+
+令 \(y\uparrow c\)，由
+\textbf{极限的不等式保序性}，
+\[
+F_Y(c-)=\lim_{y\uparrow c}F_Y(y)\leq x.
+\]
+
+综上，在第二种情形下，
+\[
+\boxed{
+P\bigl(F_Y(Y)\leq x\bigr)
+=P(Y<c)
+=F_Y(c-)
+\leq x.
+}
+\]
+
+需要注意的是，\(c\notin A_x\)，因此这里不能直接由
+\(A_x\) 的定义得到 \(F_Y(c)\leq x\)。当分布函数在 \(c\)
+处发生跳跃时，\(F_Y(c)\) 与 \(F_Y(c-)\) 可能不同。
+
+
+\medskip
+\noindent
+\textbf{第二部分：利用两个尾概率构造置信集。}
+
+先考虑严格不等式定义的集合：
+\[
+C^\circ(T)=
+\left\{
+\theta:
+F_\theta(T)>\alpha_1,\quad
+\overline F_\theta(T)>\alpha_2
+\right\}.
+\]
+
+对任意固定的真参数 \(\theta\)，由补事件关系和并集界，
+\[
+\begin{aligned}
+P_\theta\bigl(\theta\notin C^\circ(T)\bigr)
+&=
+P_\theta\left(
+F_\theta(T)\leq\alpha_1
+\ \text{或}\
+\overline F_\theta(T)\leq\alpha_2
+\right)\\
+&\leq
+P_\theta\bigl(F_\theta(T)\leq\alpha_1\bigr)
++
+P_\theta\bigl(\overline F_\theta(T)\leq\alpha_2\bigr)\\
+&\leq\alpha_1+\alpha_2\\
+&=\alpha.
+\end{aligned}
+\]
+
+因此，
+\[
+\boxed{
+P_\theta\bigl(\theta\in C^\circ(T)\bigr)\geq1-\alpha.
+}
+\]
+
+所以 \(C^\circ(T)\) 是一个覆盖概率至少为 \(1-\alpha\)
+的置信集。
+
+注意：这里选用严格不等式，是为了在分布函数存在平坦部分时，
+仍然能够方便地推导下面所需的集合包含关系。
+
+\medskip
+\noindent
+\textbf{第三部分：证明情况 (i)，即 \(F_\theta(t)\) 关于
+\(\theta\) 非增。}
+
+假设端点方程有解，并且
+\[
+\begin{aligned}
+F_{\theta_U(t)}(t)&=\alpha_1,\\
+\overline F_{\theta_L(t)}(t)&=\alpha_2.
+\end{aligned}
+\]
+
+由 \(F_\theta(t)\) 关于 \(\theta\) 非增，
+当 \(\theta>\theta_U(t)\) 时，
+\[
+F_\theta(t)
+\leq F_{\theta_U(t)}(t)
+=\alpha_1.
+\]
+
+因此，
+\[
+F_\theta(t)>\alpha_1
+\quad\Longrightarrow\quad
+\theta\leq\theta_U(t).
+\]
+
+另一方面，由于对每个 \(s\)，\(F_\theta(s)\) 关于
+\(\theta\) 非增，取 \(s\uparrow t\) 可知
+\(F_\theta(t-)\) 也关于 \(\theta\) 非增。
+
+于是
+\[
+\overline F_\theta(t)=1-F_\theta(t-)
+\]
+关于 \(\theta\) 非减。
+
+因此，当 \(\theta<\theta_L(t)\) 时，
+\[
+\overline F_\theta(t)
+\leq\overline F_{\theta_L(t)}(t)
+=\alpha_2.
+\]
+
+从而
+\[
+\overline F_\theta(t)>\alpha_2
+\quad\Longrightarrow\quad
+\theta\geq\theta_L(t).
+\]
+
+合并上述两个结论：
+\[
+\left\{
+\theta:
+F_\theta(t)>\alpha_1,\ 
+\overline F_\theta(t)>\alpha_2
+\right\}
+\subseteq
+\left[\theta_L(t),\theta_U(t)\right].
+\]
+
+因此，利用第二部分的结论，
+\[
+\begin{aligned}
+P_\theta\bigl(
+\theta_L(T)\leq\theta\leq\theta_U(T)
+\bigr)
+&\geq P_\theta\bigl(\theta\in C^\circ(T)\bigr)\\
+&\geq1-\alpha.
+\end{aligned}
+\]
+
+所以情况 (i) 中的区间是 \(1-\alpha\) 置信区间。
+
+\medskip
+\noindent
+\textbf{第四部分：证明情况 (ii)，即 \(F_\theta(t)\) 关于
+\(\theta\) 非减。}
+
+假设端点方程有解，并且
+\[
+\begin{aligned}
+\overline F_{\theta_U(t)}(t)&=\alpha_1,\\
+F_{\theta_L(t)}(t)&=\alpha_2.
+\end{aligned}
+\]
+
+因为 \(F_\theta(t)\) 关于 \(\theta\) 非减，
+所以 \(F_\theta(t-)\) 也关于 \(\theta\) 非减，从而
+\[
+\overline F_\theta(t)=1-F_\theta(t-)
+\]
+关于 \(\theta\) 非增。
+
+当 \(\theta>\theta_U(t)\) 时，
+\[
+\overline F_\theta(t)
+\leq\overline F_{\theta_U(t)}(t)
+=\alpha_1.
+\]
+
+因此，
+\[
+\overline F_\theta(t)>\alpha_1
+\quad\Longrightarrow\quad
+\theta\leq\theta_U(t).
+\]
+
+另外，由 \(F_\theta(t)\) 关于 \(\theta\) 非减，
+当 \(\theta<\theta_L(t)\) 时，
+\[
+F_\theta(t)
+\leq F_{\theta_L(t)}(t)
+=\alpha_2.
+\]
+
+因此，
+\[
+F_\theta(t)>\alpha_2
+\quad\Longrightarrow\quad
+\theta\geq\theta_L(t).
+\]
+
+于是
+\[
+\left\{
+\theta:
+\overline F_\theta(t)>\alpha_1,\ 
+F_\theta(t)>\alpha_2
+\right\}
+\subseteq
+\left[\theta_L(t),\theta_U(t)\right].
+\]
+
+第二部分的结论同样适用于交换后的尾概率
+\(\alpha_2,\alpha_1\)，因为它们之和仍为 \(\alpha\)。
+故
+\[
+P_\theta\left(
+\overline F_\theta(T)>\alpha_1,\ 
+F_\theta(T)>\alpha_2
+\right)\geq1-\alpha.
+\]
+
+结合上面的集合包含关系，得到
+\[
+P_\theta\bigl(
+\theta_L(T)\leq\theta\leq\theta_U(T)
+\bigr)\geq1-\alpha.
+\]
+
+综上，在两种单调方向下，
+\[
+\boxed{
+\bigl[\theta_L(T),\theta_U(T)\bigr]
+}
+\]
+都是参数 \(\theta\) 的 \(1-\alpha\) 置信区间。
+\hfill\(\square\)
+
+\medskip
+\noindent
+
+\textbf{注：}
+
+1、对于离散型统计量，
+\[
+P_\theta(T\geq t)
+=1-P_\theta(T<t)
+=1-F_T(t^-\mid\theta),
+\]
+一般不能直接写成 \(1-F_T(t\mid\theta)\)。
+
+\noindent
+
+2、随机大于均匀分布的含义
+
+令
+\[
+V=F_T(T\mid\theta),
+\]
+并设对于每个 \(x\in[0,1]\)，都有
+\[
+P_\theta(V\leq x)\leq x.
+\]
+
+另取均匀随机变量
+\[
+U\sim U(0,1).
+\]
+
+由于
+\[
+P(U\leq x)=x,
+\qquad 0\leq x\leq1,
+\]
+所以上述不等式可以写成
+\[
+\boxed{
+P_\theta(V\leq x)\leq P(U\leq x),
+\qquad 0\leq x\leq1.
+}
+\]
+
+这表示：对于每个固定的 \(x\)，\(V\) 落在 \(x\) 左边的概率，
+不超过 \(U\) 落在 \(x\) 左边的概率。
+
+因此，\(V\) 在分布意义上更倾向于取较大的值，称
+\[
+\boxed{
+V=F_T(T\mid\theta)
+\text{ 随机大于或等于 }U(0,1).
+}
+\]
+
+等价地，用右尾概率表示：
+\[
+P_\theta(V>x)\geq P(U>x),
+\qquad 0\leq x\leq1.
+\]
+
+这里的“随机大于或等于”是对两个随机变量的分布进行比较，
+并不表示每次观察时都必然有 \(V\geq U\)。
+
+
+\chapter{Bootstrap}
+
+\section{Bootstrap 的基本思想}
+
+\subsection{基本问题}
+
+设
+\[
+X_1,\ldots,X_n \overset{\mathrm{iid}}{\sim} F,
+\]
+其中总体分布 \(F\) 未知。根据样本计算统计量
+\[
+\hat{\theta}=S(X_1,\ldots,X_n).
+\]
+
+为了研究 \(\hat{\theta}\) 的抽样分布，理想情况下需要从
+\(F\) 中反复抽取样本。但实际中 \(F\) 未知，通常也只有
+一份已观测样本。
+
+Bootstrap 的基本思想是：用样本构造经验分布
+\(\hat F_n\)，代替未知的 \(F\)，再从 \(\hat F_n\) 中
+反复抽样，模拟统计量的变化。
+
+\textbf{注：}
+之前为了推断总体的统计量，例如均值、方差、中位数，等等。
+我们可以用样本数据来估计，比如样本均值来代替总体均值。
+但是，现在我们想要研究统计量的抽样分布，此时，我们就只有一组样本数据，
+无法得到统计量的抽样分布。
+Bootstrap方法，就是用来解决，只有一组数据，来得到统计量的抽样分布。
+
+\subsection{Bootstrap 重抽样}
+
+设已观测样本为
+\[
+x_1,\ldots,x_n.
+\]
+
+从这 \(n\) 个观测中\textbf{等概率、有放回地抽取 \(n\) 次}，
+得到一个 Bootstrap 样本
+\[
+X_1^*,\ldots,X_n^*.
+\]
+
+对其计算与原来相同的统计量：
+\[
+\hat{\theta}^*
+=
+S(X_1^*,\ldots,X_n^*).
+\]
+
+重复上述过程 \(B\) 次，得到
+\[
+\hat{\theta}^{*(1)},\ldots,\hat{\theta}^{*(B)}.
+\]
+
+这些 Bootstrap 统计量的分布，可用于近似研究
+\(\hat{\theta}\) 的抽样分布。进行重抽样时，
+原始数据视为固定，随机变化的是 Bootstrap 样本。
+
+\medskip
+
+\noindent
+真实世界与 Bootstrap 世界的对应关系为
+\[
+\begin{array}{ccc}
+F
+&\longrightarrow&
+(X_1,\ldots,X_n)
+\longrightarrow
+\hat{\theta},
+\\[6pt]
+\hat F_n
+&\longrightarrow&
+(X_1^*,\ldots,X_n^*)
+\longrightarrow
+\hat{\theta}^*.
+\end{array}
+\]
+
+其中，从经验分布 \(\hat F_n\) 中抽样，等价于从原始样本中
+等概率、有放回地抽样。
+
+\textbf{注:}
+\(\hat F_n\) 是我们对F进行排列，得到的经验分布函数，
+然后从这个经验分布函数里面进行bootstrap，这样才能让里面的样本的概率是\(\frac{1}{n}\)
+
+\subsection{重抽样结果的个数}
+
+\paragraph{考虑抽取顺序}
+
+每次抽取有 \(n\) 个选择，共抽取 \(n\) 次，因此有序的
+Bootstrap 样本共有
+\[
+n^n
+\]
+种。
+
+\paragraph{不考虑抽取顺序}
+
+令 \(K_i\) 表示第 \(i\) 个原始观测被抽中的次数，则
+\[
+K_1+\cdots+K_n=n,
+\qquad K_i\ge 0,
+\]
+其中各 \(K_i\) 均为整数。
+
+用 \(n\) 颗星表示 \(n\) 次抽取，用 \(n-1\) 块隔板
+将星分成 \(n\) 组。第 \(i\) 组的星数就是 \(K_i\)。
+隔板可以相邻或位于两端，因此允许 \(K_i=0\)。
+
+星和隔板一共有
+\[
+n+(n-1)=2n-1
+\]
+个位置。从中选择 \(n-1\) 个位置放隔板，其余位置放星，
+便唯一确定一个计数向量。因此，计数向量的个数为
+\[
+\binom{2n-1}{n-1}
+=
+\binom{2n-1}{n}.
+\]
+
+这里的无序是指不考虑抽取的先后顺序；不同原始观测仍按
+标签区分。不同计数向量的概率不一定相同。
+
+\subsection{重抽样次数的分布}
+
+条件于原始样本，计数向量服从多项分布：
+\[
+(K_1,\ldots,K_n)
+\sim
+\operatorname{Multinomial}
+\left(n;\frac1n,\ldots,\frac1n\right).
+\]
+
+因此，当 \(k_1+\cdots+k_n=n\) 时，
+\[
+P(K_1=k_1,\ldots,K_n=k_n)
+=
+\frac{n!}{k_1!\cdots k_n!}
+\left(\frac1n\right)^n.
+\]
+
+对于指定的第 \(i\) 个原始观测，一次抽取中没有抽中它的
+概率为 \(1-1/n\)。由于各次抽取相互独立，
+\[
+P(K_i=0)
+=
+\left(1-\frac1n\right)^n
+\longrightarrow e^{-1}.
+\]
+
+因此，当 \(n\) 较大时，一个指定观测至少被抽中一次的
+概率约为
+\[
+1-e^{-1}\approx 0.632.
+\]
+
+\section{经验分布与 plug-in 原理}
+
+\subsection{经验分布函数}
+
+设
+\[
+X_1,\ldots,X_n\overset{\mathrm{iid}}{\sim}F,
+\]
+其中 \(F(x)=P(X\le x)\) 是未知的总体分布函数。
+
+经验分布函数定义为
+\[
+\hat F_n(x)
+=
+\frac1n\sum_{i=1}^n\mathbf 1_{\{X_i\le x\}},
+\]
+其中
+\[
+\mathbf I_{\{X_i\le x\}}
+=
+\begin{cases}
+1, & X_i\le x,\\
+0, & X_i>x.
+\end{cases}
+\]
+
+因此，\(\hat F_n(x)\) 是样本中不超过 \(x\) 的观测所占的比例。
+它用来估计总体中不超过 \(x\) 的概率 \(F(x)\)。
+
+\paragraph{例子}
+若观测样本为 \(1,3,5\)，则
+\[
+\hat F_3(x)
+=
+\begin{cases}
+0, & x<1,\\[3pt]
+\dfrac13, & 1\le x<3,\\[5pt]
+\dfrac23, & 3\le x<5,\\[5pt]
+1, & x\ge 5.
+\end{cases}
+\]
+
+经验分布函数是一个阶梯函数；每个原始观测贡献的跳跃量
+为 \(1/n\)。如果观测值重复，相同位置的跳跃量需要相加。
+
+\subsection{经验分布与 Bootstrap 抽样}
+
+经验分布给每个原始观测分配概率 \(1/n\)。因此，从
+\(\hat F_n\) 中独立抽取 \(n\) 次，等价于从原始样本中
+等概率、有放回地抽取 \(n\) 次。
+
+例如，若原始样本为 \(1,1,5\)，则经验分布满足
+\[
+P_{\hat F_3}(X^*=1)=\frac23,
+\qquad
+P_{\hat F_3}(X^*=5)=\frac13.
+\]
+
+这里概率 \(1/n\) 分配给每个\textbf{观测}；若观测值相同，
+对应的概率相加。
+
+\medskip
+
+\noindent
+注意区分：
+\begin{itemize}
+    \item \(\hat F_n\) 由原始样本构造，是 Bootstrap
+    重抽样的来源；
+    \item 对 \(B\) 个 Bootstrap 样本分别计算统计量，
+    可得到 \(B\) 个 Bootstrap 统计量，并用其分布研究
+    统计量的抽样波动。
+\end{itemize}
+
+\subsection{经验分布为什么可以估计总体分布}
+
+对固定的 \(x\)，令
+\[
+Y_i=\mathbf I_{\{X_i\le x\}}.
+\]
+
+由于 \(X_i\sim F\)，
+\[
+E(Y_i)=P(X_i\le x)=F(x).
+\]
+
+而
+\[
+\hat F_n(x)=\frac1n\sum_{i=1}^nY_i.
+\]
+
+由大数定律，对固定的 \(x\)，当 \(n\to\infty\) 时，
+\[
+\hat F_n(x)\longrightarrow F(x)
+\qquad \text{几乎处处}.
+\]
+
+因此，样本中不超过 \(x\) 的观测比例，会逐渐接近总体中
+不超过 \(x\) 的概率。
+
+\subsection{plug-in 原理}
+
+许多总体参数可以写成总体分布 \(F\) 的函数：
+\[
+\theta=t(F).
+\]
+
+由于 \(F\) 未知，plug-in 原理用经验分布 \(\hat F_n\)
+代替 \(F\)，得到估计量
+\[
+\hat\theta=t(\hat F_n).
+\]
+
+\paragraph{例一：总体均值}
+
+若总体均值存在，则
+\[
+\mu=t(F)=\int x\,dF(x).
+\]
+
+将 \(F\) 换成 \(\hat F_n\)，得到
+\[
+\hat\mu
+=
+\int x\,d\hat F_n(x)
+=
+\frac1n\sum_{i=1}^nX_i
+=
+\bar X.
+\]
+
+因此，样本均值是总体均值的 plug-in 估计。
+
+\paragraph{例二：总体方差}
+
+若总体方差存在，则
+\[
+\sigma^2
+=
+\int (x-\mu)^2\,dF(x),
+\qquad
+\mu=\int x\,dF(x).
+\]
+
+将其中的 \(F\) 换成 \(\hat F_n\)，并注意到经验分布的
+均值为 \(\bar X\)，得到
+\[
+\hat\sigma_{\mathrm{plug}}^2
+=
+\int (x-\bar X)^2\,d\hat F_n(x)
+=
+\frac1n\sum_{i=1}^n(X_i-\bar X)^2.
+\]
+
+它与无偏样本方差
+\[
+S^2=\frac1{n-1}\sum_{i=1}^n(X_i-\bar X)^2
+\]
+满足
+\[
+\hat\sigma_{\mathrm{plug}}^2
+=
+\frac{n-1}{n}S^2.
+\]
+
+因此，直接得到的 plug-in 估计不一定无偏。
+
+\textbf{注：}
+这两个例子体现的是用plug-in来估计参数，暂时和我们的bootstrap没有关系
+
+\subsection{与 Bootstrap 的联系}
+
+plug-in 原理和非参数 Bootstrap 都使用
+\(\hat F_n\) 代替未知的 \(F\)：
+
+\begin{itemize}
+    \item plug-in 原理用 \(t(\hat F_n)\) 估计参数
+    \(t(F)\)；
+    \item 非参数 Bootstrap 从 \(\hat F_n\) 中抽样，
+    模拟统计量的抽样行为。
+\end{itemize}
+
+但 \(\hat F_n\) 近似 \(F\)，并不保证 Bootstrap 对所有
+统计量都有效；具体问题仍需检查相应条件。
+
+\section{Bootstrap 估计标准误}
+
+\noindent\textbf{引入：为什么需要用Bootstrap去计算统计量的方差（标准误）}
+
+某些统计量的标准误可以直接根据原始样本估计。例如，设
+\(X_1,\ldots,X_n\) 独立同分布，总体方差为
+\(\sigma^2<\infty\)。样本均值的真实标准误为
+\[
+\operatorname{se}_F(\bar X)=\frac{\sigma}{\sqrt n}.
+\]
+
+若 \(\sigma\) 未知，可以用样本标准差 \(S\) 代替，得到
+标准误估计
+\[
+\widehat{\operatorname{se}}(\bar X)=\frac{S}{\sqrt n}.
+\]
+
+因此，对于样本均值，有简单公式可供直接计算，通常不必
+专门使用 Bootstrap。
+
+但是，对于某些较复杂的统计量，其标准误的公式可能不易
+推导或计算。Bootstrap 提供了一种替代方法：从原始样本中
+反复有放回地抽样，每次计算相同的统计量，再用这些
+Bootstrap 统计量的标准差估计原统计量的标准误。
+
+\medskip
+
+\noindent
+Bootstrap 仍然只使用原始样本；它通过模拟重抽样来研究
+统计量的波动，并不创造新的总体信息。
+
+\medskip
+
+\noindent\textbf{例：样本中位数的标准误}
+
+设 \(\hat m\) 为样本中位数，用来估计总体中位数 \(m\)。
+样本中位数的标准误通常依赖于总体在中位数附近的分布，
+不容易像样本均值的标准误那样直接计算。
+
+在一定正则条件下，若总体密度 \(f\) 在 \(m\) 附近连续且
+\(f(m)>0\)，则大样本下近似有
+\[
+\operatorname{se}(\hat m)
+\approx
+\frac{1}{2\sqrt n\,f(m)}.
+\]
+
+由于 \(m\) 和 \(f(m)\) 通常未知，使用该公式还需要
+进一步估计。另一种做法是使用 Bootstrap：从原始样本中
+反复有放回地抽样，每次计算样本中位数，得到
+\[
+\hat m^{*(1)},\ldots,\hat m^{*(B)}.
+\]
+
+这些 Bootstrap 中位数的样本标准差，可用于估计
+\(\hat m\) 的标准误。但 Bootstrap 的有效性也需要相应条件。
+
+\subsection{标准误的含义}
+
+设
+\[
+X_1,\ldots,X_n\overset{\mathrm{iid}}{\sim}F,
+\qquad
+\hat\theta=S(X_1,\ldots,X_n).
+\]
+
+统计量 \(\hat\theta\) 的标准误是它在重复抽样下的标准差：
+\[
+\operatorname{se}_F(\hat\theta)
+=
+\sqrt{\operatorname{Var}_F(\hat\theta)}.
+\]
+
+标准误描述了由于抽样不同而产生的统计量波动。
+
+例如，若总体方差为 \(\sigma_F^2<\infty\)，则
+\[
+\operatorname{Var}_F(\bar X)
+=
+\frac{\sigma_F^2}{n},
+\qquad
+\operatorname{se}_F(\bar X)
+=
+\frac{\sigma_F}{\sqrt n}.
+\]
+
+用样本标准差 \(S\) 代替未知的 \(\sigma_F\)，得到
+\[
+\widehat{\operatorname{se}}(\bar X)
+=
+\frac{S}{\sqrt n}.
+\]
+
+对于复杂统计量，标准误可能没有容易计算的公式，此时可以
+考虑使用 Bootstrap 估计。
+
+\subsection{Bootstrap 标准误的计算}
+
+设已观测样本为 \(x_1,\ldots,x_n\)。从原始样本中等概率、
+有放回地抽取 \(n\) 次，得到一个 Bootstrap 样本，并计算
+\[
+\hat\theta^*
+=
+S(X_1^*,\ldots,X_n^*).
+\]
+
+独立重复 \(B\) 次，得到
+\[
+\hat\theta^{*(1)},\ldots,\hat\theta^{*(B)}.
+\]
+
+记这些 Bootstrap 统计量的平均值为
+\[
+\bar\theta^*
+=
+\frac1B\sum_{b=1}^B\hat\theta^{*(b)}.
+\]
+
+Bootstrap 标准误估计为
+\[
+\widehat{\operatorname{se}}_{\mathrm{boot}}
+=
+\left[
+\frac1{B-1}
+\sum_{b=1}^B
+\left(\hat\theta^{*(b)}-\bar\theta^*\right)^2
+\right]^{1/2}.
+\]
+
+即用 \(B\) 个 Bootstrap 统计量的样本标准差，估计原统计量
+的标准误。
+
+\subsection{理想 Bootstrap 标准误与模拟误差}
+
+固定原始样本，从经验分布 \(\hat F_n\) 中抽样时，
+\(\hat\theta^*\) 的标准差
+\[
+\operatorname{se}_{\hat F_n}(\hat\theta^*)
+\]
+称为理想 Bootstrap 标准误。
+
+实际中，通过有限次模拟近似它：
+\[
+\underbrace{\operatorname{se}_F(\hat\theta)}_{\text{真实标准误}}
+\ \approx\
+\underbrace{\operatorname{se}_{\hat F_n}(\hat\theta^*)}_{
+\text{理想 Bootstrap 标准误}}
+\ \approx\
+\underbrace{\widehat{\operatorname{se}}_{\mathrm{boot}}}_{
+\text{有限次模拟估计}}.
+\]
+
+两个近似的来源不同：
+\begin{itemize}
+    \item 用 \(\hat F_n\) 代替未知的 \(F\)，产生统计近似误差；
+    \item 用有限的 \(B\) 次模拟近似 Bootstrap 分布，
+    产生蒙特卡洛误差。
+\end{itemize}
+
+增大 \(B\) 可以减少蒙特卡洛误差，但不能消除用
+\(\hat F_n\) 代替 \(F\) 所带来的误差。
+
+\medskip  % 较小的空白
+\noindent
+【例：样本均值的理想 Bootstrap 标准误】
+
+固定原始样本 \(X_1,\ldots,X_n\) 后，经验分布 \(\hat F_n\)
+也随之固定。令 \(X^*\) 表示从 \(\hat F_n\) 中抽取的
+\textbf{单个随机观测}。
+
+由于经验分布给每个原始观测分配概率 \(1/n\)，
+按照离散型随机变量的期望公式，\(X^*\) 的期望为
+\[
+E_{\hat F_n}(X^*)
+=
+\sum_{i=1}^n X_i\cdot\frac1n
+=
+\frac1n\sum_{i=1}^n X_i
+=
+\bar X.
+\]
+
+
+根据方差定义，\(X^*\) 的方差为
+\[
+\operatorname{Var}_{\hat F_n}(X^*)
+=
+E_{\hat F_n}\bigl[(X^*-\bar X)^2\bigr]
+=
+\frac1n\sum_{i=1}^n(X_i-\bar X)^2.
+\]
+
+由于 \(X^*\) 的分布就是 \(\hat F_n\)，这个量也称为
+\textbf{经验分布的方差}。它描述的是单个重抽样观测
+\(X^*\) 的波动，不是某一次 Bootstrap 样本中
+\(n\) 个数据的样本方差。后者会随重抽样结果变化。
+
+\medskip
+
+现在从经验分布中独立抽取 \(n\) 次，得到一个
+Bootstrap 样本
+\[
+X_1^*,\ldots,X_n^*,
+\qquad
+\bar X^*=\frac1n\sum_{i=1}^nX_i^*.
+\]
+
+每个 \(X_i^*\) 的分布都与 \(X^*\) 相同。由独立性，
+\[
+\operatorname{Var}_{\hat F_n}(\bar X^*)
+=
+\frac1{n^2}\sum_{i=1}^n
+\operatorname{Var}_{\hat F_n}(X_i^*)
+=
+\frac1n\operatorname{Var}_{\hat F_n}(X^*).
+\]
+
+代入经验分布的方差，得到
+\[
+\operatorname{Var}_{\hat F_n}(\bar X^*)
+=
+\frac1n
+\left[
+\frac1n\sum_{i=1}^n(X_i-\bar X)^2
+\right]
+=
+\frac1{n^2}\sum_{i=1}^n(X_i-\bar X)^2.
+\]
+
+因此，样本均值的理想 Bootstrap 标准误为
+\[
+\operatorname{se}_{\hat F_n}(\bar X^*)
+=
+\sqrt{
+\frac1{n^2}\sum_{i=1}^n(X_i-\bar X)^2
+}.
+\]
+
+记原始样本方差为
+\[
+S^2
+=
+\frac1{n-1}\sum_{i=1}^n(X_i-\bar X)^2,
+\qquad n>1,
+\]
+则
+\[
+\operatorname{se}_{\hat F_n}(\bar X^*)
+=
+\sqrt{\frac{n-1}{n}}\,
+\frac{S}{\sqrt n}.
+\]
+
+所以，样本均值的理想 Bootstrap 标准误与常用估计
+\(S/\sqrt n\) 很接近，但一般不完全相同。
+
+\section{双样本的 Bootstrap 重抽样}
+
+\subsection{双样本问题}
+
+设两组样本相互独立，且
+\[
+X_1,\ldots,X_m\overset{\mathrm{iid}}{\sim}F,
+\qquad
+Y_1,\ldots,Y_n\overset{\mathrm{iid}}{\sim}G.
+\]
+
+例如，若关心两个总体均值之差
+\[
+\theta=\mu_F-\mu_G,
+\]
+则可以使用统计量
+\[
+\hat\theta=\bar X-\bar Y
+\]
+进行估计。
+
+\subsection{组内分别重抽样}
+
+对于独立双样本，非参数 Bootstrap 通常在每一组内部
+分别重抽样，并保持各组原来的样本量：
+
+\begin{enumerate}
+    \item 从第一组的 \(m\) 个观测中，等概率、有放回地
+    抽取 \(m\) 次；
+    \item 从第二组的 \(n\) 个观测中，等概率、有放回地
+    抽取 \(n\) 次；
+    \item 用两组 Bootstrap 样本计算与原来相同的统计量。
+\end{enumerate}
+
+记两组经验分布分别为 \(\hat F_m\) 和 \(\hat G_n\)，则
+\[
+X_1^*,\ldots,X_m^*
+\overset{\mathrm{iid}}{\sim}\hat F_m,
+\qquad
+Y_1^*,\ldots,Y_n^*
+\overset{\mathrm{iid}}{\sim}\hat G_n.
+\]
+
+重抽样时，两组 Bootstrap 样本也相互独立。对于均值之差，
+一次 Bootstrap 统计量为
+\[
+\hat\theta^*=\bar X^*-\bar Y^*.
+\]
+
+独立重复“分别重抽样并计算统计量”的过程 \(B\) 次，得到
+\[
+\hat\theta^{*(1)},\ldots,\hat\theta^{*(B)}.
+\]
+
+用这些 Bootstrap 统计量的样本标准差，可以估计
+\(\hat\theta\) 的标准误。
+
+\subsection{为什么通常不合并两组？}
+
+在一般的双样本标准误估计中，分别在组内重抽样，是为了
+模拟第一组来自 \(F\)、第二组来自 \(G\) 的抽样结构。
+
+如果先合并两组再抽样，两组 Bootstrap 样本都来自同一个
+混合经验分布，可能不再符合原来的抽样结构。
+
+但在假设检验中，如果原假设为
+\[
+H_0:F=G,
+\]
+有时会合并两组数据，以构造原假设下的重抽样分布。因此，
+是否合并取决于具体目的。
+
+【例：均值差的标准误】
+
+若两个总体方差有限，分别记为 \(\sigma_F^2\) 和
+\(\sigma_G^2\)，由两组样本的独立性，
+\[
+\operatorname{Var}(\bar X-\bar Y)
+=
+\frac{\sigma_F^2}{m}
++
+\frac{\sigma_G^2}{n}.
+\]
+
+因此，均值差的标准误为
+\[
+\operatorname{se}(\bar X-\bar Y)
+=
+\sqrt{\frac{\sigma_F^2}{m}+\frac{\sigma_G^2}{n}}.
+\]
+
+使用两组样本方差 \(S_X^2\) 和 \(S_Y^2\) 代入，可以得到
+\[
+\widehat{\operatorname{se}}(\bar X-\bar Y)
+=
+\sqrt{\frac{S_X^2}{m}+\frac{S_Y^2}{n}}.
+\]
+
+也可以通过分别对两组重抽样，计算每次的均值之差，再用
+这些 Bootstrap 统计量的样本标准差估计标准误。
+
+\subsection{配对样本的注意事项}
+
+如果数据是配对的，例如
+\[
+(X_1,Y_1),\ldots,(X_n,Y_n),
+\]
+则同一对中的两个观测可能相关。此时通常应将每一对
+\((X_i,Y_i)\) 作为整体重抽样，以保留配对关系。
+
+因此，重抽样时需要根据数据的实际抽样结构，区分独立双样本
+和配对样本。
+
+\section{线性回归中的 Bootstrap}
+
+\subsection{线性回归模型}
+
+考虑线性回归模型
+\[
+Y_i=\boldsymbol{x}_i^{\mathsf T}\boldsymbol{\beta}+\varepsilon_i,
+\qquad i=1,\ldots,n,
+\]
+其中 \(\boldsymbol{x}_i\) 是解释变量向量，
+\(\boldsymbol{\beta}\) 是未知回归系数。
+
+根据原始数据拟合模型，得到回归系数估计
+\(\hat{\boldsymbol{\beta}}\)。相应的拟合值和残差为
+\[
+\hat Y_i=\boldsymbol{x}_i^{\mathsf T}
+\hat{\boldsymbol{\beta}},
+\qquad
+\hat\varepsilon_i=Y_i-\hat Y_i.
+\]
+
+Bootstrap 可以通过模拟新的回归数据并重新拟合，研究
+\(\hat{\boldsymbol{\beta}}\) 的抽样波动。
+
+\subsection{残差 Bootstrap}
+
+残差 Bootstrap 通常用于固定设计情形：将解释变量
+\(\boldsymbol{x}_1,\ldots,\boldsymbol{x}_n\) 视为固定，
+通过重抽样残差生成新的响应值。
+
+\paragraph{第一步：拟合模型}
+
+利用原始数据计算
+\[
+\hat{\boldsymbol{\beta}},
+\qquad
+\hat Y_i=\boldsymbol{x}_i^{\mathsf T}
+\hat{\boldsymbol{\beta}},
+\qquad
+\hat\varepsilon_i=Y_i-\hat Y_i.
+\]
+
+\paragraph{第二步：中心化并重抽样残差}
+
+令
+\[
+\bar{\hat\varepsilon}
+=
+\frac1n\sum_{i=1}^n\hat\varepsilon_i,
+\qquad
+\tilde\varepsilon_i
+=
+\hat\varepsilon_i-\bar{\hat\varepsilon}.
+\]
+
+从中心化残差
+\(\tilde\varepsilon_1,\ldots,\tilde\varepsilon_n\)
+中等概率、有放回地抽取 \(n\) 次，得到
+\[
+\varepsilon_1^*,\ldots,\varepsilon_n^*.
+\]
+
+中心化使重抽样所用的残差均值为 \(0\)。对于含截距项的
+普通最小二乘回归，残差之和已经为 \(0\)。
+
+\paragraph{第三步：生成响应值并重新拟合}
+
+保持解释变量不变，构造
+\[
+Y_i^*
+=
+\boldsymbol{x}_i^{\mathsf T}\hat{\boldsymbol{\beta}}
++
+\varepsilon_i^*.
+\]
+
+即
+\[
+\text{新的响应值}
+=
+\text{原拟合值}
++
+\text{重抽样残差}.
+\]
+
+用
+\[
+(\boldsymbol{x}_1,Y_1^*),\ldots,
+(\boldsymbol{x}_n,Y_n^*)
+\]
+重新拟合回归，得到一次 Bootstrap 回归系数
+\(\hat{\boldsymbol{\beta}}^*\)。
+
+独立重复上述过程 \(B\) 次，得到
+\[
+\hat{\boldsymbol{\beta}}^{*(1)},\ldots,
+\hat{\boldsymbol{\beta}}^{*(B)}.
+\]
+
+例如，用第 \(j\) 个系数的 \(B\) 个 Bootstrap 值的
+样本标准差，可以估计 \(\hat\beta_j\) 的标准误。
+
+\medskip
+
+\noindent
+简单的残差重抽样通常依赖线性模型和误差分布的相应假设，
+例如误差同分布、同方差。若存在异方差，直接混合残差
+进行重抽样可能不合适。
+
+\subsection{观测对 Bootstrap}
+
+观测对 Bootstrap 将每个解释变量与对应响应值
+\[
+(\boldsymbol{x}_i,Y_i)
+\]
+作为一个整体进行重抽样。
+
+从原始的 \(n\) 个观测对中等概率、有放回地抽取 \(n\) 对，
+得到
+\[
+(\boldsymbol{x}_1^*,Y_1^*),\ldots,
+(\boldsymbol{x}_n^*,Y_n^*).
+\]
+
+用这些观测对重新拟合回归，得到
+\(\hat{\boldsymbol{\beta}}^*\)。重复 \(B\) 次后，
+可利用 Bootstrap 回归系数的分布研究原估计量的波动。
+
+重抽样时，解释变量与对应的响应值必须作为整体抽取，
+以保留它们之间的对应关系。此方法常用于将观测对视为
+独立同分布的随机设计情形。
+
+\subsection{两种方法的比较}
+
+\begin{itemize}
+    \item \textbf{残差 Bootstrap：}固定解释变量，
+    重抽样残差，并用拟合值加重抽样残差生成响应值。
+    \item \textbf{观测对 Bootstrap：}将解释变量与响应值
+    作为一对共同重抽样，解释变量也会随之变化。
+\end{itemize}
+
+选择方法时，应结合数据的抽样结构、设计方式以及模型假设。
+
+\section{Bootstrap 估计偏差}
+
+\subsection{估计量的偏差}
+
+设总体参数为
+\[
+\theta=t(F),
+\]
+根据样本计算估计量
+\[
+\hat\theta=S(X_1,\ldots,X_n).
+\]
+
+估计量的偏差定义为
+\[
+\operatorname{bias}_F(\hat\theta)
+=
+E_F(\hat\theta)-\theta
+=
+E_F(\hat\theta)-t(F).
+\]
+
+偏差描述估计量的平均水平与真实参数之间的系统性偏离。
+若偏差为零，则称 \(\hat\theta\) 为无偏估计量。
+
+\medskip
+
+\noindent
+偏差与标准误的区别是：
+\begin{itemize}
+    \item \textbf{偏差：}估计量的平均水平是否偏离参数；
+    \item \textbf{标准误：}估计量在重复抽样下的波动大小。
+\end{itemize}
+
+\subsection{理想 Bootstrap 偏差}
+
+真实分布 \(F\) 通常未知，因而真实偏差可能无法直接计算。
+Bootstrap 用经验分布 \(\hat F_n\) 代替 \(F\)，并从
+\(\hat F_n\) 中抽样，计算
+\[
+\hat\theta^*=S(X_1^*,\ldots,X_n^*).
+\]
+
+理想 Bootstrap 偏差为
+\[
+\operatorname{bias}_{\hat F_n}(\hat\theta^*)
+=
+E_{\hat F_n}(\hat\theta^*)-t(\hat F_n).
+\]
+
+其中，期望是在固定原始样本后，对 Bootstrap 重抽样计算的；
+\(t(\hat F_n)\) 是 Bootstrap 世界中对应的参数。
+
+若原估计量是 plug-in 估计（用经验分布代替原始分布），即
+\[
+\hat\theta=t(\hat F_n),
+\]
+则
+\[
+\operatorname{bias}_{\hat F_n}(\hat\theta^*)
+=
+E_{\hat F_n}(\hat\theta^*)-\hat\theta.
+\]
+
+
+
+对于一般统计量，\(\hat\theta\) 不一定等于
+\(t(\hat F_n)\)，因此不能无条件使用上述简化形式。
+
+\subsection{通过模拟估计偏差}
+
+独立重复 Bootstrap 抽样并计算统计量 \(B\) 次，得到
+\[
+\hat\theta^{*(1)},\ldots,\hat\theta^{*(B)}.
+\]
+
+记它们的平均值为
+\[
+\bar\theta^*
+=
+\frac1B\sum_{b=1}^B\hat\theta^{*(b)}.
+\]
+
+用 \(\bar\theta^*\) 近似 \(E_{\hat F_n}(\hat\theta^*)\)，
+得到 Bootstrap 偏差估计
+\[
+\widehat{\operatorname{bias}}_{\mathrm{boot}}
+=
+\bar\theta^*-t(\hat F_n).
+\]
+
+当 \(\hat\theta=t(\hat F_n)\) 时，上式简化为
+\[
+\widehat{\operatorname{bias}}_{\mathrm{boot}}
+=
+\bar\theta^*-\hat\theta.
+\]
+
+\medskip
+
+\noindent\textbf{【例一：样本均值】}
+
+设总体均值存在，并用 \(\bar X\) 估计总体均值。此时
+\[
+t(\hat F_n)=\bar X.
+\]
+
+固定原始样本后，
+\[
+E_{\hat F_n}(\bar X^*)=\bar X.
+\]
+
+因此，样本均值的理想 Bootstrap 偏差为
+\[
+\operatorname{bias}_{\hat F_n}(\bar X^*)
+=
+E_{\hat F_n}(\bar X^*)-\bar X
+=
+0.
+\]
+
+有限次模拟得到的偏差估计不一定恰好为零，因为存在
+蒙特卡洛误差。
+
+\medskip
+
+\noindent\textbf{【例二：分母为 \(n\) 的样本方差】}
+
+设总体方差有限，使用统计量
+\[
+\hat\theta
+=
+\frac1n\sum_{i=1}^n(X_i-\bar X)^2
+\]
+估计总体方差。它是总体方差的 plug-in 估计，即
+\[
+\hat\theta=t(\hat F_n).
+\]
+
+对每个 Bootstrap 样本计算同样的统计量：
+\[
+\hat\theta^*
+=
+\frac1n\sum_{i=1}^n(X_i^*-\bar X^*)^2.
+\]
+
+经验分布的方差为 \(\hat\theta\)，而分母为 \(n\) 的
+样本方差的期望等于总体方差的 \((n-1)/n\)，因此
+\[
+E_{\hat F_n}(\hat\theta^*)
+=
+\frac{n-1}{n}\hat\theta.
+\]
+
+于是，理想 Bootstrap 偏差为
+\[
+\operatorname{bias}_{\hat F_n}(\hat\theta^*)
+=
+E_{\hat F_n}(\hat\theta^*)-\hat\theta
+=
+-\frac{\hat\theta}{n}.
+\]
+
+\subsection{偏差校正}
+
+根据偏差估计，可以构造偏差校正后的估计值：
+\[
+\hat\theta_{\mathrm{bc}}
+=
+\hat\theta-\widehat{\operatorname{bias}}_{\mathrm{boot}}.
+\]
+
+偏差校正可能减小偏差，但偏差估计本身也有误差；
+校正后估计量的方差可能增大，因此不能保证估计效果
+一定更好。
+
+\section{Bootstrap 置信区间}
+
+\subsection{正态近似区间}
+
+设 \(\hat\theta\) 是参数 \(\theta\) 的估计量。若
+\(\hat\theta\) 的抽样分布近似正态，且偏差相对于标准误
+较小，则
+\[
+\frac{\hat\theta-\theta}{\operatorname{se}(\hat\theta)}
+\approx N(0,1).
+\]
+
+记 \(z_{1-\alpha/2}\) 为标准正态分布的
+\(1-\alpha/2\) 分位数。用 Bootstrap 标准误
+\(\widehat{\operatorname{se}}_{\mathrm{boot}}\)
+代替真实标准误，得到近似置信区间
+\[
+\hat\theta
+\pm
+z_{1-\alpha/2}\widehat{\operatorname{se}}_{\mathrm{boot}}.
+\]
+
+例如，约 \(95\%\) 的正态近似区间为
+\[
+\hat\theta
+\pm
+1.96\widehat{\operatorname{se}}_{\mathrm{boot}}.
+\]
+
+\noindent
+此处 Bootstrap 用于估计标准误；区间的构造仍依赖正态近似。
+因此，上述区间的覆盖率不一定恰好等于 \(1-\alpha\)。
+
+\subsection{使用时的注意事项}
+
+正态近似区间的可靠性通常依赖于：
+\begin{itemize}
+    \item 统计量的标准化抽样分布近似标准正态；
+    \item 估计量的偏差相对于标准误较小；
+    \item Bootstrap 标准误能合理估计真实标准误；
+    \item 重抽样次数 \(B\) 足够大，蒙特卡洛误差较小。
+\end{itemize}
+
+增大 \(B\) 可以减少模拟误差，但不能自动保证正态近似
+或 Bootstrap 近似有效。
+
+
+\section{Bootstrap 假设检验}
+
+\subsection{基本思想}
+
+假设需要检验
+\[
+H_0
+\qquad\text{VS}\qquad
+H_1.
+\]
+
+设 \(T\) 为检验统计量，观测值为 \(t_{\mathrm{obs}}\)。
+以右尾检验为例，\(p\) 值描述的是原假设下观察到
+\(T\ge t_{\mathrm{obs}}\) 的概率。
+
+Bootstrap 检验的基本步骤为：
+\begin{enumerate}
+    \item 构造符合原假设 \(H_0\) 的重抽样分布；
+    \item 从该分布中重抽样，计算 Bootstrap 检验统计量；
+    \item 重复 \(B\) 次，用相应尾部的频率近似 \(p\) 值。
+\end{enumerate}
+
+\noindent
+关键是：\textbf{重抽样分布需要体现原假设。}
+直接从未经调整的原始数据重抽样，未必能模拟原假设下的
+统计量分布。
+
+\subsection{单样本均值检验}
+
+设观测为 \(x_1,\ldots,x_n\)，希望检验
+\[
+H_0:\mu=\mu_0
+\qquad\text{对}\qquad
+H_1:\mu>\mu_0.
+\]
+
+原始样本均值为 \(\bar x\)。将数据平移，构造
+\[
+z_i=x_i-\bar x+\mu_0,
+\qquad i=1,\ldots,n.
+\]
+
+调整后数据的平均值为 \(\mu_0\)，因此其经验分布满足
+原假设中的均值条件。
+
+从 \(z_1,\ldots,z_n\) 中有放回地抽取 \(n\) 次，
+计算 Bootstrap 样本均值 \(\bar X^*\)。重复 \(B\) 次，
+得到
+\[
+\bar X^{*(1)},\ldots,\bar X^{*(B)}.
+\]
+
+右尾 \(p\) 值可用下式近似：
+\[
+\hat p
+=
+\frac1B\sum_{b=1}^B
+\mathbf 1_{\{\bar X^{*(b)}\ge\bar x\}}.
+\]
+
+\noindent
+检验统计量也可以经过标准化；具体使用哪种统计量，
+取决于所采用的检验方法。
+
+\subsection{中心化的等价思路}
+
+也可以直接从原始样本中重抽样，得到 Bootstrap 均值
+\(\bar X^*\)，并比较中心化后的量：
+\[
+\bar X^*-\bar x
+\qquad\text{与}\qquad
+\bar x-\mu_0.
+\]
+
+例如，右尾概率可以用
+\[
+P_*\bigl(\bar X^*-\bar x\ge\bar x-\mu_0\bigr)
+\]
+近似。
+
+这里 \(P_*\) 表示固定原始数据后，关于 Bootstrap
+重抽样的概率。使用有限次模拟时，用相应的尾部频率
+近似该概率。
+
+\subsection{双样本检验：两个总体分布相同}
+
+设两组独立样本分别来自 \(F\) 和 \(G\)，考虑
+\[
+H_0:F=G.
+\]
+
+在原假设下，两组来自同一个总体分布。因此，可以将两组
+数据合并，构造合并经验分布，然后：
+\begin{enumerate}
+    \item 从合并经验分布中抽取第一组 Bootstrap 样本，
+    样本量与原第一组相同；
+    \item 独立地抽取第二组 Bootstrap 样本，
+    样本量与原第二组相同；
+    \item 计算 Bootstrap 检验统计量；
+    \item 重复 \(B\) 次，计算相应尾部的频率。
+\end{enumerate}
+
+例如，若使用均值差作为统计量，可以计算
+\[
+T^*=\bar X^*-\bar Y^*.
+\]
+
+检验是左尾、右尾还是双侧，需要根据备择假设决定。
+
+\subsection{双样本检验：仅要求均值相同}
+
+若原假设只是
+\[
+H_0:\mu_F=\mu_G,
+\]
+则并不要求 \(F=G\)。
+
+此时不应仅因为均值相同就认为两个总体分布相同。
+一种构造原假设重抽样分布的方法是：分别调整两组数据，
+使两组的均值相同，然后仍在各组内分别重抽样。
+
+例如，任选一个共同的中心 \(\hat\mu_0\)，令
+\[
+x_i^{\,0}=x_i-\bar x+\hat\mu_0,
+\qquad
+y_j^{\,0}=y_j-\bar y+\hat\mu_0.
+\]
+
+这样两组调整后数据的均值均为 \(\hat\mu_0\)，但各组仍
+保留各自的中心化数据形状。
+
+\medskip
+
+\noindent
+因此，以下两个原假设需要区分：
+\[
+H_0:F=G
+\qquad\text{与}\qquad
+H_0:\mu_F=\mu_G.
+\]
+
+前者要求整个分布相同；后者只要求均值相同。
+
+\subsection{\texorpdfstring{\(p\)}{p} 值与模拟误差}
+
+若备择假设为右侧，常用尾频率
+\[
+\hat p
+=
+\frac1B\sum_{b=1}^B
+\mathbf 1_{\{T^{*(b)}\ge t_{\mathrm{obs}}\}}.
+\]
+
+对于左侧或双侧备择，应相应改变判定“更极端”的方式。
+
+有限次模拟得到的 \(\hat p\) 存在蒙特卡洛误差；增大 \(B\)
+可以减小这部分误差，但不能自动保证原假设下的重抽样
+模型正确。
+
+
+\section{Jackknife 方法}
+
+\subsection{基本思想}
+
+Jackknife 是另一种研究统计量偏差和标准误的重抽样方法。
+
+设原始样本为
+\[
+X_1,\ldots,X_n,
+\]
+原统计量为
+\[
+\hat\theta=S(X_1,\ldots,X_n).
+\]
+
+依次删除第 \(i\) 个观测，利用其余 \(n-1\) 个观测计算
+\[
+\hat\theta_{(i)}
+=
+S(X_1,\ldots,X_{i-1},X_{i+1},\ldots,X_n),
+\qquad i=1,\ldots,n.
+\]
+
+因此，delete-one Jackknife 一共得到 \(n\) 个统计量：
+\[
+\hat\theta_{(1)},\ldots,\hat\theta_{(n)}.
+\]
+
+记它们的平均值为
+\[
+\bar\theta_{(\cdot)}
+=
+\frac1n\sum_{i=1}^n\hat\theta_{(i)}.
+\]
+
+\subsection{Jackknife 偏差估计}
+
+Jackknife 偏差估计定义为
+\[
+\widehat{\operatorname{bias}}_{\mathrm{jack}}
+=
+(n-1)\bigl(\bar\theta_{(\cdot)}-\hat\theta\bigr).
+\]
+
+相应的偏差校正估计为
+\[
+\hat\theta_{\mathrm{jack}}
+=
+\hat\theta
+-
+\widehat{\operatorname{bias}}_{\mathrm{jack}}.
+\]
+
+化简得到
+\[
+\hat\theta_{\mathrm{jack}}
+=
+n\hat\theta-(n-1)\bar\theta_{(\cdot)}.
+\]
+
+\subsection{Jackknife 标准误估计}
+
+Jackknife 标准误估计为
+\[
+\widehat{\operatorname{se}}_{\mathrm{jack}}
+=
+\left[
+\frac{n-1}{n}
+\sum_{i=1}^n
+\bigl(\hat\theta_{(i)}-\bar\theta_{(\cdot)}\bigr)^2
+\right]^{1/2}.
+\]
+
+它利用删除不同观测后统计量的变化，估计原统计量的
+抽样波动。
+
+\subsection{Jackknife 伪值}
+
+定义第 \(i\) 个伪值为
+\[
+\tilde\theta_i
+=
+n\hat\theta-(n-1)\hat\theta_{(i)}.
+\]
+
+伪值的平均值为
+\[
+\frac1n\sum_{i=1}^n\tilde\theta_i
+=
+n\hat\theta-(n-1)\bar\theta_{(\cdot)}
+=
+\hat\theta_{\mathrm{jack}}.
+\]
+
+因此，Jackknife 偏差校正估计等于 \(n\) 个伪值的平均值。
+
+\medskip
+
+\noindent\textbf{【例：样本均值】}
+
+设
+\[
+\hat\theta=\bar X
+=
+\frac1n\sum_{i=1}^nX_i.
+\]
+
+删除第 \(i\) 个观测后，
+\[
+\hat\theta_{(i)}
+=
+\bar X_{(i)}
+=
+\frac{n\bar X-X_i}{n-1}.
+\]
+
+这些留一均值的平均值为
+\[
+\bar\theta_{(\cdot)}=\bar X.
+\]
+
+因此，样本均值的 Jackknife 偏差估计为
+\[
+\widehat{\operatorname{bias}}_{\mathrm{jack}}=0.
+\]
+
+又因为
+\[
+\bar X_{(i)}-\bar X
+=
+\frac{\bar X-X_i}{n-1},
+\]
+代入 Jackknife 标准误公式可得
+\[
+\widehat{\operatorname{se}}_{\mathrm{jack}}
+=
+\sqrt{
+\frac{1}{n(n-1)}
+\sum_{i=1}^n(X_i-\bar X)^2
+}.
+\]
+
+记样本方差为
+\[
+S^2=\frac1{n-1}\sum_{i=1}^n(X_i-\bar X)^2,
+\]
+则
+\[
+\widehat{\operatorname{se}}_{\mathrm{jack}}
+=
+\frac{S}{\sqrt n}.
+\]
+
+\subsection{Jackknife 与 Bootstrap 的比较}
+
+\begin{itemize}
+    \item \textbf{Bootstrap：}通常从原始样本中有放回地
+    重抽样 \(B\) 次，并观察统计量的变化；
+    \item \textbf{Jackknife：}依次删除一个观测，共计算
+    \(n\) 个留一统计量。
+\end{itemize}
+
+对于样本均值，
+\[
+\widehat{\operatorname{se}}_{\mathrm{jack}}
+=
+\frac{S}{\sqrt n},
+\]
+而理想非参数 Bootstrap 标准误为
+\[
+\operatorname{se}_{\hat F_n}(\bar X^*)
+=
+\sqrt{\frac{n-1}{n}}\,
+\frac{S}{\sqrt n}.
+\]
+
+两者接近，但一般不完全相同。对于一些光滑统计量，
+Jackknife 与 Bootstrap 有密切联系；具体方法的有效性
+仍需结合统计量和模型条件判断。
+
+% ============================================================
+%                       文档结束
+% ============================================================
+
+\end{document}

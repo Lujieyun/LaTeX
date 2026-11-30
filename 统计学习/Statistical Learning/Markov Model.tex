@@ -1,0 +1,931 @@
+\documentclass[UTF8,a4paper,12pt]{ctexart}
+
+% ===================== 宏包 =====================
+\usepackage{geometry}
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  citecolor=blue
+}
+
+\allowdisplaybreaks
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.4em}
+\setlist[enumerate]{leftmargin=*}
+\setlist[itemize]{leftmargin=*}
+
+% ===================== 自定义命令 =====================
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+
+% 图片占位框
+\newcommand{\figplaceholder}[1]{%
+  \begin{center}
+    \fbox{\parbox{0.82\linewidth}{\centering #1}}
+  \end{center}
+}
+
+% 算法标题
+\newcommand{\algotitle}[1]{%
+  \par\medskip\noindent\textbf{#1}\par
+}
+
+% ===================== 标题信息 =====================
+\title{
+  6 EM 算法与隐马尔可夫模型\\[0.4em]
+
+}
+
+\date{}
+
+\begin{document}
+
+\maketitle
+
+
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{隐马尔可夫模型}
+% ============================================================
+
+\subsection{模型的定义}
+
+隐马尔可夫模型（Hidden Markov Model, HMM）是\textbf{时序概率模型}。
+
+\begin{itemize}
+  \item 每个时刻对应一个状态，状态随时间变化；
+  \item 状态序列不可观测；
+  \item 每个时刻的观测结果由状态决定，构成观测序列。
+\end{itemize}
+
+\figplaceholder{状态序列（隐变量）与观测序列（可观测）示意图\\[0.3em]
+（可在此处贴 PPT 第 3 页插图）}
+
+
+% ------------------------------------------------------------
+\subsection{状态序列}
+
+令可能出现的状态数量为 \(N\)，所有可能状态的集合为
+\[
+Q=\{q_1,\dots,q_N\}.
+\]
+
+时间序列长度为 \(T\)，状态序列为
+\[
+I=(i_1,\dots,i_T),
+\]
+其中 \(i_t\in Q\)，并且所有 \(i_t\) 均不可观测。
+
+
+% ------------------------------------------------------------
+\subsection{状态转移}
+
+在任意 \(t\) 时刻到 \(t+1\) 时刻，状态由 \(i\) 变为 \(j\) 的概率为
+\[
+a_{ij}=P(i_{t+1}=q_j\mid i_t=q_i),\qquad
+1\le i\le N,\;1\le j\le N.
+\]
+
+所有 \(a_{ij}\) 构成一个 \(N\times N\) 状态转移概率矩阵：
+\[
+A=[a_{ij}]_{N\times N}.
+\]
+
+初始时刻的状态概率向量为
+\[
+\pi=(\pi_1,\dots,\pi_N),
+\]
+其中
+\[
+\pi_i=P(i_1=q_i),\qquad 1\le i\le N,
+\]
+表示时刻 \(t=1\) 处于状态 \(q_i\) 的概率。
+
+
+% ------------------------------------------------------------
+\subsection{观测序列}
+
+可能出现的观测结果有 \(M\) 类，来自集合
+\[
+V=\{v_1,\dots,v_M\}.
+\]
+
+观测序列为
+\[
+O=(o_1,\dots,o_T),\qquad o_t\in V.
+\]
+
+任意时刻 \(t\) 的观测结果 \(o_t\) 只由该时刻的状态确定，满足
+\[
+b_j(k)=P(o_t=v_k\mid i_t=q_j),\qquad
+1\le k\le M,\;1\le j\le N,
+\]
+表示在状态 \(q_j\) 下出现观测值 \(v_k\) 的概率。
+
+观测概率矩阵为
+\[
+B=[b_j(k)]_{N\times M}.
+\]
+
+
+% ------------------------------------------------------------
+\subsection{模型定义}
+
+\begin{quote}
+\textbf{定义 10.1（隐马尔可夫模型）}
+
+隐马尔可夫模型是关于时序的概率模型，描述由一个隐藏的马尔可夫链随机生成不可观测的状态随机序列，再由各个状态生成一个观测从而产生观测随机序列的过程。
+
+隐藏的马尔可夫链随机生成的状态的序列，称为\textbf{状态序列}；每个状态生成一个观测，由此产生的观测的随机序列，称为\textbf{观测序列}。序列的每一个位置又可以看作是一个时刻。
+\end{quote}
+
+初始状态概率向量 \(\pi\)、状态转移概率矩阵 \(A\)、观测概率矩阵 \(B\) 构成隐马尔可夫模型 \(\lambda\) 的三要素，简记为
+\[
+\lambda=(A,B,\pi).
+\]
+
+
+% ------------------------------------------------------------
+\subsection{基本假设}
+
+\textbf{（1）齐次马尔可夫性假设}
+
+隐藏的马尔可夫链在任意时刻 \(t\) 的状态只依赖于其前一时刻的状态，与其他时刻的状态及观测无关，也与时刻 \(t\) 无关：
+\[
+P(i_t\mid i_{t-1},o_{t-1},\dots,i_1,o_1)
+=
+P(i_t\mid i_{t-1}),
+\qquad t=1,2,\dots,T.
+\]
+
+\textbf{（2）观测独立性假设}
+
+任意时刻的观测只依赖于该时刻的马尔可夫链的状态，与其他观测及状态无关：
+\[
+\begin{aligned}
+& P(o_t\mid i_T,o_T,i_{T-1},o_{T-1},\dots,
+i_{t+1},o_{t+1},i_t,i_{t-1},o_{t-1},\dots,i_1,o_1)\\
+& = P(o_t\mid i_t).
+\end{aligned}
+\]
+
+
+
+% ------------------------------------------------------------
+\subsection{例 10.1：盒子和球模型}
+
+假设有 4 个盒子，每个盒子里都装有红、白两种颜色的球，盒子里的红、白球数由表 \ref{tab:boxes} 列出。
+
+\begin{table}[htbp]
+  \centering
+  \caption{各盒子的红、白球数}
+  \label{tab:boxes}
+  \begin{tabular}{lcccc}
+    \toprule
+         & 盒子 1 & 盒子 2 & 盒子 3 & 盒子 4 \\
+    \midrule
+    红球数 & 5 & 3 & 6 & 8 \\
+    白球数 & 5 & 7 & 4 & 2 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+抽球与生成观测序列的过程如下：
+
+\begin{enumerate}
+  \item 开始，从 4 个盒子里以等概率随机选取 1 个盒子，从这个盒子里随机抽出 1 个球，记录其颜色后放回；
+  \item 然后，从当前盒子随机转移到下一个盒子。规则是：
+  \begin{itemize}
+    \item 如果当前盒子是盒子 1，那么下一盒子一定是盒子 2；
+    \item 如果当前是盒子 2 或 3，那么分别以概率 0.4 和 0.6 转移到左边或右边的盒子；
+    \item 如果当前是盒子 4，那么各以 0.5 的概率停留在盒子 4 或转移到盒子 3；
+  \end{itemize}
+  \item 确定转移的盒子后，再从这个盒子里随机抽出 1 个球，记录其颜色，放回；
+  \item 如此重复进行 5 次，得到一个球的颜色的观测序列：
+  \[
+    O=(\text{红},\text{红},\text{白},\text{白},\text{红}).
+  \]
+\end{enumerate}
+
+在这个过程中，观察者只能观测到球的颜色序列，观测不到球是从哪个盒子取出的，即观测不到盒子的序列。
+
+
+% ------------------------------------------------------------
+\subsection{观测序列的生成}
+
+\algotitle{算法 10.1（观测序列的生成）}
+
+\textbf{输入：}隐马尔可夫模型 \(\lambda=(A,B,\pi)\)，观测序列长度 \(T\)；
+
+\textbf{输出：}观测序列 \(O=(o_1,o_2,\dots,o_T)\)。
+
+\begin{enumerate}[label=(\arabic*)]
+  \item 按照初始状态分布 \(\pi\) 产生状态 \(i_1\)；
+  \item 令 \(t=1\)；
+  \item 按照状态 \(i_t\) 的观测概率分布 \(b_{i_t}(k)\) 生成 \(o_t\)；
+  \item 按照状态 \(i_t\) 的状态转移概率分布 \(\{a_{i_t i_{t+1}}\}\) 产生状态 \(i_{t+1}\)，其中 \(i_{t+1}=1,2,\dots,N\)；
+  \item 令 \(t=t+1\)；如果 \(t<T\)，转步骤 (3)；否则终止。
+\end{enumerate}
+
+
+% ------------------------------------------------------------
+\subsection{三个基本问题}
+
+\begin{enumerate}
+  \item \textbf{概率计算问题。}
+
+  给定模型 \(\lambda=(A,B,\pi)\) 和观测序列 \(O=(o_1,o_2,\dots,o_T)\)，计算在模型 \(\lambda\) 下观测序列 \(O\) 出现的概率：
+  \[
+    P(O\mid\lambda).
+  \]
+
+  \item \textbf{学习问题。}
+
+  已知观测序列 \(O=(o_1,o_2,\dots,o_T)\)，估计模型 \(\lambda=(A,B,\pi)\) 参数，使得在该模型下观测序列概率 \(P(O\mid\lambda)\) 最大。即用极大似然估计方法估计参数。
+
+  \item \textbf{预测问题，也称解码（decoding）问题。}
+
+  已知模型 \(\lambda=(A,B,\pi)\) 和观测序列 \(O=(o_1,o_2,\dots,o_T)\)，求对给定观测序列条件概率 \(P(I\mid O)\) 最大的状态序列
+  \[
+    I=(i_1,i_2,\dots,i_T).
+  \]
+  即给定观测序列，求最有可能对应的状态序列。
+\end{enumerate}
+
+
+% ============================================================
+\section{概率计算}
+% ============================================================
+
+\subsection{直接计算法}
+
+计算目标：
+\[
+P(O\mid\lambda).
+\]
+
+由概率计算公式：
+\[
+\begin{aligned}
+P(O\mid\lambda)
+&=\sum_I P(O,I\mid\lambda)
+=\sum_I P(O\mid I,\lambda)P(I\mid\lambda)\\
+&=\sum_{i_1,\dots,i_T}
+\pi_{i_1}b_{i_1}(o_1)
+a_{i_1i_2}b_{i_2}(o_2)
+\cdots
+a_{i_{T-1}i_T}b_{i_T}(o_T).
+\end{aligned}
+\]
+
+其中，\(a_{i_s i_t}\) 表示从状态 \(i_s\) 转移到 \(i_t\) 的概率，\(b_{i_t}(o_t)\) 表示在状态 \(i_t\) 下观测到 \(o_t\) 的概率。
+
+计算量为
+\[
+O(TN^T),
+\]
+是指数阶，不可直接用于较大问题。
+
+
+% ------------------------------------------------------------
+\subsection{前向概率}
+
+\begin{quote}
+\textbf{定义 10.2（前向概率）}
+
+给定隐马尔可夫模型 \(\lambda\)，定义到时刻 \(t\) 部分观测序列为 \(o_1,o_2,\dots,o_t\) 且状态为 \(q_i\) 的概率为前向概率，记作
+\[
+\alpha_t(i)=P(o_1,o_2,\dots,o_t,i_t=q_i\mid\lambda).
+\]
+\end{quote}
+
+只需要计算出所有的 \(\alpha_T(i)\)，那么
+\[
+P(O\mid\lambda)=\sum_{i=1}^N \alpha_T(i).
+\]
+
+\(\alpha_t(i)\) 的计算可通过迭代实现：
+\[
+\begin{aligned}
+\alpha_{t+1}(i)
+&=\sum_j P(o_1,\dots,o_{t+1},i_{t+1}=q_i,i_t=q_j\mid\lambda)\\
+&=\sum_j P(o_{t+1},i_{t+1}=q_i\mid o_1,\dots,o_t,i_t=q_j,\lambda)\alpha_t(j)\\
+&=\sum_j b_i(o_{t+1})a_{ji}\alpha_t(j).
+\end{aligned}
+\]
+
+
+% ------------------------------------------------------------
+\subsection{前向算法}
+
+\algotitle{算法 10.2（观测序列概率的前向算法）}
+
+\textbf{输入：}隐马尔可夫模型 \(\lambda\)，观测序列 \(O\)；
+
+\textbf{输出：}观测序列概率 \(P(O\mid\lambda)\)。
+
+计算量：
+\[
+O(N^2T).
+\]
+
+\begin{enumerate}[label=(\arabic*)]
+  \item 初值：
+  \[
+    \alpha_1(i)=\pi_i b_i(o_1),\qquad i=1,2,\dots,N.
+  \]
+
+  \item 递推：对 \(t=1,2,\dots,T-1\)，
+  \[
+    \alpha_{t+1}(i)
+    =
+    \left[\sum_{j=1}^{N}\alpha_t(j)a_{ji}\right]b_i(o_{t+1}),
+    \qquad i=1,2,\dots,N.
+  \]
+
+  \item 终止：
+  \[
+    P(O\mid\lambda)=\sum_{i=1}^{N}\alpha_T(i).
+  \]
+\end{enumerate}
+
+
+% ------------------------------------------------------------
+\subsection{后向概率}
+
+\begin{quote}
+\textbf{定义 10.3（后向概率）}
+
+给定隐马尔可夫模型 \(\lambda\)，定义在时刻 \(t\) 状态为 \(q_i\) 的条件下，从 \(t+1\) 到 \(T\) 的部分观测序列为 \(o_{t+1},o_{t+2},\dots,o_T\) 的概率为后向概率，记作
+\[
+\beta_t(i)=P(o_{t+1},o_{t+2},\dots,o_T\mid i_t=q_i,\lambda).
+\]
+\end{quote}
+
+只需要计算出所有的 \(\beta_1(i)\)，那么
+\[
+P(O\mid\lambda)
+=
+\sum_{i=1}^{N}\beta_1(i)b_i(o_1)\pi_i.
+\]
+
+后向概率采用从后往前的递归方式：
+\[
+\begin{aligned}
+\beta_t(i)
+&=\sum_{j=1}^N P(o_{t+1},\dots,o_T,i_{t+1}=q_j\mid i_t=q_i,\lambda)\\
+&=\sum_{j=1}^N P(o_{t+1},\dots,o_T\mid i_{t+1}=q_j,\lambda)
+P(i_{t+1}=q_j\mid i_t=q_i,\lambda)\\
+&=\sum_{j=1}^N P(o_{t+2},\dots,o_T\mid i_{t+1}=q_j,\lambda)
+P(o_{t+1}\mid i_{t+1}=q_j,\lambda)a_{ij}\\
+&=\sum_{j=1}^N \beta_{t+1}(j)b_j(o_{t+1})a_{ij}.
+\end{aligned}
+\]
+
+
+% ------------------------------------------------------------
+\subsection{后向算法}
+
+\algotitle{算法 10.3（观测序列概率的后向算法）}
+
+\textbf{输入：}隐马尔可夫模型 \(\lambda\)，观测序列 \(O\)；
+
+\textbf{输出：}观测序列概率 \(P(O\mid\lambda)\)。
+
+计算量也是
+\[
+O(N^2T).
+\]
+
+\begin{enumerate}[label=(\arabic*)]
+  \item 初值：
+  \[
+    \beta_T(i)=1,\qquad i=1,2,\dots,N.
+  \]
+
+  \item 对 \(t=T-1,T-2,\dots,1\)：
+  \[
+    \beta_t(i)
+    =
+    \sum_{j=1}^{N}a_{ij}b_j(o_{t+1})\beta_{t+1}(j),
+    \qquad i=1,2,\dots,N.
+  \]
+
+  \item 终止：
+  \[
+    P(O\mid\lambda)
+    =
+    \sum_{i=1}^{N}\pi_i b_i(o_1)\beta_1(i).
+  \]
+\end{enumerate}
+
+
+% ------------------------------------------------------------
+\subsection{统一公式}
+
+利用 \(\alpha_t(i)\) 与 \(\beta_t(i)\) 的定义可得：
+\[
+\begin{aligned}
+P(O\mid\lambda)
+&=\sum_i P(o_1,\dots,o_t,o_{t+1},\dots,o_T,i_t=q_i\mid\lambda)\\
+&=\sum_i P(o_{t+1},\dots,o_T\mid o_1,\dots,o_t,i_t=q_i,\lambda)
+P(o_1,\dots,o_t,i_t=q_i\mid\lambda)\\
+&=\sum_i \beta_t(i)\alpha_t(i)\\
+&=\sum_i\sum_j \alpha_t(i)a_{ij}b_j(o_{t+1})\beta_{t+1}(j).
+\end{aligned}
+\]
+
+上式对所有的 \(1\le t\le T-1\) 都成立。
+
+
+% ------------------------------------------------------------
+\subsection{单个时刻潜在状态的概率计算}
+
+给定 \(O\) 和 \(\lambda\)，令 \(\gamma_t(i)\) 表示在 \(t\) 时刻处于状态 \(q_i\) 的条件概率：
+\[
+\gamma_t(i)=P(i_t=q_i\mid O,\lambda).
+\]
+
+由条件概率公式：
+\[
+\gamma_t(i)
+=
+\frac{P(O,i_t=q_i\mid\lambda)}{P(O\mid\lambda)}
+=
+\frac{\alpha_t(i)\beta_t(i)}
+{\sum_{j=1}^{N}\alpha_t(j)\beta_t(j)}.
+\]
+
+在观测 \(O\) 下状态 \(q_i\) 出现的期望值（该事件的概率）：
+\[
+\sum_{t=1}^{T}\gamma_t(i).
+\]
+
+在观测 \(O\) 下曾由状态 \(q_i\) 转移的期望值：
+\[
+\sum_{t=1}^{T-1}\gamma_t(i).
+\]
+
+
+% ------------------------------------------------------------
+\subsection{相邻时刻状态转移的概率计算}
+
+给定 \(O\) 和 \(\lambda\)，令 \(\xi_t(i,j)\) 表示在 \(t\) 时刻处于状态 \(q_i\) 并且 \(t+1\) 时刻转移至 \(q_j\) 的条件概率：
+\[
+\xi_t(i,j)=P(i_t=q_i,i_{t+1}=q_j\mid O,\lambda).
+\]
+
+由条件概率公式：
+\[
+\xi_t(i,j)
+=
+\frac{P(O,i_t=q_i,i_{t+1}=q_j\mid\lambda)}{P(O\mid\lambda)}
+=
+\frac{
+\alpha_t(i)a_{ij}b_j(o_{t+1})\beta_{t+1}(j)
+}{
+\sum_{i'=1}^N\sum_{j'=1}^N
+\alpha_t(i')a_{i'j'}b_{j'}(o_{t+1})\beta_{t+1}(j')
+}.
+\]
+
+在观测 \(O\) 下曾由状态 \(q_i\) 一步转移至 \(q_j\) 的期望值：
+\[
+\sum_{t=1}^{T-1}\xi_t(i,j).
+\]
+
+
+% ============================================================
+\section{学习算法}
+% ============================================================
+
+\subsection{监督学习算法：极大似然估计}
+
+假如状态序列可观测，且训练数据中有 \(S\) 个长度相同的状态序列与观测序列
+\[
+(O_1,I_1),\dots,(O_S,I_S),
+\]
+那么可用频率估计参数。
+
+转移概率：
+\[
+\hat a_{ij}
+=
+\frac{A_{ij}}{\sum_{j=1}^{N}A_{ij}},
+\]
+其中 \(A_{ij}\) 是所有训练数据中累加出现从状态 \(q_i\) 转移至 \(q_j\) 的次数。
+
+观测概率：
+\[
+\hat b_j(k)
+=
+\frac{B_{jk}}{\sum_{k=1}^{M}B_{jk}},
+\]
+其中 \(B_{jk}\) 是所有训练数据中累加出现从状态 \(q_j\) 观测到 \(v_k\) 的次数。
+
+初始状态概率 \(\hat\pi_i\) 可统计所有 \(S\) 个序列初始状态是 \(q_i\) 的频率。
+
+
+% ------------------------------------------------------------
+\subsection{Baum-Welch 算法：基本思想}
+
+实际问题中，状态序列一般不可观测，只能观测到
+\[
+\{O_1,\dots,O_S\}.
+\]
+
+可将状态序列看作隐变量，使用 EM 算法。
+
+完全数据下的对数似然函数：
+\[
+\log P(O,I\mid\lambda)
+=
+\log\left[
+\pi_{i_1}
+a_{i_1i_2}\cdots a_{i_{T-1}i_T}
+b_{i_1}(o_1)\cdots b_{i_T}(o_T)
+\right].
+\]
+
+状态序列的后验分布：
+\[
+P(I\mid O,\lambda)
+=
+\frac{P(I,O\mid\lambda)}{P(O\mid\lambda)}.
+\]
+
+
+% ------------------------------------------------------------
+\subsection{Baum-Welch 算法：Q 函数}
+
+给定 \(O,\bar\lambda\)（当前估计值），对 \(I\) 积分，目标函数变为
+\[
+\sum_I \log P(O,I\mid\lambda)
+\frac{P(I,O\mid\bar\lambda)}{P(O\mid\bar\lambda)}.
+\]
+
+其中分母与 \(I,\lambda\) 均无关，可省去，得到 \(Q\) 函数：
+\[
+\begin{aligned}
+Q(\lambda,\bar\lambda)
+&=\sum_I \log P(O,I\mid\lambda)\,P(O,I\mid\bar\lambda)\\
+&=\sum_I \log \pi_{i_1}P(O,I\mid\bar\lambda)\\
+&\quad+\sum_I\left(\sum_{t=1}^{T-1}\log a_{i_t i_{t+1}}\right)P(O,I\mid\bar\lambda)\\
+&\quad+\sum_I\left(\sum_{t=1}^{T}\log b_{i_t}(o_t)\right)P(O,I\mid\bar\lambda).
+\end{aligned}
+\]
+
+
+% ------------------------------------------------------------
+\subsection{Baum-Welch 算法：M 步}
+
+\(Q\) 函数中未知参数互不影响，可分开优化。需要注意约束条件：
+\[
+\sum_i \pi_i=1,\qquad
+\sum_{j=1}^{N}a_{ij}=1,\qquad
+\sum_{k=1}^{M}b_j(k)=1.
+\]
+
+\subsubsection*{M 步：\(\pi_i\)}
+
+\[
+\sum_I \log \pi_i P(O,I\mid\bar\lambda)
+=
+\sum_i \log \pi_i P(O,i_1=q_i\mid\bar\lambda).
+\]
+
+写出拉格朗日函数：
+\[
+\sum_{i=1}^{N}\log \pi_i P(O,i_1=q_i\mid\bar\lambda)
++
+\gamma\left(\sum_i \pi_i-1\right).
+\]
+
+对 \(\pi_i\) 求导并令导数等于 0，可得
+\[
+\pi_i
+=
+\frac{P(O,i_1=q_i\mid\bar\lambda)}{P(O\mid\bar\lambda)}
+=
+P(i_1=q_i\mid O,\bar\lambda)
+=
+\gamma_1(i).
+\]
+
+\subsubsection*{M 步：\(a_{ij}\)}
+
+\[
+\begin{aligned}
+&\sum_I\left(\sum_{t=1}^{T-1}\log a_{i_t i_{t+1}}\right)P(O,I\mid\bar\lambda)\\
+&=
+\sum_{t=1}^{T-1}\sum_i\sum_j
+\log a_{ij}
+P(O,i_t=q_i,i_{t+1}=q_j\mid\bar\lambda).
+\end{aligned}
+\]
+
+类似构造拉格朗日函数并对 \(a_{ij}\) 求导，令导数等于 0，可得
+\[
+a_{ij}
+=
+\frac{
+\sum_{t=1}^{T-1}P(O,i_t=q_i,i_{t+1}=q_j\mid\bar\lambda)
+}{
+\sum_{t=1}^{T-1}P(O,i_t=q_i\mid\bar\lambda)
+}
+=
+\frac{
+\sum_{t=1}^{T-1}\xi_t(i,j)
+}{
+\sum_{t=1}^{T-1}\gamma_t(i)
+}.
+\]
+
+\subsubsection*{M 步：\(b_j(k)\)}
+
+\[
+\sum_I\left(\sum_{t=1}^{T}\log b_{i_t}(o_t)\right)P(O,I\mid\bar\lambda)
+=
+\sum_{t=1}^{T}\sum_j
+\log b_j(o_t)P(O,i_t=q_j\mid\bar\lambda).
+\]
+
+同样使用拉格朗日乘子法，并注意到只有 \(o_t=v_k\) 时才与参数 \(b_j(k)\) 有关，令导数等于 0 可得
+\[
+b_j(k)
+=
+\frac{
+\sum_{t=1}^{T}P(O,i_t=q_j\mid\bar\lambda)I(o_t=v_k)
+}{
+\sum_{t=1}^{T}P(O,i_t=q_j\mid\bar\lambda)
+}
+=
+\frac{
+\sum_{t:o_t=v_k}\gamma_t(j)
+}{
+\sum_{t=1}^{T}\gamma_t(j)
+}.
+\]
+
+
+% ------------------------------------------------------------
+\subsection{Baum-Welch 算法整理}
+
+\algotitle{Baum-Welch 算法}
+
+\textbf{输入：}观测数据 \(O=(o_1,o_2,\dots,o_T)\)；
+
+\textbf{输出：}隐马尔可夫模型参数。
+
+\begin{enumerate}[label=(\arabic*)]
+  \item 初始化。对 \(n=0\)，选取
+  \[
+    a_{ij}^{(0)},\quad b_j^{(0)}(k),\quad \pi_i^{(0)},
+  \]
+  得到模型
+  \[
+    \lambda^{(0)}=(A^{(0)},B^{(0)},\pi^{(0)}).
+  \]
+
+  \item 递推。对 \(n=1,2,\dots\)，
+  \[
+    a_{ij}^{(n+1)}
+    =
+    \frac{\sum_{t=1}^{T-1}\xi_t(i,j)}
+    {\sum_{t=1}^{T-1}\gamma_t(i)},
+  \]
+  \[
+    b_j^{(n+1)}(k)
+    =
+    \frac{\sum_{t:o_t=v_k}\gamma_t(j)}
+    {\sum_{t=1}^{T}\gamma_t(j)},
+  \]
+  \[
+    \pi_i^{(n+1)}=\gamma_1(i).
+  \]
+  右端各值按观测 \(O=(o_1,o_2,\dots,o_T)\) 和模型
+  \[
+    \lambda^{(n)}=(A^{(n)},B^{(n)},\pi^{(n)})
+  \]
+  计算。式中 \(\gamma_t(i),\xi_t(i,j)\) 由前面的公式给出。
+
+  \item 终止。得到模型参数
+  \[
+    \lambda^{(n+1)}=(A^{(n+1)},B^{(n+1)},\pi^{(n+1)}).
+  \]
+\end{enumerate}
+
+
+% ============================================================
+\section{预测算法：状态序列}
+% ============================================================
+
+\subsection{近似算法}
+
+预测目标：给定 \(O\) 和 \(\lambda\)，找出对应的状态序列 \(I\)。
+
+由定义知，\(\gamma_t(i)\) 刻画了在 \(t\) 时刻不同状态出现的条件概率，因而可令
+\[
+i_t^*=\argmax_{1\le i\le N}\gamma_t(i),
+\qquad t=1,\dots,T.
+\]
+
+\textbf{优势：}计算简单。
+
+\textbf{缺陷：}单个时间点最优并不一定能够保证联合概率最大；即使 \(a_{ij}=0\)，预测结果中仍可能出现从 \(i\) 转移到 \(j\)。
+
+
+% ------------------------------------------------------------
+\subsection{Viterbi 算法}
+
+Viterbi 算法通过动态规划寻找全局最优。
+
+定义
+\[
+\delta_t(i)
+=
+\max_{i_1,\dots,i_{t-1}}
+P(i_t=i,i_{t-1},\dots,i_1,o_t,\dots,o_1\mid\lambda),
+\]
+可理解为：只考虑 \(t\) 时刻之前（包括 \(t\)）的前提下，使得 \(i_t=i\) 的所有序列（路径）中，找概率最大的那个。
+
+若已知 \(\delta_T(i)\) 的值，则
+\[
+i_T^*=\argmax_i \delta_T(i).
+\]
+
+由此可确定最终 \(T\) 时刻的状态（考虑了所有可能路径）。理由：
+\[
+\argmax_I P(I\mid O,\lambda)
+=
+\argmax_I P(I,O\mid\lambda),
+\]
+\[
+\max_I P(I,O\mid\lambda)
+=
+\max_i \delta_T(i).
+\]
+
+
+% ------------------------------------------------------------
+\subsection{Viterbi 算法：计算 \(\delta_t(i)\)}
+
+\(\delta_t(i)\) 的迭代公式为
+\[
+\delta_{t+1}(i)
+=
+\max_j[\delta_t(j)a_{ji}]b_i(o_{t+1}).
+\]
+
+如何确定 \(T-1,T-2,\dots,1\) 时刻的状态？需要回溯。
+
+
+% ------------------------------------------------------------
+\subsection{Viterbi 算法：回溯}
+
+若已知
+\[
+\argmax_I P(I,O\mid\lambda)
+\]
+的最优解的其中一部分是
+\[
+i_t^*,i_{t+1}^*,\dots,i_T^*,
+\]
+目标变为
+\[
+\begin{aligned}
+&\argmax_{i_1,\dots,i_{t-1}}P(I,O\mid\lambda)\\
+&=
+\argmax_{i_1,\dots,i_{t-1}}
+P(i_1,\dots,i_{t-1},i_t^*,o_1,\dots,o_{t-1}\mid\lambda)\\
+&=
+\argmax_{i_1,\dots,i_{t-2}}
+\argmax_j
+P(i_1,\dots,i_{t-2},i_{t-1}=j,o_1,\dots,o_{t-1}\mid\lambda)
+a_{ji_t^*}\\
+&\Leftrightarrow
+\argmax_j[\delta_{t-1}(j)a_{ji_t^*}].
+\end{aligned}
+\]
+
+所以
+\[
+i_{t-1}^*=\argmax_j[\delta_{t-1}(j)a_{ji_t^*}].
+\]
+
+记
+\[
+\psi_t(i)=\argmax_j[\delta_{t-1}(j)a_{ji}],
+\]
+那么
+\[
+i_{t-1}^*=\psi_t(i_t^*),
+\]
+也即
+\[
+i_{T-1}^*=\psi_T(i_T^*),\quad
+i_{T-2}^*=\psi_{T-1}(i_{T-1}^*),\quad \dots
+\]
+
+
+% ------------------------------------------------------------
+\subsection{Viterbi 算法整理}
+
+\algotitle{算法 10.5（Viterbi 算法）}
+
+\textbf{输入：}模型 \(\lambda=(A,B,\pi)\) 和观测 \(O=(o_1,o_2,\dots,o_T)\)；
+
+\textbf{输出：}最优路径 \(I^*=(i_1^*,i_2^*,\dots,i_T^*)\)。
+
+\begin{enumerate}[label=(\arabic*)]
+  \item 初始化：
+  \[
+    \delta_1(i)=\pi_i b_i(o_1),\qquad i=1,2,\dots,N,
+  \]
+  \[
+    \psi_1(i)=0,\qquad i=1,2,\dots,N.
+  \]
+
+  \item 递推。对 \(t=2,3,\dots,T\)：
+  \[
+    \delta_t(i)
+    =
+    \max_{1\le j\le N}[\delta_{t-1}(j)a_{ji}]b_i(o_t),
+    \qquad i=1,2,\dots,N,
+  \]
+  \[
+    \psi_t(i)
+    =
+    \argmax_{1\le j\le N}[\delta_{t-1}(j)a_{ji}],
+    \qquad i=1,2,\dots,N.
+  \]
+
+  \item 终止：
+  \[
+    P^*=\max_{1\le i\le N}\delta_T(i),
+  \]
+  \[
+    i_T^*=\argmax_{1\le i\le N}[\delta_T(i)].
+  \]
+
+  \item 最优路径回溯。对 \(t=T-1,T-2,\dots,1\)：
+  \[
+    i_t^*=\psi_{t+1}(i_{t+1}^*).
+  \]
+  求得最优路径
+  \[
+    I^*=(i_1^*,i_2^*,\dots,i_T^*).
+  \]
+\end{enumerate}
+
+
+% ============================================================
+\section*{小结}
+% ============================================================
+
+\begin{itemize}
+  \item 什么是隐马尔可夫模型？
+  \item 隐马尔可夫模型的概率计算、参数估计、状态预测。
+\end{itemize}
+
+核心可以概括为：
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+问题 & 目标 & 主要算法 \\
+\midrule
+概率计算 & \(P(O\mid\lambda)\) & 前向算法、后向算法 \\
+学习 & 估计 \(\lambda=(A,B,\pi)\) & 监督学习、Baum-Welch/EM \\
+预测 & 求最可能状态序列 \(I^*\) & 近似算法、Viterbi 算法 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+% ============================================================
+\section*{整理说明：PPT 中的小笔误提示}
+% ============================================================
+
+讲课时可注意以下小问题：
+
+\begin{itemize}
+  \item 第 6 页 \(q\le j\le N\) 应为 \(1\le j\le N\)；
+  \item 第 17 页后向概率定义中“从 \(t+1\) 到 \(T\)”的部分观测序列应为 \(o_{t+1},\dots,o_T\)；
+  \item 第 24 页监督学习中转移概率分母 \(\sum_{j=1}^{M}A_{ij}\) 应为 \(\sum_{j=1}^{N}A_{ij}\)；
+  \item 第 24 页“\(\hat v_i\)”应是初始状态概率 \(\hat\pi_i\) 的频率估计；
+  \item 第 26 页 \(Q\) 函数中省略了与 \(I,\lambda\) 无关的分母 \(P(O\mid\bar\lambda)\)。
+\end{itemize}
+
+\end{document}

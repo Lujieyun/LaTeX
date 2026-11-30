@@ -1,0 +1,1414 @@
+\documentclass[12pt,a4paper]{ctexart}
+
+% ==================================================
+% 1. 基础宏包
+% ==================================================
+
+% 数学公式
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{amsfonts}
+\usepackage{mathtools}
+\usepackage{bm}
+
+% 页面布局
+\usepackage[
+    left=2.5cm,
+    right=2.5cm,
+    top=2.5cm,
+    bottom=2.5cm
+]{geometry}
+
+% 图片与表格
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+
+% 颜色
+\usepackage{xcolor}
+
+% 列表
+\usepackage{enumitem}
+
+% 算法
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% 超链接
+\usepackage[
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+]{hyperref}
+
+% 页眉页脚
+\usepackage{fancyhdr}
+
+\usepackage{etoolbox}
+\preto{\section}{\clearpage}
+
+\usepackage[most]{tcolorbox}
+
+\newtcolorbox{example}[1][]{
+    breakable,
+    colback=white,
+    colframe=black,
+    boxrule=0.4pt,
+    arc=0pt,
+    title={例：#1},
+    colbacktitle=white,
+    coltitle=black,
+    fonttitle=\bfseries
+}
+
+% ==================================================
+% 2. 页面格式
+% ==================================================
+
+% 首行缩进
+\setlength{\parindent}{2em}
+
+% 段落间距
+\setlength{\parskip}{0.5em}
+
+% 行距
+\linespread{1.25}
+
+% 页眉页脚
+\pagestyle{fancy}
+\fancyhf{}
+
+\fancyhead[L]{统计学习}
+\fancyhead[R]{Statistical Learning}
+
+\fancyfoot[C]{\thepage}
+
+\setlength{\headheight}{15pt}
+
+
+% ==================================================
+% 3. 定理环境
+% ==================================================
+
+% 定义
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[section]
+
+% 定理
+\theoremstyle{plain}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}{引理}[section]
+\newtheorem{proposition}{命题}[section]
+\newtheorem{corollary}{推论}[section]
+
+% 注释
+\theoremstyle{remark}
+\newtheorem{remark}{注}[section]
+
+
+% ==================================================
+% 4. 常用数学命令
+% ==================================================
+
+% 数集
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+
+% 向量
+\newcommand{\vx}{\bm{x}}
+\newcommand{\vw}{\bm{w}}
+\newcommand{\va}{\bm{\alpha}}
+
+% 范数
+\newcommand{\norm}[1]{\left\|#1\right\|}
+
+% 绝对值
+\newcommand{\abs}[1]{\left|#1\right|}
+
+% 内积
+\newcommand{\inner}[2]{
+    \left\langle #1,#2 \right\rangle
+}
+
+% 优化算子
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\argmax}{arg\,max}
+
+% 符号函数
+\DeclareMathOperator{\sign}{sign}
+
+
+% ==================================================
+% 5. 标题信息
+% ==================================================
+
+\title{\Huge\textbf{统计学习}}
+
+
+\date{}
+
+
+% ==================================================
+% 正文
+% ==================================================
+
+\begin{document}
+
+% 标题
+\maketitle
+
+
+\newpage
+
+
+% ==================================================
+% 从这里开始编写笔记
+% ==================================================
+
+\section{导论}
+
+\subsection{统计学习的三要素：模型、策略与算法}
+
+统计学习通常包含三个基本要素：模型、策略和算法。
+
+\subsubsection{模型}
+
+模型是学习过程中考虑的所有可能函数的集合，也称为
+\textbf{假设空间}，记为 $\mathcal{F}$。
+
+例如，对于一元线性回归，可以考虑假设空间
+\[
+\mathcal{F}=\{f(x)=wx+b\mid w,b\in\mathbb{R}\}.
+\]
+不同的参数 $w,b$ 对应不同的候选函数。
+
+\subsubsection{策略}
+
+策略是指按照什么标准，从假设空间中选择模型。
+为了衡量模型预测的好坏，需要引入损失函数和风险函数。
+
+\paragraph{1. 损失函数}
+
+损失函数衡量模型对\textbf{单个样本}的预测误差，记为
+\[
+L(Y,f(X)).
+\]
+其中，$Y$ 是真实输出，$f(X)$ 是模型的预测输出。
+损失越小，表示该次预测越符合评价标准。
+
+常用的损失函数包括：
+
+\begin{enumerate}
+    \item \textbf{0-1 损失函数}
+    \[
+    L(Y,f(X))=\mathbf{1}\{Y\neq f(X)\}.
+    \]
+    预测正确时损失为 $0$，预测错误时损失为 $1$，
+    常用于分类问题。
+
+    例如，判断一封邮件是否为垃圾邮件：
+    如果预测正确，损失为 $0$；否则损失为 $1$。
+
+    \item \textbf{平方损失函数}
+    \[
+    L(Y,f(X))=(Y-f(X))^2.
+    \]
+    平方损失常用于回归问题，对较大的预测误差比较敏感。
+
+    例如，实际房价为 $100$ 万元，预测为 $90$ 万元，
+    则平方损失为 $(100-90)^2=100$。
+
+    \item \textbf{绝对值损失函数}
+    \[
+    L(Y,f(X))=|Y-f(X)|.
+    \]
+    绝对值损失也常用于回归问题。
+    与平方损失相比，它对较大误差相对不那么敏感。
+
+    例如，实际房价为 $100$ 万元，预测为 $90$ 万元，
+    则绝对值损失为 $|100-90|=10$。
+
+    \item \textbf{对数损失函数}
+    \[
+    L(Y,P)=-\log P(Y\mid X).
+    \]
+    其中，$P(Y\mid X)$ 是模型给真实标签 $Y$ 分配的条件概率。
+    模型给真实标签的概率越大，损失越小。
+
+    例如，一封邮件实际是垃圾邮件，
+    若模型给垃圾邮件的概率为 $0.9$，则损失为 $-\log 0.9$；
+    若概率为 $0.1$，则损失为 $-\log 0.1$。
+\end{enumerate}
+
+\paragraph{2. 期望风险}
+
+设数据 $(X,Y)$ 服从真实联合分布 $P(X,Y)$，
+模型 $f$ 的期望风险定义为
+\[
+R_{\mathrm{exp}}(f)=\mathbb{E}_{P}[L(Y,f(X))].
+\]
+
+期望风险表示模型在真实数据分布上的平均损失。
+例如，使用 0-1 损失时，
+\[
+R_{\mathrm{exp}}(f)=P(f(X)\neq Y),
+\]
+即模型的预测错误概率。
+
+由于真实分布通常未知，期望风险一般不能直接计算。
+
+\paragraph{3. 经验风险}
+
+设训练数据集为
+\[
+T=\{(x_1,y_1),(x_2,y_2),\ldots,(x_N,y_N)\}.
+\]
+模型在训练集上的平均损失称为\textbf{经验风险}：
+\[
+R_{\mathrm{emp}}(f)
+=\frac{1}{N}\sum_{i=1}^{N}L(y_i,f(x_i)).
+\]
+
+例如，在邮件分类中，如果训练集共有 $100$ 封邮件，
+模型预测错了 $8$ 封，那么使用 0-1 损失时，
+经验风险为 $8/100=0.08$。
+
+经验风险可以根据训练数据计算，但它只反映训练集上的表现，
+不一定等于模型在未来数据上的期望风险。
+
+\paragraph{4. 经验风险最小化}
+
+经验风险最小化（Empirical Risk Minimization，ERM）
+是指从假设空间中选择经验风险最小的模型：
+\[
+\hat{f}=\arg\min_{f\in\mathcal{F}}R_{\mathrm{emp}}(f)
+=\arg\min_{f\in\mathcal{F}}
+\frac{1}{N}\sum_{i=1}^{N}L(y_i,f(x_i)).
+\]
+
+例如，在分类问题中使用 0-1 损失时，
+经验风险最小化就是选择训练集上错误率最低的模型。
+
+但是，训练集上的误差小，并不意味着未来数据上的误差也小。
+如果模型过于复杂，可能把训练数据中的偶然波动也学习进去，
+产生\textbf{过拟合}。
+
+% 补在“经验风险最小化”部分
+当采用对数损失时，最小化经验风险等价于最大化训练数据的条件似然：
+\[
+\arg\min_P \left\{-\sum_{i=1}^{N}\log P(y_i\mid x_i)\right\}
+=
+\arg\max_P \prod_{i=1}^{N}P(y_i\mid x_i).
+\]
+
+% 补在“结构风险最小化”部分
+参数 $\lambda$ 控制训练损失与模型复杂度之间的权衡：
+$\lambda$ 较小时，正则化作用较弱；
+$\lambda$ 较大时，正则化作用较强，模型可能过于简单。
+
+\paragraph{5. 结构风险最小化}
+
+结构风险最小化（Structural Risk Minimization，SRM）
+在经验风险的基础上加入表示模型复杂度的正则化项：
+\[
+R_{\mathrm{srm}}(f)
+=\frac{1}{N}\sum_{i=1}^{N}L(y_i,f(x_i))
++\lambda J(f).
+\]
+
+其中：
+\begin{itemize}
+    \item 第一项是经验风险，衡量模型对训练数据的拟合程度；
+    \item $J(f)$ 是正则化项，用于刻画模型复杂度；
+    \item $\lambda\geq 0$ 控制正则化项的作用大小。
+\end{itemize}
+
+相应地，选择结构风险最小的模型：
+\[
+\hat{f}=\arg\min_{f\in\mathcal{F}}
+\left\{
+\frac{1}{N}\sum_{i=1}^{N}L(y_i,f(x_i))
++\lambda J(f)
+\right\}.
+\]
+
+例如，在线性回归中，可以使用参数的平方和作为正则化项。
+这样既考虑训练误差，也限制参数过大，以控制模型复杂度。
+
+正则化有助于缓解过拟合，但不保证一定能提高模型在未来数据上的表现。
+
+\subsubsection{算法}
+
+算法是指根据选定的策略，具体求解模型的方法。
+
+例如，如果策略是选择训练集上平方损失最小的线性模型，
+就需要通过相应的优化算法求出参数 $w,b$。
+
+因此，三者可以概括为：
+\begin{itemize}
+    \item \textbf{模型}：有哪些候选函数？
+    \item \textbf{策略}：按照什么标准选择函数？
+    \item \textbf{算法}：如何计算出符合标准的函数？
+\end{itemize}
+
+\subsection{模型评估与模型选择}
+
+模型训练完成后，需要评价它对数据的预测能力。
+模型选择则是从不同模型或不同参数设置中，
+选择具有较好预测能力的模型。
+
+\subsubsection{训练误差与测试误差}
+
+\textbf{训练误差}是模型在训练数据集上的平均损失。
+设训练集大小为 $N$，则
+\[
+e_{\mathrm{train}}
+=\frac{1}{N}\sum_{i=1}^{N}L(y_i,f(x_i)).
+\]
+
+\textbf{测试误差}是模型在独立测试数据集上的平均损失。
+设测试集大小为 $N'$，则
+\[
+e_{\mathrm{test}}
+=\frac{1}{N'}\sum_{i=1}^{N'}L(y_i,f(x_i)).
+\]
+
+训练误差反映模型对训练数据的拟合程度；
+测试误差用于评价模型对未见数据的预测能力。
+
+在分类问题中，使用 0-1 损失时，
+测试误差就是测试集上的错误率：
+\[
+\text{错误率}
+=\frac{\text{预测错误的样本数}}{\text{测试样本总数}}.
+\]
+相应地，
+\[
+\text{准确率}=1-\text{错误率}.
+\]
+
+例如，测试集中共有 $100$ 个样本，
+模型预测错了 $8$ 个，则错误率为 $8\%$，准确率为 $92\%$。
+
+\subsubsection{过拟合}
+
+过拟合是指模型在训练数据上表现很好，
+但在未见过的数据上表现较差的现象。
+
+过拟合通常表现为训练误差较小，而测试误差较大。
+原因可能是模型过于复杂，不仅学习了数据中的一般规律，
+还拟合了训练数据中的噪声或偶然波动。
+
+例如，在多项式回归中：
+\begin{itemize}
+    \item 多项式次数过低，可能无法描述数据的真实规律，
+    出现\textbf{欠拟合}；
+    \item 多项式次数过高，可能过度贴合训练样本，
+    出现\textbf{过拟合}。
+\end{itemize}
+
+因此，模型并不是越复杂越好，需要在拟合程度和模型复杂度之间进行权衡。
+
+\subsubsection{正则化}
+
+正则化通过在训练目标中加入惩罚项，限制模型复杂度：
+\[
+\hat{f}=\arg\min_{f\in\mathcal{F}}
+\left\{
+R_{\mathrm{emp}}(f)+\lambda J(f)
+\right\}.
+\]
+
+其中，$J(f)$ 是正则化项，$\lambda$ 控制惩罚强度。
+
+例如，在线性回归中，可以对参数的平方和进行惩罚：
+\[
+J(f)=\sum_{j=1}^{p}w_j^2.
+\]
+
+正则化可以帮助缓解过拟合，但惩罚过强可能导致欠拟合，
+因此需要合理选择 $\lambda$。
+
+\subsubsection{交叉验证}
+
+交叉验证是一种利用已有数据进行模型选择的方法，
+常用于选择模型复杂度或正则化参数。
+
+以 $K$ 折交叉验证为例：
+\begin{enumerate}
+    \item 将数据划分为 $K$ 个部分；
+    \item 每次取其中一部分作为验证集，其余部分作为训练集；
+    \item 重复 $K$ 次，使每一部分都恰好作为一次验证集；
+    \item 计算 $K$ 次验证误差的平均值，用于比较不同模型或参数。
+\end{enumerate}
+
+例如，在 $5$ 折交叉验证中，将数据分为 $5$ 份，
+每次用 $4$ 份训练、$1$ 份验证，最终得到平均验证误差。
+
+选择模型或参数后，通常使用全部训练数据重新训练模型，
+最后再用独立的测试集评价其表现。
+测试集不应反复用于选择模型，否则测试结果可能过于乐观。
+
+\subsection{泛化能力}
+
+\subsubsection{泛化误差}
+
+模型的\textbf{泛化能力}是指模型对\textbf{未见过的数据}的预测能力。
+
+设模型 $f$ 的损失函数为 $L$，则其\textbf{泛化误差}可以表示为
+\[
+R(f)=\mathbb{E}_{P}[L(Y,f(X))].
+\]
+
+它实际上就是模型在真实数据分布上的期望损失。
+例如，在分类问题中使用 0-1 损失时，
+泛化误差就是模型在真实数据分布上的预测错误概率：
+\[
+R(f)=P(f(X)\neq Y).
+\]
+
+由于真实数据分布通常未知，泛化误差一般不能直接计算。
+独立测试集上的测试误差可以用于估计泛化误差。
+
+\begin{remark}
+    由于泛化误差是对新数据，也就是独立于训练集和测试集的数据，
+    故我们通常使用在测试集上的测试误差来估计泛化误差。
+\end{remark}
+
+
+\subsubsection{有限假设空间的泛化界}
+
+设假设空间为
+\[
+\mathcal{F}=\{f_1,f_2,\ldots,f_d\},
+\]
+其中共有 $d$ 个候选函数。假设训练样本独立同分布，
+并使用 0-1 损失。
+
+对于任意固定的 $f\in\mathcal{F}$，记其经验风险为
+$\hat R(f)$，泛化误差为 $R(f)$。
+由 Hoeffding 不等式，
+\[
+P\bigl(R(f)-\hat R(f)>\epsilon\bigr)
+\leq e^{-2N\epsilon^2}.
+\]
+
+\begin{remark}
+    控制泛化风险比经验风险高出多少，即如果希望至少以$1-\delta$的概率，
+    使泛化风险
+\end{remark}
+
+再对假设空间中的 $d$ 个函数使用并集界：
+\[
+P\left(
+\exists f\in\mathcal{F}:
+R(f)-\hat R(f)>\epsilon
+\right)
+\leq d e^{-2N\epsilon^2}.
+\]
+
+令右侧等于 $\delta$，可得
+\[
+\epsilon=
+\sqrt{\frac{\log d+\log(1/\delta)}{2N}}.
+\]
+
+因此，以至少 $1-\delta$ 的概率，对假设空间中
+\textbf{所有}函数同时有
+\[
+R(f)\leq \hat R(f)
++\sqrt{\frac{\log d+\log(1/\delta)}{2N}}.
+\]
+
+由于该不等式同时对所有函数成立，
+它也适用于根据训练数据选择出来的模型 $\hat f$：
+\[
+R(\hat f)\leq \hat R(\hat f)
++\sqrt{\frac{\log d+\log(1/\delta)}{2N}}.
+\]
+
+\subsubsection{泛化界的理解}
+
+上界由两部分组成：
+\[
+\text{泛化误差上界}
+=\text{经验风险}+\text{复杂度项}.
+\]
+
+从该界可以看出：
+\begin{itemize}
+    \item 在其他条件相同时，样本量 $N$ 越大，复杂度项越小；
+    \item 假设空间大小 $d$ 越大，复杂度项越大；
+    \item 置信度要求越高，即 $\delta$ 越小，复杂度项越大。
+\end{itemize}
+
+例如，候选模型很多时，总可能有模型偶然在训练集上表现很好，
+但它在新数据上的表现未必同样好。
+因此，选择模型时不能只考虑训练误差，还要考虑模型复杂度。
+
+上述结论是有限假设空间、独立同分布样本及 0-1 损失下的界；
+假设空间无限或损失无界时，需要其他条件或分析方法。
+
+\section{SVM}
+
+\subsection{模型适用是数据类型}
+
+假设我们有一个训练数据集：
+
+\begin{equation}
+    T = \{(x_1,y_1),(x_2,y_2),\ldots,(x_N,y_N)\}
+\end{equation}
+
+其中：
+
+\begin{itemize}
+    \item $N$：样本数量。
+    \item $x_i \in \mathbb{R}^n$：第 $i$ 个样本的特征向量。
+    \item $y_i \in \{-1,+1\}$：第 $i$ 个样本的类别。
+\end{itemize}
+
+SVM 根据数据的特点，可以分为以下三种情况：
+
+\begin{enumerate}
+    \item 线性可分数据——硬间隔支持向量机（Hard-margin SVM）。
+    \item 线性不可分数据——软间隔支持向量机（Soft-margin SVM）。
+    \item 非线性分类数据——核支持向量机（Kernel SVM）。
+\end{enumerate}
+
+
+\subsection{模型的设定}
+
+\subsubsection{定义}
+\begin{definition}[感知机]
+    假设输入空间（特征空间）是 $\mathcal{X} \subseteq \mathbb{R}^n$，
+    输出空间是 $\mathcal{Y} = \{+1,-1\}$。
+    输入 $x \in \mathcal{X}$ 表示实例的特征向量，
+    对应于输入空间（特征空间）的点；
+    输出 $y \in \mathcal{Y}$ 表示实例的类别。
+
+    由输入空间到输出空间的如下函数：
+    \begin{equation}
+        f(x) = \operatorname{sign}(w \cdot x + b)
+    \end{equation}
+    称为感知机。
+
+    其中，$w$ 和 $b$ 为感知机模型参数，
+    $w \in \mathbb{R}^n$ 叫作权值（weight）或权值向量（weight vector），
+    $b \in \mathbb{R}$ 叫作偏置（bias），
+    $w \cdot x$ 表示 $w$ 和 $x$ 的内积。
+
+    $\operatorname{sign}$ 是符号函数，即
+    \begin{equation}
+        \operatorname{sign}(x) =
+        \begin{cases}
+            +1, & x \geq 0, \\
+            -1, & x < 0.
+        \end{cases}
+    \end{equation}
+\end{definition}
+
+感知机是一种线性分类模型，属于判别模型。
+
+感知机模型的假设空间是定义在特征空间中的所有线性分类模型
+（linear classification model）或线性分类器（linear classifier），
+即函数集合
+\begin{equation}
+    \mathcal{F}
+    =
+    \left\{
+        f \mid f(x) = w \cdot x + b
+    \right\}.
+\end{equation}
+
+\subsubsection{损失函数}
+
+感知机通过最小化损失函数来求解模型参数 $w$ 和 $b$。
+
+\textbf{（1）误分类点的个数}
+
+\begin{equation}
+    L_1(w,b)
+    = \sum_{i=1}^{N}
+    I\left(y_i(w\cdot x_i+b)\leq 0\right)
+\end{equation}
+
+该损失函数不连续，难以直接使用梯度下降法优化。
+
+\textbf{（2）误分类点到超平面的距离总和}
+
+设 $M$ 为误分类点的集合，误分类点到超平面的距离为：
+
+\begin{equation}
+    d_i = -\frac{y_i(w\cdot x_i+b)}{\|w\|}
+\end{equation}
+
+因此，所有误分类点到超平面的距离总和为：
+
+\begin{equation}
+    D(w,b)
+    = -\frac{1}{\|w\|}
+    \sum_{x_i\in M}y_i(w\cdot x_i+b)
+\end{equation}
+
+为简化优化计算，去掉归一化因子 $\frac{1}{\|w\|}$，
+得到感知机实际采用的损失函数：
+
+\begin{equation}
+    \boxed{
+    L(w,b)
+    = -\sum_{x_i\in M}y_i(w\cdot x_i+b)
+    }
+\end{equation}
+
+\begin{remark}
+    该损失函数是连续的，但并非处处可导。
+
+    损失函数可以等价地写为：
+    \begin{equation*}
+        L(w,b)
+        = \sum_{i=1}^{N}
+        \max\left\{0,-y_i(w\cdot x_i+b)\right\}
+    \end{equation*}
+
+    考虑单个样本的损失：
+    \begin{equation*}
+        L_i(w,b)=
+        \begin{cases}
+            -y_i(w\cdot x_i+b),
+            & y_i(w\cdot x_i+b)<0,\\
+            0,
+            & y_i(w\cdot x_i+b)\geq0.
+        \end{cases}
+    \end{equation*}
+
+    当 $y_i(w\cdot x_i+b)=0$ 时，
+    两侧的损失都趋于 $0$，
+    因此单个样本的损失函数 $L_i(w,b)$ 连续。
+
+    由于有限个连续函数之和仍然连续，
+    因此总损失函数 $L(w,b)$ 连续。
+
+    但在 $y_i(w\cdot x_i+b)=0$ 处存在折点，
+    因此损失函数并非处处可导。
+\end{remark}
+
+
+\subsection{模型的算法}
+
+\subsubsection{无约束优化：梯度下降法}
+
+梯度下降法（Gradient Descent）是一种迭代优化算法，
+通过沿目标函数的负梯度方向更新参数，逐步寻找最优解。
+
+假设 $f(x)$ 是 $\mathbb{R}^n$ 上具有一阶连续偏导数的函数，
+考虑无约束优化问题：
+
+\begin{equation}
+    x^*=\argmin_{x\in\mathbb{R}^n}f(x)
+\end{equation}
+
+\textbf{（1）算法实现}
+
+给定初始参数 $x^{(0)}$ 和学习率 $\eta>0$，
+梯度下降法通过以下步骤迭代：
+
+\begin{enumerate}
+    \item 计算当前参数处的梯度：
+    \[
+        g_k=\nabla f(x^{(k)})
+    \]
+
+    \item 沿负梯度方向更新参数：
+    \begin{equation}
+        \boxed{
+        x^{(k+1)}
+        =x^{(k)}-\eta\nabla f(x^{(k)})
+        }
+    \end{equation}
+
+    \item 重复上述步骤，直到满足停止条件。
+\end{enumerate}
+
+其中，$\eta$ 为学习率（步长），
+决定每次迭代时参数的更新幅度。
+
+\textbf{（2）数学依据：一阶泰勒展开}
+
+为什么选择负梯度方向更新参数？
+
+假设当前迭代点为 $x^{(k)}$，
+在该点对目标函数进行一阶泰勒展开：
+
+\begin{equation}
+    f(x)\approx f(x^{(k)})
+    +g_k^\top(x-x^{(k)})
+\end{equation}
+
+其中：
+\[
+    g_k=\nabla f(x^{(k)})
+\]
+
+因此，目标函数的近似变化量为：
+
+\begin{equation}
+    f(x)-f(x^{(k)})
+    \approx g_k^\top(x-x^{(k)})
+\end{equation}
+
+令参数的更新方向为 $p_k$，步长为 $\eta>0$：
+
+\begin{equation}
+    x-x^{(k)}=\eta p_k
+\end{equation}
+
+代入可得：
+
+\begin{equation}
+    f(x)-f(x^{(k)})
+    \approx \eta g_k^\top p_k
+\end{equation}
+
+在固定 $\|p_k\|=1$ 的条件下，
+根据柯西--施瓦茨不等式：
+
+\begin{equation}
+    g_k^\top p_k\geq-\|g_k\|
+\end{equation}
+
+当 $g_k\neq0$ 且
+
+\begin{equation}
+    p_k=-\frac{g_k}{\|g_k\|}
+\end{equation}
+
+时取等号。
+
+因此，\textbf{负梯度方向是目标函数在当前点局部下降最快的方向}。
+
+实际更新时，将方向向量的长度吸收到学习率中，
+令 $p_k=-g_k$，则：
+
+\begin{equation}
+\begin{aligned}
+    f(x^{(k+1)})-f(x^{(k)})
+    &\approx g_k^\top(x^{(k+1)}-x^{(k)})\\
+    &=-\eta g_k^\top g_k\\
+    &=-\eta\|g_k\|^2<0
+\end{aligned}
+\end{equation}
+
+其中 $g_k\neq0$。
+
+这说明，当学习率足够小时，
+沿负梯度方向更新参数可以使目标函数下降。
+
+\begin{remark}
+    一阶泰勒展开用于证明负梯度方向具有局部最快下降的性质，
+    而不是算法实际执行时需要反复计算的步骤。
+
+    梯度下降法不一定能够找到全局最优解，
+    其收敛性还取决于目标函数的性质和学习率的选择。
+\end{remark}
+
+\subsection{算法的实现}
+
+\subsection{算法的数学保证}
+
+\subsection{模型的扩展}
+
+
+\section{隐马尔可夫模型}
+
+隐马尔可夫模型（Hidden Markov Model，HMM）是一种时序概率模型。
+它描述一个不可观测的状态序列随时间变化，并由各时刻的状态生成观测序列的过程。
+
+\paragraph{引入例子}
+假设我们想根据远方朋友每天的活动，推测他所在地的天气。
+天气可能是晴天或雨天，朋友的活动可能是散步或看电影。
+
+我们无法直接看到天气，但可以观测到朋友的活动。
+例如，一种可能的天气与活动序列如下：
+\[
+\begin{array}{cccccc}
+\text{天气：} & \text{晴} & \longrightarrow & \text{晴}
+              & \longrightarrow & \text{雨} \\
+              & \downarrow & & \downarrow & & \downarrow \\
+\text{活动：} & \text{散步} & & \text{散步} & & \text{看电影}
+\end{array}
+\]
+
+天气会随时间变化，而每天的天气又会影响朋友选择活动的概率：
+晴天时更可能散步，雨天时更可能看电影，但这种关系并不是确定的。
+
+在这个例子中，天气是不可观测的\textbf{状态}，活动是可观测的
+\textbf{观测结果}。隐马尔可夫模型描述状态随时间转移、
+各时刻的状态生成观测结果的过程。利用模型和活动记录，
+可以进一步推测最有可能的天气序列。
+
+\subsection{状态序列与观测序列}
+
+集合列出所有可能的种类，序列记录各个时刻依次出现的结果。
+
+\paragraph{（1）状态集合}
+设所有可能的状态构成集合
+\[
+Q=\{q_1,q_2,\ldots,q_N\},
+\]
+其中，$N$ 是状态的种类数，$q_1,\ldots,q_N$ 是不同的状态。
+
+在天气例子中，若天气只有晴、雨两种，则
+\[
+N=2,\qquad Q=\{q_1,q_2\}=\{\text{晴},\text{雨}\}.
+\]
+这里约定 $q_1=\text{晴}$，$q_2=\text{雨}$。
+
+\paragraph{（2）状态序列}
+长度为 $T$ 的状态序列记为
+\[
+I=(i_1,i_2,\ldots,i_T),\qquad i_t\in Q.
+\]
+其中，$T$ 是时刻数，$i_t$ 是第 $t$ 个时刻的状态。
+例如，观察三天时，一种可能的天气序列是
+\[
+I=(i_1,i_2,i_3)
+=(\text{晴},\text{晴},\text{雨})
+=(q_1,q_1,q_2).
+\]
+
+注意，$q_1$ 是一种状态的名称，而 $i_1$ 是第一天的状态，
+它可以是 $q_1$，也可以是 $q_2$。
+在此例中，天气不可直接观测，因此实际状态序列是隐藏的。
+
+\paragraph{（3）观测集合}
+设所有可能的观测结果构成集合
+\[
+V=\{v_1,v_2,\ldots,v_M\},
+\]
+其中，$M$ 是观测结果的种类数，$v_1,\ldots,v_M$ 是不同的观测结果。
+
+在天气例子中，若活动只有散步和看电影两种，则
+\[
+M=2,\qquad V=\{v_1,v_2\}
+=\{\text{散步},\text{看电影}\}.
+\]
+
+\paragraph{（4）观测序列}
+长度为 $T$ 的观测序列记为
+\[
+O=(o_1,o_2,\ldots,o_T),\qquad o_t\in V,
+\]
+其中，$o_t$ 是第 $t$ 个时刻的观测结果。
+例如，三天的活动记录可以是
+\[
+O=(o_1,o_2,o_3)
+=(\text{散步},\text{散步},\text{看电影}).
+\]
+
+与状态序列不同，观测序列是可以看到的。
+状态 $i_t$ 与观测 $o_t$ 按时刻对应：
+在天气例子中，当天的天气影响当天活动的概率。
+
+\begin{remark}
+$N$ 和 $M$ 分别表示状态和观测结果的种类数，
+$T$ 表示时刻数，三者不一定相等。
+\end{remark}
+
+\subsection{模型的三个要素}
+
+状态集合和观测集合给出了所有可能的状态和观测结果。
+为了描述状态和观测序列的生成过程，还需要确定：
+初始状态如何产生、状态如何转移，以及状态如何生成观测。
+
+继续考虑天气与活动的例子，设
+\[
+Q=\{\text{晴},\text{雨}\},\qquad
+V=\{\text{散步},\text{看电影}\}.
+\]
+下面的概率均为假设值。
+
+\paragraph{（1）初始状态概率向量}
+初始状态概率向量为
+\[
+\pi=(\pi_1,\pi_2,\ldots,\pi_N),\qquad
+\pi_i=P(i_1=q_i).
+\]
+其中，$\pi_i$ 表示初始时刻处于状态 $q_i$ 的概率，满足
+\[
+\pi_i\geq 0,\qquad \sum_{i=1}^{N}\pi_i=1.
+\]
+
+例如，若第一天晴天和雨天的概率分别为 $0.6$ 和 $0.4$，
+按照“晴、雨”的状态顺序，有
+\[
+\pi=(0.6,0.4).
+\]
+$\pi$ 描述随机过程从哪个状态开始。
+
+\paragraph{（2）状态转移概率矩阵}
+状态转移概率矩阵为
+\[
+A=[a_{ij}]_{N\times N},\qquad
+a_{ij}=P(i_{t+1}=q_j\mid i_t=q_i).
+\]
+其中，$a_{ij}$ 表示当前状态为 $q_i$ 时，
+下一时刻转移到状态 $q_j$ 的概率，满足
+\[
+a_{ij}\geq 0,\qquad \sum_{j=1}^{N}a_{ij}=1.
+\]
+
+例如，按照“晴、雨”的状态顺序，设
+\[
+A=
+\begin{pmatrix}
+0.8 & 0.2\\
+0.3 & 0.7
+\end{pmatrix}.
+\]
+矩阵的行表示当前状态，列表示下一时刻的状态。
+例如，$a_{12}=0.2$ 表示今天晴天时明天转为雨天的概率，
+$a_{21}=0.3$ 表示今天雨天时明天转为晴天的概率。
+$A$ 描述状态如何随时间变化。
+
+\paragraph{（3）观测概率矩阵}
+观测概率矩阵为
+\[
+B=[b_j(k)]_{N\times M},\qquad
+b_j(k)=P(o_t=v_k\mid i_t=q_j).
+\]
+其中，$b_j(k)$ 表示在状态 $q_j$ 下观测到 $v_k$ 的概率，满足
+\[
+b_j(k)\geq 0,\qquad \sum_{k=1}^{M}b_j(k)=1.
+\]
+
+例如，按照“晴、雨”的状态顺序和“散步、看电影”的观测顺序，设
+\[
+B=
+\begin{pmatrix}
+0.9 & 0.1\\
+0.2 & 0.8
+\end{pmatrix}.
+\]
+矩阵的行表示状态，列表示观测结果。
+例如，$b_1(1)=0.9$ 表示晴天时散步的概率，
+$b_2(1)=0.2$ 表示雨天时散步的概率。
+$B$ 描述每种状态下产生各个观测结果的概率。
+
+\paragraph{三个要素的配合}
+一个隐马尔可夫模型简记为
+\[
+\lambda=(A,B,\pi).
+\]
+其中，$\pi$ 描述初始状态，$A$ 描述状态转移，
+$B$ 描述状态生成观测的概率。
+
+模型生成序列的过程可以概括为：
+\begin{enumerate}
+    \item 根据 $\pi$ 产生初始状态；
+    \item 根据当前状态和 $B$ 产生当前观测；
+    \item 根据当前状态和 $A$ 产生下一时刻的状态；
+    \item 重复上述过程，直至生成所需长度的序列。
+\end{enumerate}
+
+在天气例子中，天气之间的横向变化由 $A$ 描述，
+天气与活动之间的关系由 $B$ 描述，
+第一天的天气则由 $\pi$ 描述。
+
+\subsection{基本假设}
+
+隐马尔可夫模型的两个基本假设分别描述状态如何转移，
+以及状态如何生成观测。
+
+\paragraph{（1）齐次马尔可夫性假设}
+该假设包含马尔可夫性和齐次性两层含义。
+
+\textbf{马尔可夫性：}给定当前状态后，下一时刻的状态
+不再依赖更早的状态和观测：
+\[
+P(i_{t+1}\mid i_t,o_t,\ldots,i_1,o_1)
+=
+P(i_{t+1}\mid i_t).
+\]
+例如，在已知今天的天气后，预测明天的天气不需要再考虑
+昨天的天气和活动。
+
+这并不意味着昨天的天气与明天的天气完全无关：
+昨天的天气可能通过影响今天的天气，间接影响明天的天气。
+
+\textbf{齐次性：}状态转移概率不随时间变化，即任意时刻都使用
+同一个状态转移概率矩阵 $A$：
+\[
+P(i_{t+1}=q_j\mid i_t=q_i)=a_{ij}.
+\]
+
+\paragraph{（2）观测独立性假设}
+给定当前时刻的状态后，当前观测只依赖该状态，
+与其他时刻的状态及观测条件独立。例如，
+\[
+P(o_t\mid i_1,\ldots,i_T)=P(o_t\mid i_t).
+\]
+在天气例子中，已知今天的天气后，
+今天的活动按照该天气对应的观测概率分布产生。
+状态并不完全决定观测结果，而是决定其概率分布。
+
+给定整个状态序列后，各时刻的观测条件独立，因此
+\[
+P(O\mid I,\lambda)
+=
+\prod_{t=1}^{T}P(o_t\mid i_t,\lambda).
+\]
+
+\begin{remark}
+齐次马尔可夫性描述状态之间的转移关系，
+观测独立性描述状态与观测之间的关系：
+下一状态依赖当前状态，当前观测依赖当前状态。
+\end{remark}
+
+\begin{example}[盒子和球]
+
+有四个盒子，每个盒子中装有红球和白球：
+\[
+\begin{array}{c|cccc}
+\text{盒子} & 1 & 2 & 3 & 4 \\ \hline
+\text{红球数} & 5 & 3 & 6 & 8 \\
+\text{白球数} & 5 & 7 & 4 & 2
+\end{array}
+\]
+
+抽球过程如下：
+\begin{enumerate}
+    \item 从四个盒子中等概率随机选择一个盒子；
+    \item 从当前盒子中随机抽出一个球，记录颜色后将球放回；
+    \item 根据当前盒子，按照以下规则选择下一次使用的盒子：
+    \begin{itemize}
+        \item 若当前是盒子 $1$，则下一次一定使用盒子 $2$；
+        \item 若当前是盒子 $2$ 或 $3$，则分别以 $0.4$ 和 $0.6$
+        的概率选择左边或右边的盒子；
+        \item 若当前是盒子 $4$，则以 $0.5$ 的概率选择盒子 $3$，
+        以 $0.5$ 的概率继续使用盒子 $4$。
+    \end{itemize}
+    \item 重复步骤 2 和步骤 3，直到得到所需长度的颜色序列。
+\end{enumerate}
+
+观察者只能看到抽出球的颜色，不能看到使用的是哪个盒子。
+因此，盒子是隐藏状态，球的颜色是观测结果：
+\[
+Q=\{1,2,3,4\},\qquad V=\{\text{红},\text{白}\}.
+\]
+（Q可能状态；V观测可能的结果）
+
+\textbf{（1）初始状态概率向量}
+
+开始时，从四个盒子中等概率选择一个盒子，因此
+\[
+\pi=(0.25,0.25,0.25,0.25).
+\]
+
+\textbf{（2）状态转移概率矩阵}
+
+盒子的转移规则为：
+\begin{itemize}
+    \item 盒子 $1$ 一定转到盒子 $2$；
+    \item 盒子 $2$ 或 $3$ 分别以 $0.4$ 和 $0.6$ 的概率
+    转到左边或右边的盒子；
+    \item 盒子 $4$ 以 $0.5$ 的概率转到盒子 $3$，
+    以 $0.5$ 的概率留在盒子 $4$。
+\end{itemize}
+
+状态转移概率矩阵为
+\[
+A=
+\begin{pmatrix}
+0   & 1   & 0   & 0\\
+0.4 & 0   & 0.6 & 0\\
+0   & 0.4 & 0   & 0.6\\
+0   & 0   & 0.5 & 0.5
+\end{pmatrix}.
+\]
+其中，行对应当前盒子，列对应下一次使用的盒子。
+
+\textbf{（3）观测概率矩阵}
+
+每次抽球后放回，按照“红、白”的列顺序，有
+\[
+B=
+\begin{pmatrix}
+0.5 & 0.5\\
+0.3 & 0.7\\
+0.6 & 0.4\\
+0.8 & 0.2
+\end{pmatrix}.
+\]
+其中，行对应盒子，列对应球的颜色。
+
+\textbf{（4）序列示例}
+
+一种可能的盒子序列及对应的颜色序列为
+\[
+\begin{array}{cccccccccc}
+\text{盒子：}
+&1&\longrightarrow&2&\longrightarrow&3
+&\longrightarrow&4&\longrightarrow&3\\
+&\downarrow&&\downarrow&&\downarrow
+&&\downarrow&&\downarrow\\
+\text{颜色：}
+&\text{红}&&\text{红}&&\text{白}
+&&\text{白}&&\text{红}
+\end{array}
+\]
+
+观察者只能看到颜色序列；同一颜色序列也可能由其他盒子序列产生。
+
+\end{example}
+
+\subsection{隐马尔可夫模型的三个基本问题}
+
+建立隐马尔可夫模型后，主要考虑概率计算、学习和预测三个问题。
+下面结合盒子和球的例子说明。
+
+\paragraph{（1）概率计算问题}
+已知模型 $\lambda=(A,B,\pi)$ 和观测序列 $O$，
+计算该模型下观测序列出现的概率：
+\[
+P(O\mid\lambda).
+\]
+
+例如，已知盒子的转移规则和各盒子的红白球比例，
+求抽球时依次得到
+\[
+O=(\text{红},\text{白},\text{红})
+\]
+的概率。
+
+由于盒子序列不可观测，需要考虑所有可能产生该颜色序列的
+盒子序列并求和。前向算法和后向算法可以高效完成这一计算。
+
+\paragraph{（2）学习问题}
+已知观测序列 $O$，估计模型参数 $\lambda=(A,B,\pi)$。
+通常使用极大似然估计：
+\[
+\hat{\lambda}
+=
+\arg\max_{\lambda}P(O\mid\lambda).
+\]
+
+例如，已知盒子的数量和观察到的颜色序列，
+但不知道盒子的转移概率和各盒子的颜色概率，
+希望利用观测数据估计这些概率。
+
+当状态序列不可观测时，可以使用基于 EM 算法的
+Baum--Welch 算法进行参数估计。
+
+\paragraph{（3）预测问题}
+已知模型 $\lambda$ 和观测序列 $O$，求给定观测序列后
+概率最大的状态序列：
+\[
+I^*
+=
+\arg\max_I P(I\mid O,\lambda).
+\]
+
+例如，已知模型和颜色序列
+\[
+O=(\text{红},\text{白},\text{红}),
+\]
+希望推测最可能使用的盒子序列。
+
+预测问题也称为\textbf{解码问题}，可以使用维特比算法求解。
+得到的是模型认为最可能的状态序列，不一定是实际发生的序列。
+
+\begin{remark}
+三个问题的区别在于：
+概率计算求观测序列出现的概率；
+学习求模型参数；
+预测求最可能的状态序列。
+\end{remark}
+
+\begin{remark}
+隐马尔可夫模型的学习问题与数理统计中的极大似然估计
+具有相同的思路：模型形式和观测数据已知，模型参数未知，
+希望选择使观测数据出现概率最大的参数。
+
+例如，在盒子和球的问题中，我们知道盒子的数量和抽球的方式，
+也观察到了球的颜色序列，但不知道初始选择盒子的概率、
+盒子之间的转移概率，以及各盒子抽出不同颜色球的概率。
+这些未知概率构成模型参数 $\lambda=(A,B,\pi)$。
+
+与一般参数估计相比，这里的特殊之处在于：
+不仅模型参数未知，每次抽球使用的盒子也不可观测。
+同一颜色序列可能由不同的盒子序列产生。例如，
+\[
+O=(\text{红},\text{白},\text{红})
+\]
+既可能由盒子序列
+\[
+I_1=(1,2,3)
+\]
+产生，也可能由盒子序列
+\[
+I_2=(2,3,4)
+\]
+产生。
+
+因此，计算观测序列 $O$ 的概率时，不能只考虑一条盒子序列，
+而需要对所有可能的状态序列求和：
+\[
+P(O\mid\lambda)
+=
+\sum_I P(O,I\mid\lambda).
+\]
+其中，$P(O,I\mid\lambda)$ 表示在模型 $\lambda$ 下，
+状态序列为 $I$ 且观测序列为 $O$ 的联合概率。
+不同状态序列对应互斥的情况；不符合转移规则的序列概率为零。
+
+最后，通过极大化观测序列的概率来估计模型参数：
+\[
+\hat{\lambda}
+=
+\arg\max_{\lambda}P(O\mid\lambda).
+\]
+\end{remark}
+
+\subsection{概率计算：直接计算法}
+
+概率计算问题是：已知模型 $\lambda=(A,B,\pi)$ 和观测序列 $O$，
+计算观测序列出现的概率 $P(O\mid\lambda)$。
+
+直接计算法的思路是：先计算每一条状态序列与观测序列同时出现的
+联合概率，再对所有可能的状态序列求和。
+
+\paragraph{（1）计算指定状态序列的联合概率}
+
+设状态序列和观测序列分别为
+\[
+I=(i_1,i_2,\ldots,i_T),\qquad
+O=(o_1,o_2,\ldots,o_T).
+\]
+根据概率乘法公式，
+\[
+P(O,I\mid\lambda)
+=
+P(I\mid\lambda)P(O\mid I,\lambda).
+\]
+
+状态序列的概率由初始状态概率和状态转移概率得到：
+\[
+P(I\mid\lambda)
+=
+\pi_{i_1}\prod_{t=1}^{T-1}a_{i_ti_{t+1}}.
+\]
+给定状态序列后，根据观测独立性假设，
+\[
+P(O\mid I,\lambda)
+=
+\prod_{t=1}^{T}b_{i_t}(o_t).
+\]
+因此，
+\[
+P(O,I\mid\lambda)
+=
+\pi_{i_1}
+\left(\prod_{t=1}^{T-1}a_{i_ti_{t+1}}\right)
+\left(\prod_{t=1}^{T}b_{i_t}(o_t)\right).
+\]
+这里在矩阵下标中用 $i_t$ 表示第 $t$ 个时刻的状态编号，
+$b_{i_t}(o_t)$ 表示该状态下产生观测 $o_t$ 的概率。
+
+\begin{example}[指定盒子序列的概率]
+考虑盒子和球的例子，设盒子序列和颜色序列分别为
+\[
+I=(1,2,3),\qquad
+O=(\text{红},\text{白},\text{红}).
+\]
+
+这一次过程依次为：选择盒子 $1$ 并抽出红球，
+转到盒子 $2$ 并抽出白球，再转到盒子 $3$ 并抽出红球。
+因此，
+\[
+\begin{aligned}
+P(O,I\mid\lambda)
+&=\pi_1\,b_1(\text{红})\,a_{12}\,
+  b_2(\text{白})\,a_{23}\,b_3(\text{红})\\
+&=0.25\times0.5\times1\times0.7\times0.6\times0.6\\
+&=0.0315.
+\end{aligned}
+\]
+这里的 $0.0315$ 是盒子序列为 $(1,2,3)$
+且颜色序列为 $(\text{红},\text{白},\text{红})$ 的联合概率，
+不是该颜色序列单独出现的概率。
+\end{example}
+
+\paragraph{（2）对所有状态序列求和}
+
+实际只能观测到颜色序列 $O$，不能观测到盒子序列 $I$。
+同一颜色序列可能由不同的盒子序列产生，因此需要对所有可能的
+状态序列求和：
+\[
+P(O\mid\lambda)=\sum_I P(O,I\mid\lambda).
+\]
+
+\begin{example}[观测序列的概率]
+继续考虑颜色序列
+\[
+O=(\text{红},\text{白},\text{红}).
+\]
+
+除了盒子序列 $(1,2,3)$，盒子序列 $(2,3,4)$ 也可能产生
+该颜色序列。它们各自与 $O$ 同时出现的概率为
+\[
+\begin{aligned}
+P(O,I=(1,2,3)\mid\lambda)
+&=0.0315,\\
+P(O,I=(2,3,4)\mid\lambda)
+&=0.25\times0.3\times0.6\times0.4\times0.6\times0.8\\
+&=0.00864.
+\end{aligned}
+\]
+
+由于一次抽球过程不可能同时使用两条不同的盒子序列，
+这些情况是互斥的。计算 $O$ 的概率时，需要把所有可能盒子序列
+对应的联合概率相加：
+\[
+\begin{aligned}
+P(O\mid\lambda)
+={}&P(O,I=(1,2,3)\mid\lambda)\\
+&+P(O,I=(2,3,4)\mid\lambda)+\cdots\\
+={}&0.11928.
+\end{aligned}
+\]
+其中，省略号表示其他可能的盒子序列对应的联合概率。
+
+不符合转移规则的序列，例如以 $(1,3)$ 开头的序列，
+由于 $a_{13}=0$，其联合概率为零。
+\end{example}
+
+\paragraph{（3）计算量}
+
+若有 $N$ 种状态，序列长度为 $T$，则共有 $N^T$ 条可能的状态序列。
+直接计算法逐条计算并求和，其计算量约为
+\[
+O(TN^T).
+\]
+
+\begin{example}[盒子序列的数量]
+继续考虑四个盒子：
+\begin{itemize}
+    \item 抽球 $3$ 次时，每次都有 $4$ 种可能的盒子，
+    因此共有 $4^3=64$ 条可能的盒子序列；
+    \item 抽球 $10$ 次时，可能的盒子序列增加到
+    \[
+    4^{10}=1\,048\,576
+    \]
+    条。
+\end{itemize}
+
+其中，一些序列不符合转移规则，概率为零。
+但直接枚举时，序列数量仍会随着抽球次数增加而迅速增长。
+因此，需要使用更高效的前向算法或后向算法。
+\end{example}
+
+\end{document}

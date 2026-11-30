@@ -1,0 +1,6319 @@
+\documentclass[12pt]{article}
+
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\I}{\mathbb{I}}
+
+\title{高等数理统计 II}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+
+\section{Bootstrap}
+
+\subsection{Bootstrap 的基本思想}
+
+设未知总体分布为 \(P\)，从中得到观测样本
+\[
+X=(X_1,\ldots,X_n).
+\]
+根据样本构造经验分布 \(\hat P\)，再从 \(\hat P\) 中抽取 Bootstrap 样本
+\[
+X^*=(X_1^*,\ldots,X_n^*).
+\]
+
+若感兴趣的统计量为
+\[
+\hat\theta=S(X),
+\]
+则对应的 Bootstrap 重复值为
+\[
+\hat\theta^*=S(X^*).
+\]
+
+整个过程可以表示为
+\[
+P
+\longrightarrow
+X=(X_1,\ldots,X_n)
+\Longrightarrow
+\hat P
+\longrightarrow
+X^*=(X_1^*,\ldots,X_n^*).
+\]
+其中，\(\hat\theta\) 由原始样本计算，而 \(\hat\theta^*\) 由 Bootstrap 样本计算。
+
+\subsubsection{Bootstrap 样本的数量}
+
+考虑从 \(n\) 个原始观测中有放回地抽取 \(n\) 次。
+
+如果需要区分样本顺序，例如统计量不是观测值的对称函数，则按观测下标计数，共有
+\[
+n^n
+\]
+个不同的 Bootstrap 样本。
+
+如果统计量是对称函数，只需要区分样本中各观测被抽中的次数，而不需要区分抽取顺序。此时样本数等于将 \(n\) 个球放入 \(n\) 个盒子的方法数：
+\[
+|C_n|=\binom{2n-1}{n}.
+\]
+由 Stirling 公式
+\[
+n!\sim n^n e^{-n}(2\pi n)^{1/2},
+\]
+可得
+\[
+|C_n|
+\sim
+(n\pi)^{-1/2}2^{2n-1}.
+\]
+
+PPT 中给出的数值如下：
+\[
+\begin{array}{c|cccccc}
+n & 5 & 10 & 15 & 20 & 25 & 30\\ \hline
+|C_n|
+&125
+&93539
+&78207663
+&6.93\times10^{10}
+&6.35\times10^{13}
+&5.94\times10^{16}
+\end{array}
+\]
+其中部分数字与组合数公式不完全一致，例如
+\[
+\binom{9}{5}=126,
+\qquad
+\binom{19}{10}=92378.
+\]
+
+\subsubsection{最可能的 Bootstrap 样本}
+
+设原始样本为
+\[
+X=(X_1,\ldots,X_n),
+\]
+并令 \(k_i\) 表示第 \(i\) 个原始观测在 Bootstrap 样本中被抽中的次数，则
+\[
+k_1+\cdots+k_n=n.
+\]
+向量 \((k_1,\ldots,k_n)\) 服从多项分布，其概率为
+\[
+\Prob_{\mathrm{boot}}(k_1,\ldots,k_n)
+=
+\frac{n!}{k_1!\cdots k_n!}
+\left(\frac1n\right)^n.
+\]
+当
+\[
+k_1=\cdots=k_n=1
+\]
+时，该概率最大。
+
+只要统计量是观测值的某种较为平滑的函数，Bootstrap 分布的离散性通常不会成为问题。
+
+对于给定的 Bootstrap 样本，一些原始观测可能被抽中多次，另一些可能一次也没有被抽中。一个指定的原始观测没有被抽中的概率为
+\[
+\left(1-\frac1n\right)^n
+\approx e^{-1}\approx 0.368.
+\]
+
+\subsection{样本均值的精度}
+
+\subsubsection{单样本}
+
+设
+\[
+X_1,\ldots,X_n
+\]
+独立同分布，总体均值为 \(\mu_F\)，方差为 \(\sigma_F^2\)。样本均值为
+\[
+\bar X=\frac1n\sum_{i=1}^n X_i.
+\]
+
+估计量的标准误是其方差的平方根，也就是该估计量围绕其期望的均方根波动，是衡量估计量精度的常用指标。
+
+由中心极限定理，粗略地说，估计量落在其期望的一个标准误范围内的概率约为 \(0.68\)，落在两个标准误范围内的概率约为 \(0.95\)。
+
+对于样本均值，
+\[
+\operatorname{se}_F(\bar X)
+=
+\sqrt{\Var_F(\bar X)}
+=
+\sqrt{\E_F(\bar X-\E_F\bar X)^2}
+=
+\frac{\sigma_F}{\sqrt n}.
+\]
+其估计标准误为
+\[
+\widehat{\operatorname{se}}(\bar X)
+=
+\sqrt{\frac{S^2}{n}},
+\qquad
+S^2
+=
+\frac{1}{n-1}\sum_{i=1}^n(X_i-\bar X)^2.
+\]
+
+\subsubsection{双样本}
+
+设两组样本
+\[
+X_1,\ldots,X_n
+\qquad\text{和}\qquad
+Y_1,\ldots,Y_m
+\]
+相互独立，则
+\[
+\operatorname{se}(\bar X-\bar Y)
+=
+\sqrt{\Var(\bar X-\bar Y)}
+=
+\sqrt{\Var(\bar X)+\Var(\bar Y)}.
+\]
+
+对于中位数等其他统计量，标准误未必有类似样本均值的简单公式。Bootstrap 标准误由 Bootstrap 重复值的样本标准差估计。
+
+\subsection{经验分布与 Plug-in 原则}
+
+\subsubsection{经验分布}
+
+设总体分布为 \(F\)，随机样本为
+\[
+X=(X_1,\ldots,X_n).
+\]
+经验分布 \(\hat F\) 在每个观测 \(X_i\) 上赋予概率 \(1/n\)。带帽符号表示由观测数据计算得到的量。
+
+若观测值可能重复，则可用观测频率表示经验分布：
+\[
+\hat f_k
+=
+\frac{\#\{i:X_i=k\}}{n}.
+\]
+对于离散总体，频率向量
+\[
+\hat F=(\hat f_1,\ldots,\hat f_n)
+\]
+包含样本中有关总体概率向量
+\[
+F=(f_1,\ldots,f_n)
+\]
+的信息，即频率向量是该概率向量的充分统计量。
+
+统计推断通常使用参数和统计量：
+\begin{itemize}
+    \item 参数是总体分布 \(F\) 的函数；
+    \item 统计量是样本 \(X\) 的函数。
+\end{itemize}
+记参数为
+\[
+\theta=t(F),
+\]
+其中 \(t(\cdot)\) 是作用于分布函数的数值运算。
+
+\subsubsection{Plug-in 原则}
+
+Plug-in 原则是一种根据样本估计参数的方法。对于
+\[
+\theta=t(F),
+\]
+其 Plug-in 估计为
+\[
+\hat\theta=t(\hat F).
+\]
+
+例如，若
+\[
+\theta=\E_F(X),
+\]
+则
+\[
+\hat\theta
+=
+\E_{\hat F}(X)
+=
+\frac1n\sum_{i=1}^n X_i
+=
+\bar X.
+\]
+
+如果关于 \(F\) 的信息只来自样本 \(X\)，Plug-in 原则通常表现良好。如果除了样本外还有其他关于 \(F\) 的信息，则它可能不如使用这些额外信息的方法，例如：
+\begin{itemize}
+    \item 已知总体属于某个参数族；
+    \item 存在回归结构。
+\end{itemize}
+
+Bootstrap 的应用包括标准误估计、回归模型和偏差估计。
+
+\subsection{Bootstrap 标准误估计}
+
+设
+\[
+F\longrightarrow X=(X_1,\ldots,X_n),
+\qquad
+X\Longrightarrow\hat F,
+\]
+并从 \(\hat F\) 中抽取 Bootstrap 样本
+\[
+X^*=(X_1^*,\ldots,X_n^*).
+\]
+若
+\[
+\hat\theta=S(X),
+\qquad
+\hat\theta^*=S(X^*),
+\]
+则 \(\operatorname{se}_F(\hat\theta)\) 的理想 Bootstrap 估计为
+\[
+\widehat{\operatorname{se}}_F(\hat\theta)
+=
+\operatorname{se}_{\hat F}(\hat\theta^*).
+\]
+
+\subsubsection{Bootstrap 算法}
+
+\begin{enumerate}
+    \item 独立抽取 \(B\) 个 Bootstrap 样本
+    \[
+    X^{*1},\ldots,X^{*B}.
+    \]
+
+    \item 对每个 Bootstrap 样本计算
+    \[
+    \hat\theta^*(b)=S(X^{*b}),
+    \qquad b=1,\ldots,B.
+    \]
+
+    \item 用 \(B\) 个重复值的样本标准差估计标准误：
+    \[
+    \widehat{\operatorname{se}}_B
+    =
+    \left\{
+    \frac{1}{B-1}
+    \sum_{b=1}^B
+    \left[\hat\theta^*(b)-\hat\theta^*(\cdot)\right]^2
+    \right\}^{1/2},
+    \]
+    其中
+    \[
+    \hat\theta^*(\cdot)
+    =
+    \frac1B\sum_{b=1}^B\hat\theta^*(b).
+    \]
+\end{enumerate}
+
+当 \(B\to\infty\) 时，
+\[
+\widehat{\operatorname{se}}_B
+\longrightarrow
+\operatorname{se}_{\hat F}(\hat\theta^*).
+\]
+这里使用 \(\operatorname{se}_{\hat F}(\hat\theta^*)\) 表示 Bootstrap 标准误，以强调其随机性来自 Bootstrap 样本。
+
+\subsubsection{非参数 Bootstrap 与误差来源}
+
+非参数 Bootstrap 的步骤为：
+\begin{enumerate}
+    \item 要估计 \(\operatorname{se}_F(\hat\theta)\)；
+    \item 使用 Plug-in 估计
+    \[
+    \operatorname{se}_{\hat F}(\hat\theta^*);
+    \]
+    \item 使用有限次模拟结果
+    \[
+    \widehat{\operatorname{se}}_B
+    \]
+    近似理想 Bootstrap 标准误。
+\end{enumerate}
+
+这里 \(\hat F\) 是总体分布 \(F\) 的非参数估计，也是 \(F\) 的非参数极大似然估计。
+
+Bootstrap 标准误估计有两种误差来源：
+\begin{enumerate}
+    \item 统计误差：\(\hat F\neq F\)；
+    \item 模拟误差：\(B\) 不是无穷大。
+\end{enumerate}
+
+\subsubsection{参数 Bootstrap}
+
+参数 Bootstrap 使用参数模型得到总体分布的估计
+\[
+\hat F_{\mathrm{par}},
+\]
+并从该分布中生成 Bootstrap 样本。相应的理想标准误为
+\[
+\operatorname{se}_{\hat F_{\mathrm{par}}}(\hat\theta^*).
+\]
+
+若总体分布属于参数族
+\[
+F(x\mid\eta),
+\]
+其中 \(\eta\) 未知，则先求 \(\eta\) 的估计 \(\hat\eta\)，再从
+\[
+F(x\mid\hat\eta)
+\]
+中生成模拟数据。
+
+\subsubsection{Bootstrap 失败的例子}
+
+设
+\[
+X_1,\ldots,X_n\sim\operatorname{Uniform}(0,\theta),
+\qquad \theta=1.
+\]
+参数 \(\theta\) 的极大似然估计为
+\[
+\hat\theta_{\mathrm{MLE}}=X_{(n)}
+=
+\max(X_1,\ldots,X_n).
+\]
+对于 \(0\le t\le\theta\)，其分布函数和密度为
+\[
+\Prob(\hat\theta_{\mathrm{MLE}}\le t)
+=
+\left(\frac{t}{\theta}\right)^n,
+\]
+\[
+f_{\hat\theta_{\mathrm{MLE}}}(t)
+=
+\frac n\theta
+\left(\frac{t}{\theta}\right)^{n-1}.
+\]
+
+在非参数 Bootstrap 中，原样本最大值几乎必然唯一，因此
+\[
+\begin{aligned}
+\Prob_{\mathrm{boot}}(\hat\theta^*=\hat\theta)
+&=
+\Prob_{\mathrm{boot}}
+\bigl(X_{(n)}\text{ 出现在 Bootstrap 样本中}\bigr)\\
+&=
+1-\left(1-\frac1n\right)^n\\
+&\longrightarrow 1-e^{-1}
+\approx 0.632.
+\end{aligned}
+\]
+
+在 PPT 给出的参数 Bootstrap 例子中，\(\hat\theta=0.988\)，从
+\[
+\operatorname{Uniform}(0,\hat\theta)
+\]
+中抽样，则
+\[
+\Prob_{\mathrm{boot}}(\hat\theta^*=\hat\theta)=0.
+\]
+
+问题在于：经验分布 \(\hat F\) 在极端尾部未必是 \(F\) 的良好估计。可以利用关于 \(F\) 的参数信息，或者对 \(\hat F\) 进行平滑。均值和方差是较平滑的统计量；最大值、最小值及次序统计量则不够平滑。
+
+\subsection{更复杂的数据结构}
+
+\subsubsection{单样本问题}
+
+在单样本问题中，关键步骤是根据观测样本 \(X\) 构造未知总体分布 \(F\) 的估计 \(\hat F\)：
+\[
+P\longrightarrow X
+\Longrightarrow \hat P
+\longrightarrow X^*.
+\]
+然后由 \(X\) 和 \(X^*\) 分别计算
+\[
+\hat\theta=S(X),
+\qquad
+\hat\theta^*=S(X^*).
+\]
+
+\subsubsection{双样本问题}
+
+设
+\[
+Z=(Z_1,\ldots,Z_m)\sim F,
+\qquad
+Y=(Y_1,\ldots,Y_n)\sim G,
+\]
+且两组样本相互独立。记
+\[
+P=(F,G),
+\qquad
+X=(Z,Y).
+\]
+自然估计为
+\[
+\hat P=(\hat F,\hat G).
+\]
+Bootstrap 样本为
+\[
+X^*=(Z^*,Y^*),
+\]
+其中 \(Z^*\) 从 \(\hat F\) 中抽取，\(Y^*\) 独立地从 \(\hat G\) 中抽取。
+
+\begin{example}[老鼠数据：标准误估计]
+设
+\[
+\theta=\mu_Z-\mu_Y
+=
+\E_F(Z)-\E_G(Y).
+\]
+PPT 给出的样本均值和估计值为
+\[
+\hat\theta
+=
+\bar Z-\bar Y
+=
+86.86-56.22
+\approx 30.63.
+\]
+
+使用 \(B=1400\) 次 Bootstrap 重复，得到
+\[
+\widehat{\operatorname{se}}_{1400}
+=
+\left\{
+\frac1{1399}
+\sum_{b=1}^{1400}
+\left[\hat\theta^*(b)-\hat\theta^*(\cdot)\right]^2
+\right\}^{1/2}
+=
+26.85.
+\]
+因此
+\[
+\frac{30.63}{26.85}=1.14.
+\]
+估计值仅比零高约 \(1.14\) 个标准误，证据不强。
+
+对于 \(P=(F,G)\)，其理想 Bootstrap 标准误为
+\[
+\operatorname{se}_{\hat P}(\hat\theta^*)
+=
+\sqrt{\Var_{\hat P}(\bar Z^*-\bar Y^*)},
+\]
+并由 \(\widehat{\operatorname{se}}_B\) 近似。
+
+PPT 第 24 页写治疗组样本量为 \(9\)、对照组样本量为 \(17\)；但后面的老鼠数据表给出治疗组 \(7\) 个、对照组 \(9\) 个观测，二者不一致。下面的检验例子按数据表列出的样本量记述。
+\end{example}
+
+\subsection{回归模型}
+
+考虑线性回归模型
+\[
+Y=X^T\beta+\varepsilon.
+\]
+模型可表示为
+\[
+P=(\beta,F),
+\]
+其中 \(\beta\) 是回归参数，\(F\) 是误差项的分布。设 \(\hat\beta\) 为 \(\beta\) 的最小二乘估计。
+
+若 \(\beta\) 已知，可计算
+\[
+\varepsilon_i=Y_i-X_i^T\beta,
+\qquad i=1,\ldots,n,
+\]
+并用误差的经验分布估计 \(F\)。
+
+当 \(\beta\) 未知时，使用残差
+\[
+\hat\varepsilon_i
+=
+Y_i-X_i^T\hat\beta
+\]
+近似误差，并用残差的经验分布 \(\hat F\) 估计 \(F\)，即在每个残差上赋予概率 \(1/n\)。
+
+\subsubsection{残差 Bootstrap}
+
+设设计矩阵为 \(C\)，其第 \(i\) 行为 \(c_i^T\)，并将设计点视为固定。记
+\[
+\hat P=(\hat\beta,\hat F).
+\]
+从 \(\hat F\) 中有放回地抽取
+\[
+\varepsilon_1^*,\ldots,\varepsilon_n^*,
+\]
+并构造
+\[
+Y_i^*=c_i^T\hat\beta+\varepsilon_i^*,
+\qquad i=1,\ldots,n.
+\]
+
+Bootstrap 最小二乘估计为
+\[
+\hat\beta^*
+=
+\arg\min_b
+\sum_{i=1}^n(Y_i^*-c_i^Tb)^2,
+\]
+因此
+\[
+\hat\beta^*
+=
+(C^TC)^{-1}C^TY^*.
+\]
+
+令
+\[
+\bar{\hat\varepsilon}
+=
+\frac1n\sum_{i=1}^n\hat\varepsilon_i,
+\qquad
+\hat\sigma_F^2
+=
+\frac1n\sum_{i=1}^n
+(\hat\varepsilon_i-\bar{\hat\varepsilon})^2.
+\]
+给定原始样本，
+\[
+\Var_{\hat F}(Y^*)=\hat\sigma_F^2I,
+\]
+从而
+\[
+\begin{aligned}
+\Var_{\hat F}(\hat\beta^*)
+&=
+(C^TC)^{-1}C^T
+\Var_{\hat F}(Y^*)
+C(C^TC)^{-1}\\
+&=
+\hat\sigma_F^2(C^TC)^{-1}.
+\end{aligned}
+\]
+
+令 \(G=(C^TC)^{-1}\)，则第 \(j\) 个回归系数的理想 Bootstrap 标准误为
+\[
+\widehat{\operatorname{se}}_\infty(\hat\beta_j)
+=
+\hat\sigma_F\sqrt{G_{jj}}.
+\]
+在这个模型下可以直接计算该表达式，而不必通过 Monte Carlo 模拟。
+
+\subsubsection{残差重抽样与样本对重抽样}
+
+残差 Bootstrap 构造
+\[
+X^*
+=
+\left\{
+(c_1,c_1^T\hat\beta+\hat\varepsilon_{i_1}),
+\ldots,
+(c_n,c_n^T\hat\beta+\hat\varepsilon_{i_n})
+\right\}.
+\]
+
+样本对 Bootstrap 则对原始数据对进行重抽样：
+\[
+X^*
+=
+\left\{
+(c_{i_1},Y_{i_1}),
+\ldots,
+(c_{i_n},Y_{i_n})
+\right\}.
+\]
+
+两种方法的选择取决于对线性回归模型的信任程度。若进一步假定
+\[
+\varepsilon\sim N(0,\sigma^2),
+\]
+还可以考虑参数 Bootstrap。
+
+\subsubsection{Hormone 数据}
+
+\begin{table}[htbp]
+\centering
+\caption{Hormone 数据}
+\begin{tabular}{ccc|ccc|ccc}
+\hline
+lot & hrs & amount & lot & hrs & amount & lot & hrs & amount\\
+\hline
+A & 99  & 25.8 & B & 376 & 16.3 & C & 119 & 28.8\\
+A & 152 & 20.5 & B & 385 & 11.6 & C & 188 & 22.0\\
+A & 293 & 14.3 & B & 402 & 11.8 & C & 115 & 29.7\\
+A & 155 & 23.2 & B & 29  & 32.5 & C & 88  & 28.9\\
+A & 196 & 20.6 & B & 76  & 32.0 & C & 58  & 32.8\\
+A & 53  & 31.1 & B & 296 & 18.0 & C & 49  & 32.5\\
+A & 184 & 20.9 & B & 151 & 24.1 & C & 150 & 25.4\\
+A & 171 & 20.9 & B & 177 & 26.5 & C & 107 & 31.7\\
+A & 52  & 30.4 & B & 209 & 25.8 & C & 125 & 28.5\\
+\hline
+mean & 150.6 & 23.1
+     &       & 233.4 & 22.1
+     &       & 111.0 & 28.9\\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{偏差估计}
+
+考虑非参数单样本情形：
+\[
+F\longrightarrow X=(X_1,\ldots,X_n),
+\qquad
+\theta=t(F).
+\]
+对于估计量
+\[
+\hat\theta=S(X),
+\]
+其偏差定义为
+\[
+\operatorname{bias}_F(\hat\theta,\theta)
+=
+\E_F[S(X)]-t(F).
+\]
+若
+\[
+\E_F(\hat\theta)=\theta,
+\]
+则 \(\hat\theta\) 是无偏估计量。
+
+Plug-in 估计
+\[
+\hat\theta=t(\hat F)
+\]
+不一定无偏，但其偏差相对于标准误通常较小。
+
+Bootstrap 偏差估计定义为
+\[
+\operatorname{bias}_{\hat F}
+=
+\E_{\hat F}[S(X^*)]-t(\hat F).
+\]
+这里 \(\hat F\) 使用了两次：一次用于计算 Bootstrap 期望，另一次用于计算 \(t(\hat F)\)。
+
+一般来说，\(t(\hat F)\) 是 \(\theta\) 的 Plug-in 估计，它可能不同于所研究的估计量 \(S(X)\)。无论 \(S(X)\) 是否为 Plug-in 估计量，\(\operatorname{bias}_{\hat F}\) 都是 \(\operatorname{bias}_F\) 的 Plug-in 估计。
+
+\subsubsection{Monte Carlo 偏差估计}
+
+\begin{enumerate}
+    \item 生成相互独立的 Bootstrap 样本
+    \[
+    X^{*1},\ldots,X^{*B}.
+    \]
+
+    \item 计算 Bootstrap 重复值
+    \[
+    \hat\theta^*(b)=S(X^{*b}).
+    \]
+
+    \item 用
+    \[
+    \hat\theta^*(\cdot)
+    =
+    \frac1B\sum_{b=1}^B\hat\theta^*(b)
+    \]
+    近似 \(\E_{\hat F}[S(X^*)]\)。
+
+    \item 得到偏差估计
+    \[
+    \widehat{\operatorname{bias}}_B
+    =
+    \hat\theta^*(\cdot)-t(\hat F).
+    \]
+\end{enumerate}
+
+\subsubsection{重抽样向量与改进的偏差估计}
+
+当
+\[
+\hat\theta=t(\hat F)
+\]
+是 Plug-in 估计时，可以使用重抽样向量构造另一种偏差估计。
+
+令 \(P_j^*\) 为第 \(j\) 个原始观测的下标在 Bootstrap 抽样中出现的比例：
+\[
+P_j^*
+=
+\frac{\#\{\text{抽取下标 }j\text{ 的次数}\}}{n},
+\qquad j=1,\ldots,n.
+\]
+重抽样向量为
+\[
+P^*=(P_1^*,\ldots,P_n^*).
+\]
+按下标计数也适用于原始观测值重复的情况。
+
+例如，若
+\[
+X^*
+=
+(X_1,X_6,X_6,X_5,X_7,X_1,X_3,X_8),
+\]
+则
+\[
+P^*
+=
+\left(
+\frac28,0,\frac18,0,\frac18,\frac28,\frac18,\frac18
+\right).
+\]
+
+在原始数据固定时，Bootstrap 重复值可看作 \(P^*\) 的函数。例如，若
+\[
+\hat\theta=\frac{\bar Y}{\bar Z},
+\]
+则
+\[
+\hat\theta^*
+=
+\frac{\bar Y^*}{\bar Z^*}
+=
+\frac{\sum_jP_j^*Y_j}{\sum_jP_j^*Z_j}.
+\]
+
+记
+\[
+\hat\theta^*=T(P^*),
+\qquad
+P^0=\left(\frac1n,\ldots,\frac1n\right).
+\]
+则
+\[
+T(P^0)=\hat\theta=t(\hat F).
+\]
+
+对于 \(B\) 个 Bootstrap 样本，记对应的重抽样向量为
+\[
+P^{*1},\ldots,P^{*B},
+\qquad
+\bar P^*=\frac1B\sum_{b=1}^B P^{*b}.
+\]
+通常的 Bootstrap 偏差估计为
+\[
+\widehat{\operatorname{bias}}_B
+=
+\hat\theta^*(\cdot)-T(P^0).
+\]
+改进的估计为
+\[
+\overline{\operatorname{bias}}_B
+=
+\hat\theta^*(\cdot)-T(\bar P^*).
+\]
+当 \(B\to\infty\) 时，两者都趋于理想 Bootstrap 偏差
+\[
+\operatorname{bias}_{\hat F}.
+\]
+
+\subsection{Bootstrap 标准误与置信区间}
+
+利用 Bootstrap 标准误，可以构造近似 \(90\%\) 置信区间：
+\[
+\hat\theta
+\pm
+1.645\,\widehat{\operatorname{se}}(\hat\theta).
+\]
+
+在适当条件下，可以使用正态近似
+\[
+\frac{\hat\theta-\theta}
+{\widehat{\operatorname{se}}(\hat\theta)}
+\approx N(0,1).
+\]
+记标准正态分布的 \(p\) 分位数为 \(z_p\)，则
+\[
+z_{0.025}\approx-1.96,
+\qquad
+z_{0.05}\approx-1.645.
+\]
+若上述标准化统计量精确服从标准正态分布，则
+\[
+\Prob\left\{
+z_\alpha
+\le
+\frac{\hat\theta-\theta}
+{\widehat{\operatorname{se}}(\hat\theta)}
+\le
+z_{1-\alpha}
+\right\}
+=
+1-2\alpha,
+\]
+相应区间为
+\[
+\hat\theta
+\pm
+z_{1-\alpha}\widehat{\operatorname{se}}(\hat\theta).
+\]
+置信区间与假设检验之间存在对应关系。
+
+对于区间
+\[
+(\hat\theta_{\mathrm{lo}},\hat\theta_{\mathrm{up}}),
+\]
+若对每个可能的 \(\theta\) 都有
+\[
+\Prob_\theta(\theta<\hat\theta_{\mathrm{lo}})
+=
+\alpha
+=
+\Prob_\theta(\theta>\hat\theta_{\mathrm{up}}),
+\]
+则该区间的两侧错误概率均为 \(\alpha\)，覆盖概率为 \(1-2\alpha\)。
+
+\subsection{Bootstrap 假设检验}
+
+\subsubsection{双样本分布检验}
+
+设
+\[
+z=(z_1,\ldots,z_n)\sim F,
+\qquad
+y=(y_1,\ldots,y_m)\sim G.
+\]
+考虑
+\[
+H_0:F=G,
+\qquad
+H_1:F\neq G.
+\]
+在老鼠数据例子中，使用统计量
+\[
+t(x)=\bar z-\bar y.
+\]
+
+PPT 计算的是右尾达到的显著性水平
+\[
+\operatorname{ASL}
+=
+\Prob_{H_0}\{t(x^*)\ge t(x)\},
+\]
+其中 \(t(x)\) 固定为观测值，而 \(x^*\) 的分布由零假设指定。注意：该右尾计算对应治疗组均值较大的方向；它不是所写双侧备择下的双侧概率。
+
+\begin{example}[老鼠数据]
+十六只老鼠被随机分到治疗组和对照组。表中数据为手术后的生存天数。问题是治疗是否延长了生存时间。
+
+\begin{center}
+\begin{tabular}{llccc}
+\hline
+组别 & 数据 & 样本量 & 均值 & 估计标准误\\
+\hline
+治疗组
+& \(94,197,16,38,99,141,23\)
+& 7 & 86.86 & 25.24\\
+对照组
+& \(52,104,146,10,51,30,40,27,46\)
+& 9 & 56.22 & 14.14\\
+\hline
+差值 & & & 30.63 & 28.93\\
+\hline
+\end{tabular}
+\end{center}
+\end{example}
+
+\paragraph{合并样本 Bootstrap 算法。}
+记合并样本为 \(x\)，样本量为 \(n+m\)。
+
+\begin{enumerate}
+    \item 从合并样本 \(x\) 中有放回地抽取 \(n+m\) 个观测。前 \(n\) 个记为 \(z^*\)，其余 \(m\) 个记为 \(y^*\)。重复 \(B\) 次。
+
+    \item 对每个 Bootstrap 样本计算
+    \[
+    t(x^{*b})=\bar z^{*b}-\bar y^{*b},
+    \qquad b=1,\ldots,B.
+    \]
+
+    \item 用
+    \[
+    \widehat{\operatorname{ASL}}_{\mathrm{boot}}
+    =
+    \frac{\#\{b:t(x^{*b})\ge t_{\mathrm{obs}}\}}{B}
+    \]
+    近似达到的显著性水平。
+\end{enumerate}
+
+对于零假设下的分布，置换检验固定次序统计量，考虑可能的秩排列；Bootstrap 检验则使用 Plug-in 估计。合并样本的经验分布 \(\hat F_0\) 在每个合并观测上赋予概率 \(1/(n+m)\)，用它估计零假设下两组共同的总体分布。
+
+\paragraph{Studentized 统计量。}
+在
+\[
+F=N(\mu_F,\sigma^2),
+\qquad
+G=N(\mu_G,\sigma^2)
+\]
+的情形，可以使用
+\[
+t(x)
+=
+\frac{\bar z-\bar y}
+{\bar\sigma\sqrt{1/n+1/m}},
+\]
+其中
+\[
+\bar\sigma^2
+=
+\frac{
+\sum_{i=1}^n(z_i-\bar z)^2+
+\sum_{j=1}^m(y_j-\bar y)^2
+}{n+m-2}.
+\]
+在每个 Bootstrap 样本上重新计算该统计量。
+
+对于老鼠数据，生成 \(1000\) 个 Bootstrap 样本：
+\begin{itemize}
+    \item 使用均值差时，有 \(120\) 个重复值大于 \(30.63\)，得到
+    \[
+    \widehat{\operatorname{ASL}}_{\mathrm{boot}}
+    =
+    120/1000=0.12.
+    \]
+    PPT 给出的置换检验结果为 \(0.152\)。
+
+    \item 使用 Studentized 统计量时，有 \(134\) 个重复值大于 \(1.12\)，得到
+    \[
+    \widehat{\operatorname{ASL}}_{\mathrm{boot}}
+    =
+    134/1000=0.134.
+    \]
+    这里使用了与前一计算相同的 Bootstrap 样本。
+\end{itemize}
+
+\subsubsection{只检验两个总体均值是否相等}
+
+若只检验两个总体的均值是否相等，而不要求 \(F=G\)，可使用统计量
+\[
+t(x)
+=
+\frac{\bar z-\bar y}
+{\sqrt{s_z^2/n+s_y^2/m}},
+\]
+其中
+\[
+s_z^2
+=
+\frac{\sum_{i=1}^n(z_i-\bar z)^2}{n-1},
+\qquad
+s_y^2
+=
+\frac{\sum_{j=1}^m(y_j-\bar y)^2}{m-1}.
+\]
+在正态总体但方差不一定相等时，该统计量一般不精确服从 Student \(t\) 分布；这是 Behrens--Fisher 问题。
+
+设 \(\bar x\) 是合并样本均值。Bootstrap 算法为：
+\begin{enumerate}
+    \item 构造满足零假设的平移数据
+    \[
+    \tilde z_i=z_i-\bar z+\bar x,
+    \qquad i=1,\ldots,n,
+    \]
+    \[
+    \tilde y_j=y_j-\bar y+\bar x,
+    \qquad j=1,\ldots,m.
+    \]
+
+    \item 分别从 \(\tilde z_1,\ldots,\tilde z_n\) 和
+    \(\tilde y_1,\ldots,\tilde y_m\) 中有放回地抽样，得到 \(B\) 组
+    \[
+    (z^{*b},y^{*b}).
+    \]
+
+    \item 对每组样本计算
+    \[
+    t(x^{*b})
+    =
+    \frac{\bar z^{*b}-\bar y^{*b}}
+    {\sqrt{s_z^{*2}/n+s_y^{*2}/m}},
+    \qquad b=1,\ldots,B.
+    \]
+
+    \item 计算
+    \[
+    \widehat{\operatorname{ASL}}_{\mathrm{boot}}
+    =
+    \frac{\#\{b:t(x^{*b})\ge t_{\mathrm{obs}}\}}{B}.
+    \]
+\end{enumerate}
+
+对于老鼠数据，PPT 给出的结果为
+\[
+\widehat{\operatorname{ASL}}_{\mathrm{boot}}
+=
+152/1000=0.152.
+\]
+
+\subsubsection{单样本检验}
+
+假设其他研究者进行了类似实验，并观察到治疗组老鼠的平均生存时间为 \(129.0\) 天。现在检验本数据中的治疗组均值是否为 \(129.0\)：
+\[
+H_0:\mu_z=129.
+\]
+
+若总体正态，则在 \(H_0\) 下
+\[
+\bar z\sim N\left(129,\frac{\sigma^2}{n}\right).
+\]
+针对均值小于 \(129\) 的方向，达到的显著性水平为
+\[
+\operatorname{ASL}
+=
+\Phi\left(
+\frac{86.9-129}{\sigma/\sqrt n}
+\right).
+\]
+将样本标准差 \(s\approx66.8\) 代入，得到正态近似结果约为 \(0.05\)。Student \(t\) 检验给出
+\[
+\operatorname{ASL}
+=
+\Prob\left(
+t_6<
+\frac{-42.1}{66.8/\sqrt7}
+\right)
+\approx0.07.
+\]
+相应的双侧结果分别约为 \(0.10\) 和 \(0.14\)。这为治疗组平均生存时间小于 \(129\) 天提供了边缘性的证据。
+
+检验统计量为
+\[
+t(z)
+=
+\frac{\bar z-129}{s/\sqrt7},
+\]
+观测值为
+\[
+t_{\mathrm{obs}}
+=
+\frac{86.9-129}{66.8/\sqrt7}
+\approx-1.67.
+\]
+
+原始经验分布的均值不是 \(129\)，因此它不满足零假设。将观测值平移：
+\[
+\tilde z_i
+=
+z_i-\bar z+129
+\approx z_i+42.1.
+\]
+从 \(\tilde z_1,\ldots,\tilde z_7\) 中有放回地抽取
+\[
+\tilde z_1^*,\ldots,\tilde z_7^*,
+\]
+并计算
+\[
+t(\tilde z^*)
+=
+\frac{\bar{\tilde z}^{\,*}-129}
+{s(\tilde z^*)/\sqrt7},
+\]
+其中 \(s(\tilde z^*)\) 是 Bootstrap 样本的标准差。
+
+PPT 中的 \(1000\) 次抽样里，有 \(100\) 个统计量小于 \(-1.67\)，因此
+\[
+\widehat{\operatorname{ASL}}_{\mathrm{boot}}
+=
+100/1000=0.10.
+\]
+
+另一种等价方法是直接从未平移的数据
+\[
+z_1,\ldots,z_7
+\]
+中有放回地抽样，并计算
+\[
+t(z^*)
+=
+\frac{\bar z^*-\bar z}{s^*/\sqrt7}.
+\]
+两种方法得到相同的统计量，因为
+\[
+\bar{\tilde z}^{\,*}-129
+=
+(\bar z^*-\bar z+129)-129
+=
+\bar z^*-\bar z,
+\]
+且平移不改变样本标准差。这也体现了单样本 Bootstrap 假设检验与 Bootstrap-\(t\) 置信区间之间的联系。
+
+\subsection{Jackknife}
+
+设样本为
+\[
+x=(x_1,\ldots,x_n),
+\qquad
+\hat\theta=s(x).
+\]
+希望估计 \(\hat\theta\) 的偏差和标准误。
+
+Jackknife 每次删除一个观测，得到样本
+\[
+x_{(i)}
+=
+(x_1,\ldots,x_{i-1},x_{i+1},\ldots,x_n),
+\qquad i=1,\ldots,n.
+\]
+第 \(i\) 个 Jackknife 重复值为
+\[
+\hat\theta_{(i)}=s(x_{(i)}).
+\]
+记
+\[
+\hat\theta_{(\cdot)}
+=
+\frac1n\sum_{i=1}^n\hat\theta_{(i)}.
+\]
+Jackknife 偏差估计为
+\[
+\widehat{\operatorname{bias}}_{\mathrm{jack}}
+=
+(n-1)\bigl(\hat\theta_{(\cdot)}-\hat\theta\bigr),
+\]
+标准误估计为
+\[
+\widehat{\operatorname{se}}_{\mathrm{jack}}
+=
+\left\{
+\frac{n-1}{n}
+\sum_{i=1}^n
+\bigl(\hat\theta_{(i)}-\hat\theta_{(\cdot)}\bigr)^2
+\right\}^{1/2}.
+\]
+
+\subsubsection{Jackknife 标准误的系数}
+
+Jackknife 标准误看起来类似 \(n\) 个重复值的样本标准差，但前面的系数是
+\[
+\frac{n-1}{n},
+\]
+而不是 \(1/(n-1)\) 或 \(1/n\)。
+
+该放大系数的作用是补偿 Jackknife 偏差
+\[
+\bigl(\hat\theta_{(i)}-\hat\theta_{(\cdot)}\bigr)^2
+\]
+通常比 Bootstrap 偏差
+\[
+\bigl[\hat\theta^*(b)-\hat\theta^*(\cdot)\bigr]^2
+\]
+小的现象。这是因为典型的 Jackknife 样本通常比典型的 Bootstrap 样本更接近原始数据。
+
+对于特殊情形 \(\hat\theta=\bar x\)，可以得到
+\[
+\widehat{\operatorname{se}}_{\mathrm{jack}}
+=
+\left\{
+\frac{\sum_{i=1}^n(x_i-\bar x)^2}{n(n-1)}
+\right\}^{1/2}.
+\]
+这等于使用通常样本方差得到的均值标准误估计。
+
+如果将公式前的系数改为
+\[
+\left(\frac{n-1}{n}\right)^2,
+\]
+则得到 Plug-in 标准误
+\[
+\left\{
+\frac{\sum_{i=1}^n(x_i-\bar x)^2}{n^2}
+\right\}^{1/2}.
+\]
+除非 \(n\) 较小，否则两者差别通常不大。
+
+\subsubsection{Jackknife 偏差的系数}
+
+Jackknife 偏差估计是 Jackknife 偏离
+\[
+\hat\theta_{(i)}-\hat\theta
+\]
+的平均值乘以 \(n-1\)。这些偏离有时称为 Jackknife 影响值。
+
+为说明系数 \(n-1\)，考虑样本方差
+\[
+\hat\theta
+=
+\frac1n\sum_{i=1}^n(x_i-\bar x)^2.
+\]
+该估计量的偏差为总体方差的 \(-1/n\)。Jackknife 偏差估计为
+\[
+\widehat{\operatorname{bias}}_{\mathrm{jack}}
+=
+-\frac1n
+\left\{
+\frac1{n-1}\sum_{i=1}^n(x_i-\bar x)^2
+\right\},
+\]
+其中花括号内是总体方差的无偏估计。
+
+\subsubsection{例子：考试成绩数据}
+
+考虑 \(88\) 名学生的考试成绩。感兴趣的统计量是协方差矩阵最大特征值与全部特征值之和的比值：
+\[
+\hat\theta
+=
+\frac{\hat\lambda_1}
+{\sum_{i=1}^5\hat\lambda_i}.
+\]
+
+每次删除一名学生，得到样本量为 \(87\) 的数据，并重新计算统计量，得到 \(88\) 个 Jackknife 重复值。PPT 中的图分别显示：
+\begin{enumerate}
+    \item \(88\) 个 Jackknife 值的直方图；
+    \item 放大并重新以 \(\hat\theta_{(\cdot)}\) 为中心的 Jackknife 值的直方图；
+    \item \(88\) 个 Bootstrap 值的直方图。
+\end{enumerate}
+
+Jackknife 直方图的离散程度明显小于 Bootstrap 直方图，说明 Jackknife 数据集平均而言更接近原始数据。中间图中的放大偏离为
+\[
+\sqrt{87}
+\bigl(\hat\theta_{(i)}-\hat\theta_{(\cdot)}\bigr).
+\]
+放大后，Jackknife 直方图与 Bootstrap 直方图较为相似。
+
+PPT 给出的标准误估计为
+\[
+\widehat{\operatorname{se}}_{\mathrm{jack}}=0.049,
+\qquad
+\widehat{\operatorname{se}}_{\mathrm{boot}}=0.047.
+\]
+
+% PPT 第 54 页的直方图需要从原文件导出。
+% 如需插图，在导言区加入 \usepackage{graphicx}，
+% 将图片保存为 jackknife-bootstrap.png，然后取消以下注释：
+%
+% \begin{figure}[htbp]
+% \centering
+% \includegraphics[width=0.75\textwidth]{jackknife-bootstrap.png}
+% \caption{Jackknife、放大后的 Jackknife 与 Bootstrap 直方图比较}
+% \end{figure}
+
+\subsubsection{伪值}
+
+Jackknife 的伪值定义为
+\[
+\tilde\theta_i
+=
+n\hat\theta-(n-1)\hat\theta_{(i)}.
+\]
+当 \(\hat\theta=\bar x\) 时，
+\[
+\tilde\theta_i=x_i.
+\]
+
+令
+\[
+\tilde\theta
+=
+\frac1n\sum_{i=1}^n\tilde\theta_i.
+\]
+Jackknife 标准误可以表示为
+\[
+\widehat{\operatorname{se}}_{\mathrm{jack}}
+=
+\left\{
+\frac{\sum_{i=1}^n(\tilde\theta_i-\tilde\theta)^2}
+{n(n-1)}
+\right\}^{1/2}.
+\]
+这种表示将伪值视为类似 \(n\) 个独立数据值的量。
+
+利用伪值构造区间的一种方法是
+\[
+\tilde\theta
+\pm
+t_{n-1}^{(1-\alpha)}
+\widehat{\operatorname{se}}_{\mathrm{jack}},
+\]
+其中 \(t_{n-1}^{(1-\alpha)}\) 是自由度为 \(n-1\) 的 \(t\) 分布的 \(1-\alpha\) 分位数。
+
+PPT 指出，这个区间的表现并不十分理想，通常并不明显优于较粗略的正态理论区间；构造置信区间需要更加精细的方法。
+
+\subsubsection{Jackknife 与 Bootstrap 的关系}
+
+Jackknife 可以看作 Bootstrap 的一种近似。考虑线性统计量
+\[
+\hat\theta=s(X)
+=
+\mu+\frac1n\sum_{i=1}^n\alpha(x_i),
+\]
+其中 \(\mu\) 是常数，\(\alpha(\cdot)\) 是函数。样本均值对应
+\[
+\mu=0,
+\qquad
+\alpha(x_i)=x_i.
+\]
+
+对于这样的统计量，Jackknife 与理想 Bootstrap 标准误估计只相差一个系数。对于样本均值，
+\[
+\widehat{\operatorname{se}}_{\mathrm{jack}}
+=
+\left\{
+\frac{\sum_{i=1}^n(x_i-\bar x)^2}
+{n(n-1)}
+\right\}^{1/2},
+\]
+而理想 Bootstrap 标准误为
+\[
+\operatorname{se}_{\hat F}(\bar X^*)
+=
+\left(\frac{n-1}{n}\right)^{1/2}
+\widehat{\operatorname{se}}_{\mathrm{jack}}.
+\]
+
+类似地，Jackknife 偏差估计也可看作 Bootstrap 偏差估计的一种近似。此时考虑二次统计量：
+\[
+\hat\theta=s(X)
+=
+\mu
++
+\frac1n\sum_{1\le i\le n}\alpha(x_i)
++
+\frac1{n^2}
+\sum_{1\le i\le j\le n}\beta(x_i,x_j).
+\]
+
+\newpage
+
+\section{Empirical Likelihood}
+
+\subsection{参数似然}
+
+经验似然（empirical likelihood，简称 EL）允许在不假设似然函数具有特定参数形式的情况下进行似然推断。它通过重新分配样本观测值的权重，得到由数据决定形状的置信区域和置信带。经验似然方法可以用于假设检验和置信区域构造，其检验在参数模型成立时也可以具有较强的功效。
+
+\subsubsection{似然函数}
+
+设数据的联合分布形式已知，但参数
+\[
+\theta\in\Theta\subseteq\mathbb R^p
+\]
+未知。记观测数据的联合概率质量函数或联合密度为
+\[
+f(x_1,\ldots,x_n;\theta).
+\]
+似然函数定义为
+\[
+L(\theta)
+=
+L(\theta;x_1,\ldots,x_n)
+=
+f(x_1,\ldots,x_n;\theta).
+\]
+
+对于连续型数据，当 \(\Delta\) 较小时，观测值落在相应小区间内的概率与密度值近似成比例，即
+\[
+\Prob\bigl(
+x_i\le X_i\le x_i+\Delta,\ i=1,\ldots,n
+\bigr)
+\approx
+f(x_1,\ldots,x_n;\theta)\Delta^n.
+\]
+
+\begin{example}[Poisson 分布]
+设 \(X_1,\ldots,X_n\) 独立同分布，且
+\[
+X_i\sim\operatorname{Poisson}(\theta).
+\]
+则似然函数为
+\[
+L(\theta)
+=
+\prod_{i=1}^n
+\frac{e^{-\theta}\theta^{x_i}}{x_i!}.
+\]
+\end{example}
+
+\begin{example}[正态线性回归]
+设 \(Y_1,\ldots,Y_n\) 相互独立，且
+\[
+Y_i\sim N(\beta_0+\beta_1x_i,\sigma^2),
+\]
+其中 \(x_i\) 为固定值。则
+\[
+L(\beta_0,\beta_1,\sigma)
+=
+\prod_{i=1}^n
+\frac{1}{\sqrt{2\pi}\sigma}
+\exp\left\{
+-\frac{(y_i-\beta_0-\beta_1x_i)^2}{2\sigma^2}
+\right\}.
+\]
+\end{example}
+
+\subsubsection{似然推断}
+
+极大似然估计定义为
+\[
+\hat\theta
+=
+\arg\max_{\theta}L(\theta;x_1,\ldots,x_n).
+\]
+
+在适当的正则条件下，似然比统计量满足 Wilks 定理：
+\[
+-2\log
+\frac{L(\theta_0)}{L(\hat\theta)}
+\xrightarrow{d}\chi_q^2.
+\]
+其中 \(q\) 是检验所施加的独立限制的个数；对于完整参数的点假设，\(q\) 通常等于参数维数。
+
+在适当条件下，极大似然估计和似然比推断通常具有以下性质：
+\begin{itemize}
+    \item \(\hat\theta\) 渐近正态；
+    \item \(\hat\theta\) 渐近有效；
+    \item 似然比检验具有较强的功效；
+    \item 似然比置信区域较小。
+\end{itemize}
+
+似然方法还有以下优点：
+\begin{itemize}
+    \item 可以对偏差、删失和截断等数据问题建模；
+    \item 可以结合来自不同来源的数据；
+    \item 可以纳入先验信息；
+    \item 可以遵守参数的取值范围限制，例如相关系数的估计位于 \([-1,1]\)；
+    \item 具有变换不变性；
+    \item 似然区域的形状由数据决定；
+    \item 可以处理干扰参数。
+\end{itemize}
+
+但是，在实际问题中可能不知道正确的参数模型
+\[
+f(x_1,\ldots,x_n;\theta),
+\]
+有时也难以求得 \(\hat\theta\)。
+
+参数似然比可写为
+\[
+\operatorname{LR}(\eta)
+=
+\frac{L(\eta)}{L(\hat\eta)}.
+\]
+如果 \(L(\eta)\) 相对于 \(L(\hat\eta)\) 足够小，则可以拒绝相应的参数假设。利用 Wilks 定理选择常数 \(c\)，可以构造似然置信区域
+\[
+\{\theta(\eta):L(\eta)\ge cL(\hat\eta)\}.
+\]
+
+在非参数情形下，与 Wilks 定理相对应的结果是经验似然定理。
+
+\subsection{非参数方法与经验分布}
+
+对于实值随机变量 \(X\)，其分布函数为
+\[
+F(x)=\Prob(X\le x),
+\qquad -\infty<x<\infty.
+\]
+记
+\[
+F(x-)=\Prob(X<x),
+\]
+则
+\[
+\Prob(X=x)=F(x)-F(x-).
+\]
+
+记号 \(\I_A\) 表示事件 \(A\) 的示性函数：当 \(A\) 成立时取值为 \(1\)，否则取值为 \(0\)。
+
+\begin{definition}[经验分布函数]
+设 \(X_1,\ldots,X_n\in\mathbb R\)。它们的经验分布函数为
+\[
+F_n(x)
+=
+\frac1n\sum_{i=1}^n\I_{\{X_i\le x\}},
+\qquad -\infty<x<\infty.
+\]
+\end{definition}
+
+\begin{definition}[非参数似然]
+设 \(X_1,\ldots,X_n\) 相互独立，具有共同分布函数 \(F_0\)。对于分布函数 \(F\)，其非参数似然定义为
+\[
+L(F)
+=
+\prod_{i=1}^n
+\bigl[F(X_i)-F(X_i-)\bigr].
+\]
+\end{definition}
+
+上述定义将似然解释为从 \(F\) 中恰好得到所观测样本值的概率。因此，如果 \(F\) 是连续分布，则
+\[
+L(F)=0.
+\]
+要使非参数似然为正，\(F\) 必须在每一个观测到的不同样本值上赋予正概率。
+
+\begin{theorem}
+非参数似然由经验分布函数 \(F_n\) 达到最大。因此，\(F_n\) 是 \(F\) 的非参数极大似然估计。
+\end{theorem}
+
+\begin{proof}
+设样本中不同的观测值为
+\[
+z_1<\cdots<z_m,
+\]
+并令 \(n_j\ge1\) 为等于 \(z_j\) 的观测个数。记
+\[
+p_j=F(z_j)-F(z_j-),
+\qquad
+\hat p_j=\frac{n_j}{n}.
+\]
+
+如果某个 \(p_j=0\)，则
+\[
+L(F)=0<L(F_n).
+\]
+因此只需考虑所有 \(p_j>0\) 的情形。
+
+由
+\[
+\log x\le x-1,\qquad x>0,
+\]
+可得
+\[
+\begin{aligned}
+\log\frac{L(F)}{L(F_n)}
+&=
+\sum_{j=1}^m n_j
+\log\frac{p_j}{\hat p_j}\\
+&=
+n\sum_{j=1}^m\hat p_j
+\log\frac{p_j}{\hat p_j}\\
+&\le
+n\sum_{j=1}^m\hat p_j
+\left(\frac{p_j}{\hat p_j}-1\right)\\
+&=
+n\left(\sum_{j=1}^m p_j-1\right)
+\le0.
+\end{aligned}
+\]
+因此
+\[
+L(F)\le L(F_n).
+\]
+只有当各 \(p_j=\hat p_j\) 且全部概率质量都位于样本点上时取等号，即 \(F=F_n\)。
+\end{proof}
+
+\subsection{非参数似然比}
+
+首先假设样本中没有重复值，即
+\[
+X_i\neq X_j,\qquad i\neq j.
+\]
+设分布 \(F\) 在 \(X_i\) 上赋予概率
+\[
+p_i=F(\{X_i\})\ge0.
+\]
+则
+\[
+\sum_{i=1}^n p_i\le1,
+\qquad
+L(F)=\prod_{i=1}^n p_i.
+\]
+经验分布在每个 \(X_i\) 上赋予概率 \(1/n\)，所以
+\[
+L(F_n)=\prod_{i=1}^n\frac1n.
+\]
+非参数似然比为
+\[
+R(F)
+=
+\frac{L(F)}{L(F_n)}
+=
+\prod_{i=1}^n(np_i).
+\]
+
+如果样本中存在重复值，设不同的观测值为
+\[
+Z_1,\ldots,Z_k,
+\]
+其中 \(Z_j\) 出现 \(n_j\) 次，且其在 \(F\) 下的概率为 \(p_j\)。记
+\[
+\hat p_j=\frac{n_j}{n},
+\]
+则
+\[
+R(F)
+=
+\prod_{j=1}^k
+\left(\frac{p_j}{\hat p_j}\right)^{n_j}
+=
+\prod_{j=1}^k
+\left(\frac{np_j}{n_j}\right)^{n_j}.
+\]
+在计算和理论讨论中，也可以使用按观测编号的权重形式处理重复值。
+
+对于参数泛函
+\[
+\theta=T(F),
+\]
+轮廓经验似然比可表示为
+\[
+R(\theta)
+=
+\sup\{R(F):T(F)=\theta\}.
+\]
+
+\subsection{均值的经验似然}
+
+设
+\[
+X_1,\ldots,X_n\overset{\mathrm{iid}}{\sim}F,
+\qquad
+\E_F(X_i)=\mu.
+\]
+将权重 \(\omega_1,\ldots,\omega_n\) 分配给样本观测点，则均值的轮廓经验似然比为
+\[
+R(\mu)
+=
+\max
+\left\{
+\prod_{i=1}^n n\omega_i:
+\sum_{i=1}^n\omega_iX_i=\mu,\ 
+\omega_i\ge0,\ 
+\sum_{i=1}^n\omega_i=1
+\right\}.
+\]
+如果约束不可行，取 \(R(\mu)=0\)。
+
+对于 \(0<\gamma\le1\)，相应的经验似然区域为
+\[
+C_{\gamma,n}
+=
+\{\mu:R(\mu)\ge\gamma\}.
+\]
+也可以写为
+\[
+C_{\gamma,n}
+=
+\left\{
+\sum_{i=1}^n\omega_iX_i:
+\sum_{i=1}^n\omega_i=1,\ 
+\omega_i\ge0,\ 
+\prod_{i=1}^n n\omega_i\ge\gamma
+\right\}.
+\]
+
+在 \(n\) 个样本点上分配概率，可看作一个具有 \(n-1\) 个自由参数的多项分布。因此，均值的经验似然推断也可以看作使用由数据决定的多项分布族进行似然推断。
+
+参数似然的渐近理论通常考虑参数个数固定而样本量 \(n\) 趋于无穷的情况；经验似然中的权重个数则随 \(n\) 增加。
+
+\subsubsection{经验似然定理}
+
+\begin{theorem}[均值的经验似然定理]
+设
+\[
+X_1,\ldots,X_n\overset{\mathrm{iid}}{\sim}F_0,
+\qquad
+X_i\in\mathbb R^d.
+\]
+令
+\[
+\mu_0
+=
+\int x\,dF_0(x),
+\]
+并设协方差矩阵
+\[
+V_0
+=
+\int (x-\mu_0)(x-\mu_0)^T\,dF_0(x)
+\]
+有限，且
+\[
+\operatorname{rank}(V_0)=q>0.
+\]
+则当 \(n\to\infty\) 时，
+\[
+-2\log R(\mu_0)
+\xrightarrow{d}
+\chi_q^2.
+\]
+\end{theorem}
+
+特别地，如果 \(X_i\) 为实值随机变量，
+\[
+\mu_0=\E(X_i),
+\qquad
+0<\Var(X_i)<\infty,
+\]
+则
+\[
+-2\log R(\mu_0)
+\xrightarrow{d}
+\chi_1^2.
+\]
+
+这里不要求 \(X_i\) 有界，只要求方差有限。有限方差会限制样本最大值和最小值随样本量增长的速度。
+
+\subsection{单变量均值经验似然的计算}
+
+对于单变量均值：
+\begin{itemize}
+    \item 检验 \(H_0:\mu=\mu_0\) 时，需要计算 \(R(\mu_0)\)；
+    \item 构造置信区间时，需要对给定阈值 \(r_0\) 求解
+    \[
+    R(\mu)=r_0;
+    \]
+    \item 绘制 \(R(\mu)\) 曲线时，需要在所关心的范围内计算多个点，再进行插值。
+\end{itemize}
+
+设样本次序统计量为
+\[
+X_{(1)}\le\cdots\le X_{(n)}.
+\]
+
+\subsubsection{边界情形}
+
+\begin{enumerate}
+    \item 若
+    \[
+    \mu<X_{(1)}
+    \qquad\text{或}\qquad
+    \mu>X_{(n)},
+    \]
+    则不存在满足
+    \[
+    \omega_i\ge0,\qquad
+    \sum_{i=1}^n\omega_i=1,\qquad
+    \sum_{i=1}^n\omega_iX_i=\mu
+    \]
+    的权重，取 \(R(\mu)=0\)。
+
+    \item 若
+    \[
+    \mu=X_{(1)}<X_{(n)}
+    \qquad\text{或}\qquad
+    \mu=X_{(n)}>X_{(1)},
+    \]
+    则 \(R(\mu)=0\)。
+
+    \item 若
+    \[
+    \mu=X_{(1)}=X_{(n)},
+    \]
+    则 \(R(\mu)=1\)。
+\end{enumerate}
+
+\subsubsection{Lagrange 乘子法}
+
+考虑
+\[
+X_{(1)}<\mu<X_{(n)}.
+\]
+求解
+\[
+\max_{\omega_i\ge0}
+\prod_{i=1}^n n\omega_i
+\]
+等价于求解
+\[
+\max_{\omega_i\ge0}
+\sum_{i=1}^n\log(n\omega_i),
+\]
+约束为
+\[
+\sum_{i=1}^n\omega_i=1,
+\qquad
+\sum_{i=1}^n\omega_iX_i=\mu.
+\]
+
+目标函数在可行权重集合上严格凹，因此存在唯一的全局最大值，并且最优权重均为正。
+
+使用 Lagrange 乘子，令
+\[
+G
+=
+\sum_{i=1}^n\log(n\omega_i)
+-
+n\lambda^T
+\sum_{i=1}^n\omega_i(X_i-\mu)
++
+\gamma\left(1-\sum_{i=1}^n\omega_i\right).
+\]
+这里也使用向量形式，以便与多变量情形保持一致；单变量时 \(\lambda\) 为标量。
+
+对 \(\omega_i\) 求偏导并令其等于零：
+\[
+\frac{\partial G}{\partial\omega_i}
+=
+\frac1{\omega_i}
+-
+n\lambda^T(X_i-\mu)
+-
+\gamma
+=
+0.
+\]
+由约束条件，
+\[
+0
+=
+\sum_{i=1}^n
+\omega_i\frac{\partial G}{\partial\omega_i}
+=
+n-\gamma,
+\]
+因此
+\[
+\gamma=n.
+\]
+于是最优权重为
+\[
+\omega_i
+=
+\frac1n
+\frac1{1+\lambda^T(X_i-\mu)}.
+\]
+
+乘子 \(\lambda=\lambda(\mu)\) 满足
+\[
+\frac1n\sum_{i=1}^n
+\frac{X_i-\mu}{1+\lambda^T(X_i-\mu)}
+=
+0.
+\]
+
+在单变量情形，上式左侧在 \(\lambda=0\) 时等于
+\[
+\bar X-\mu,
+\]
+并且在可行范围内是 \(\lambda\) 的严格递减函数。因此可以使用二分法求解。二分法较慢，也可以使用 Brent 方法或带保护步骤的 Newton 方法。
+
+\subsubsection{凸对偶形式}
+
+定义
+\[
+L(\lambda)
+=
+-\sum_{i=1}^n
+\log\bigl[1+\lambda^T(X_i-\mu)\bigr],
+\]
+其定义域满足
+\[
+1+\lambda^T(X_i-\mu)>0,
+\qquad i=1,\ldots,n.
+\]
+在最优乘子 \(\hat\lambda\) 处，
+\[
+L(\hat\lambda)=\log R(\mu).
+\]
+
+其梯度为
+\[
+\frac{\partial L(\lambda)}{\partial\lambda}
+=
+-\sum_{i=1}^n
+\frac{X_i-\mu}{1+\lambda^T(X_i-\mu)},
+\]
+Hessian 矩阵为
+\[
+\frac{\partial^2L(\lambda)}
+{\partial\lambda\,\partial\lambda^T}
+=
+\sum_{i=1}^n
+\frac{
+(X_i-\mu)(X_i-\mu)^T
+}{
+[1+\lambda^T(X_i-\mu)]^2
+}.
+\]
+因此 \(L(\lambda)\) 是凸函数，经验似然的计算可以转化为该凸函数的最小化。
+
+\subsection{经验似然定理的渐近展开}
+
+下面按照 PPT 给出满秩情形 \(q=d\) 下的证明思路。令
+\[
+\mu=\mu_0,
+\qquad
+S
+=
+\frac1n\sum_{i=1}^n
+(X_i-\mu_0)(X_i-\mu_0)^T.
+\]
+由乘子方程，
+\[
+0
+=
+\frac1n\sum_{i=1}^n
+\frac{X_i-\mu_0}
+{1+\lambda^T(X_i-\mu_0)}.
+\]
+对分母进行展开，可得
+\[
+0
+=
+(\bar X-\mu_0)-S\lambda
++
+o_p(n^{-1/2}),
+\]
+从而
+\[
+\lambda
+=
+S^{-1}(\bar X-\mu_0)
++
+o_p(n^{-1/2}).
+\]
+
+由
+\[
+-2\log R(\mu_0)
+=
+2\sum_{i=1}^n
+\log\bigl[1+\lambda^T(X_i-\mu_0)\bigr],
+\]
+对对数作二阶展开，得到
+\[
+\begin{aligned}
+-2\log R(\mu_0)
+&=
+2\sum_{i=1}^n
+\left\{
+\lambda^T(X_i-\mu_0)
+-
+\frac12
+\lambda^T(X_i-\mu_0)(X_i-\mu_0)^T\lambda
+\right\}
++
+o_p(1)\\
+&=
+n\left\{
+2\lambda^T(\bar X-\mu_0)
+-
+\lambda^TS\lambda
+\right\}
++
+o_p(1)\\
+&=
+n(\bar X-\mu_0)^TS^{-1}(\bar X-\mu_0)
++
+o_p(1)\\
+&\xrightarrow{d}
+\chi_d^2.
+\end{aligned}
+\]
+
+\subsection{覆盖误差与校准}
+
+在适当的高阶正则条件下，经验似然区域的典型覆盖误差为
+\[
+\Prob(\mu_0\in C_{\gamma,n})
+=
+1-\alpha+O(n^{-1}),
+\]
+其中阈值 \(\gamma\) 根据相应的卡方分位数选取。PPT 指出，左右两侧的 \(O(n^{-1/2})\) 误差在双侧覆盖概率中相互抵消。
+
+\subsubsection{Bartlett 修正}
+
+Bartlett 修正使用
+\[
+\left(1+\frac an\right)\chi^2_{d,1-\alpha}
+\]
+代替 \(\chi^2_{d,1-\alpha}\)，其中 \(a\) 是适当选择的常数，不依赖于 \(\alpha\)。
+
+在进一步的高阶条件下，修正后的覆盖误差可以达到
+\[
+O(n^{-2}).
+\]
+PPT 还指出，使用由数据得到的 \(\hat a\) 也可以获得相同的误差阶。
+
+\subsubsection{其他校准方法}
+
+对于置信区域，PPT 提出可以使用
+\[
+\frac{d(n-1)}{n-d}
+F_{d,n-d;1-\alpha}
+\]
+代替 \(\chi^2_{d,1-\alpha}\)。
+
+另一种方法是 Bootstrap 校准：
+\begin{enumerate}
+    \item 从经验分布 \(\hat F\) 中独立抽取
+    \[
+    X_1^*,\ldots,X_n^*\overset{\mathrm{iid}}{\sim}\hat F.
+    \]
+
+    \item 对该 Bootstrap 样本计算
+    \[
+    -2\log R(\bar X;X_1^*,\ldots,X_n^*),
+    \]
+    其中 \(\bar X\) 是原始样本均值。
+
+    \item 重复上述过程，例如 \(B=1000\) 次，使用所得统计量的样本 \(1-\alpha\) 分位数进行校准。
+\end{enumerate}
+
+这样得到的区域具有经验似然决定的形状，并使用 Bootstrap 确定临界值。在适当的高阶条件下，PPT 给出的覆盖误差阶为 \(O(n^{-2})\)。
+
+\subsection{多变量均值的经验似然}
+
+设
+\[
+X_1,\ldots,X_n\in\mathbb R^d.
+\]
+经验分布可表示为
+\[
+F_n
+=
+\frac1n\sum_{i=1}^n\delta_{X_i},
+\]
+其中
+\[
+\delta_X(A)=\I_{\{X\in A\}}.
+\]
+非参数似然为
+\[
+L(F)
+=
+\prod_{i=1}^nF(\{X_i\}),
+\]
+并由 \(F_n\) 达到最大。
+
+多变量均值的轮廓经验似然比为
+\[
+R(\mu)
+=
+\max
+\left\{
+\prod_{i=1}^n n\omega_i:
+\sum_{i=1}^n\omega_iX_i=\mu,\ 
+\omega_i\ge0,\ 
+\sum_{i=1}^n\omega_i=1
+\right\}.
+\]
+置信区域为
+\[
+C_{\gamma,n}
+=
+\left\{
+\sum_{i=1}^n\omega_iX_i:
+\prod_{i=1}^n n\omega_i\ge\gamma,\ 
+\omega_i\ge0,\ 
+\sum_{i=1}^n\omega_i=1
+\right\}.
+\]
+该区域是凸集。若
+\[
+q=\operatorname{rank}\{\Var(X)\}>0,
+\]
+则
+\[
+-2\log R(\mu_0)
+\xrightarrow{d}
+\chi_q^2.
+\]
+
+\subsubsection{与 Hotelling 统计量的比较}
+
+令
+\[
+\hat V
+=
+\frac1n\sum_{i=1}^n
+(X_i-\mu_0)(X_i-\mu_0)^T.
+\]
+在满秩情形，经验似然统计量具有渐近表示
+\[
+-2\log R(\mu_0)
+=
+n(\bar X-\mu_0)^T\hat V^{-1}(\bar X-\mu_0)
++
+o_p(1).
+\]
+
+Hotelling \(T^2\) 统计量为
+\[
+T^2
+=
+n(\bar X-\mu_0)^TS^{-1}(\bar X-\mu_0),
+\]
+其中
+\[
+S
+=
+\frac1{n-1}
+\sum_{i=1}^n
+(X_i-\bar X)(X_i-\bar X)^T.
+\]
+在相关逆矩阵存在时，
+\[
+n(\bar X-\mu_0)^T\hat V^{-1}(\bar X-\mu_0)
+=
+T^2
+\left(1+\frac{T^2-1}{n}\right)^{-1}.
+\]
+在零假设下，
+\[
+n(\bar X-\mu_0)^T\hat V^{-1}(\bar X-\mu_0)
+=
+T^2+O_p(n^{-1}).
+\]
+
+\subsection{均值的光滑函数}
+
+经验似然推断可以推广到能够写成有限维均值向量的光滑函数的参数。
+
+例如，
+\[
+\sigma^2
+=
+\E(X^2)-\{\E(X)\}^2,
+\]
+因此方差可以写成向量 \((X^2,X)\) 的均值的光滑函数。
+
+对于权重为 \(\omega_i\) 的分布 \(F\)，其均值和方差分别为
+\[
+\mu(F)=\sum_{i=1}^n\omega_iX_i,
+\]
+以及
+\[
+\begin{aligned}
+\sigma^2(F)
+&=
+\sum_{i=1}^n
+\omega_i\{X_i-\mu(F)\}^2\\
+&=
+\sum_{i=1}^n
+\omega_i
+\left(X_i-\sum_{j=1}^n\omega_jX_j\right)^2\\
+&=
+\sum_{i=1}^n\omega_iX_i^2
+-
+\left(\sum_{i=1}^n\omega_iX_i\right)^2.
+\end{aligned}
+\]
+方差的非参数极大似然估计为
+\[
+\frac1n\sum_{i=1}^n(X_i-\bar X)^2.
+\]
+
+方差的轮廓经验似然比为
+\[
+R(\sigma^2)
+=
+\max
+\left\{
+\prod_{i=1}^n n\omega_i:
+\sum_{i=1}^n\omega_i
+\{X_i-\mu(F)\}^2=\sigma^2,\ 
+\omega_i\ge0,\ 
+\sum_{i=1}^n\omega_i=1
+\right\}.
+\]
+
+\subsubsection{一般形式}
+
+设 \(X_i\in\mathbb R^d\) 相互独立，具有共同分布 \(F_0\) 和均值 \(\mu_0\)。令
+\[
+h:\mathbb R^d\longrightarrow\mathbb R^p,
+\qquad 1\le p\le d,
+\]
+为光滑函数。参数和非参数极大似然估计分别为
+\[
+\theta_0=h(\mu_0),
+\qquad
+\hat\theta=h(\bar X).
+\]
+其轮廓经验似然比为
+\[
+R(\theta)
+=
+\max
+\left\{
+\prod_{i=1}^n n\omega_i:
+h\left(\sum_{i=1}^n\omega_iX_i\right)=\theta,\ 
+\omega_i\ge0,\ 
+\sum_{i=1}^n\omega_i=1
+\right\}.
+\]
+
+\begin{theorem}
+设 \(X_i\in\mathbb R^d\) 相互独立，具有共同分布 \(F_0\)、均值 \(\mu_0\) 和满秩协方差矩阵 \(V_0\)。设
+\[
+h:\mathbb R^d\longrightarrow\mathbb R^p
+\]
+为光滑函数，且在 \(\mu_0\) 处，\(d\times p\) 的偏导数矩阵
+\[
+G
+=
+\left(
+\frac{\partial h_j}{\partial\mu_i}(\mu_0)
+\right)_{d\times p}
+\]
+的秩为 \(q>0\)。令 \(\theta_0=h(\mu_0)\)，并定义
+\[
+C_{\gamma,n}^{(1)}
+=
+\left\{
+\sum_{i=1}^n\omega_iX_i:
+\prod_{i=1}^n n\omega_i\ge\gamma,\ 
+\omega_i\ge0,\ 
+\sum_{i=1}^n\omega_i=1
+\right\},
+\]
+\[
+C_{\gamma,n}^{(2)}
+=
+\{h(\mu):\mu\in C_{\gamma,n}^{(1)}\},
+\]
+\[
+C_{\gamma,n}^{(3)}
+=
+\{\theta_0+G^T(\mu-\mu_0):
+\mu\in C_{\gamma,n}^{(1)}\}.
+\]
+则当 \(n\to\infty\) 时，
+\[
+\Prob\bigl(\theta_0\in C_{\gamma,n}^{(3)}\bigr)
+\longrightarrow
+\Prob\bigl(\chi_q^2\le-2\log\gamma\bigr),
+\]
+并且
+\[
+\sup_{\mu\in C_{\gamma,n}^{(1)}}
+\left\|
+h(\mu)-\theta_0-G^T(\mu-\mu_0)
+\right\|
+=
+o_p(n^{-1/2}).
+\]
+\end{theorem}
+
+该定理说明，将 \(h(\mu)\) 在 \(\mu_0\) 附近线性化得到的区域 \(C_{\gamma,n}^{(3)}\) 具有渐近卡方校准，其中自由度为 \(G\) 的秩。
+
+实际使用的区域为 \(C_{\gamma,n}^{(2)}\)。它与线性化区域之差为 \(o_p(n^{-1/2})\)，相对于区域直径的 \(O(n^{-1/2})\) 阶是渐近可忽略的。
+
+\subsection{估计方程}
+
+估计方程提供了一种描述参数及其对应统计量的方法。
+
+设
+\[
+X\in\mathbb R^d,
+\qquad
+\theta\in\mathbb R^p,
+\qquad
+m(X,\theta)\in\mathbb R^s.
+\]
+假设真实参数 \(\theta_0\) 满足
+\[
+\E\{m(X,\theta_0)\}=0.
+\]
+
+通常的情形是 \(p=s\)。在适当条件下，真实参数可由上述总体方程唯一确定，并通过求解样本方程
+\[
+\frac1n\sum_{i=1}^n m(X_i,\hat\theta)=0
+\]
+得到估计。该方程称为估计方程，\(m(X,\theta)\) 称为估计函数。
+
+当 \(p=s=1\) 时，PPT 给出以下例子：
+\[
+\begin{array}{c|c}
+\text{估计函数 }m(X,\theta) & \text{对应参数或统计量}\\
+\hline
+X-\theta & \text{均值}\\
+\I_{\{X\in A\}}-\theta & \text{集合 }A\text{ 的概率}\\
+\I_{\{X\le\theta\}}-\frac12 & \text{中位数}\\
+\I_{\{X\le\theta\}}-\alpha & \alpha\text{ 分位数}\\
+\frac{\partial}{\partial\theta}\log f(X;\theta)
+& \text{参数模型下的极大似然估计}
+\end{array}
+\]
+中位数和分位数的等式形式需要相应的分布条件，例如在目标分位点连续。
+
+仅给出估计方程，并不能保证：
+\begin{itemize}
+    \item 解存在；
+    \item 解唯一；
+    \item 所得到的 \(\hat\theta\) 是 \(\theta_0\) 的良好估计或一致估计。
+\end{itemize}
+这些性质需要额外条件。
+
+根据参数维数 \(p\) 与估计方程个数 \(s\)：
+\begin{itemize}
+    \item \(p=s\)：方程个数与参数个数相同，但仍需额外条件保证解存在且唯一；
+    \item \(p<s\)：方程数多于参数数目，可能不存在共同解，可以使用经验似然或广义矩方法处理；
+    \item \(p>s\)：参数数目多于方程数，可能存在维数为 \(p-s\) 的解集。
+\end{itemize}
+
+\subsection{估计方程的经验似然}
+
+对于估计函数 \(m(X,\theta)\)，定义经验似然比
+\[
+R(\theta)
+=
+\max
+\left\{
+\prod_{i=1}^n n\omega_i:
+\sum_{i=1}^n\omega_i m(X_i,\theta)=0,\ 
+\omega_i\ge0,\ 
+\sum_{i=1}^n\omega_i=1
+\right\}.
+\]
+
+\begin{theorem}
+设 \(X_1,\ldots,X_n\in\mathbb R^d\) 相互独立，具有共同分布 \(F_0\)。对于
+\[
+\theta\in\Theta\subseteq\mathbb R^p,
+\qquad
+m(X,\theta)\in\mathbb R^s,
+\]
+设 \(\theta_0\) 满足
+\[
+\E\{m(X,\theta_0)\}=0,
+\]
+且
+\[
+\Var\{m(X,\theta_0)\}
+\]
+有限、秩为 \(q>0\)。则
+\[
+-2\log R(\theta_0)
+\xrightarrow{d}
+\chi_q^2.
+\]
+\end{theorem}
+
+\subsubsection{带有干扰参数的估计方程}
+
+设感兴趣的参数为
+\[
+\theta\in\mathbb R^p,
+\]
+干扰参数为
+\[
+\nu\in\mathbb R^q,
+\]
+并假设真实参数满足
+\[
+\E\{m(X,\theta,\nu)\}=0.
+\]
+定义
+\[
+R(\theta,\nu)
+=
+\max
+\left\{
+\prod_{i=1}^n n\omega_i:
+\sum_{i=1}^n\omega_i m(X_i,\theta,\nu)=0,\ 
+\omega_i\ge0,\ 
+\sum_{i=1}^n\omega_i=1
+\right\}.
+\]
+对干扰参数取轮廓，令
+\[
+R(\theta)=\max_\nu R(\theta,\nu).
+\]
+
+在适当的识别、满秩和正则条件下，
+\[
+-2\log R(\theta_0)
+\xrightarrow{d}
+\chi_p^2.
+\]
+该结论需要相应条件，不能仅由参数维数直接保证。
+
+\subsection{基于似然的估计方程}
+
+\subsubsection{得分函数}
+
+构造估计方程的一种常用方式是使用参数似然。定义得分函数
+\[
+m(X,\theta)
+=
+\frac{\partial}{\partial\theta}\log f(X;\theta),
+\]
+则得分方程为
+\[
+\frac1n\sum_{i=1}^n m(X_i,\hat\theta)=0.
+\]
+
+\subsubsection{边际似然与条件似然}
+
+估计方程也可以由边际似然和条件似然构造。
+
+设
+\[
+\{(X_i,Y_i)\}_{i=1}^n
+\]
+来自联合分布
+\[
+f_{X,Y}(x,y;\theta,\nu).
+\]
+联合似然可以分解为
+\[
+\begin{aligned}
+L(\theta,\nu)
+&=
+\prod_{i=1}^n
+f_{X,Y}(x_i,y_i;\theta,\nu)\\
+&=
+\prod_{i=1}^n f_X(x_i;\theta,\nu)
+\prod_{i=1}^n f_{Y\mid X}(y_i\mid x_i;\theta,\nu)\\
+&\equiv
+L_m(\theta,\nu)L_c(\theta,\nu).
+\end{aligned}
+\]
+
+在适当正则条件下，边际似然得分和条件似然得分在真实参数处满足
+\[
+\E\left[
+\frac{\partial}{\partial\theta}
+\log f_X(X_i;\theta,\nu)
+\right]
+=0,
+\]
+以及
+\[
+\E\left[
+\frac{\partial}{\partial\theta}
+\log f_{Y\mid X}(Y_i\mid X_i;\theta,\nu)
+\right]
+=0.
+\]
+
+\subsection{辅助信息与条件经验似然}
+
+假设观测到 \((X,Y)\)，已知 \(X\) 的均值，希望估计 \(Y\) 的均值并构造置信区域。
+
+这种情况常见于有限总体问题，例如调查抽样：利用已知的 \(\E(X)\)，可以使用比率估计或回归估计提高对 \(\E(Y)\) 的估计精度。在 Monte Carlo 模拟中，\(X\) 也称为控制变量。
+
+更一般地，设
+\[
+X\in\mathbb R^p,
+\qquad
+Y\in\mathbb R^q,
+\]
+已知
+\[
+\E(X)=\mu_{x0},
+\]
+希望对
+\[
+\E(Y)=\mu_{y0}
+\]
+进行推断。记
+\[
+\Var
+\begin{pmatrix}
+X\\Y
+\end{pmatrix}
+=
+\begin{pmatrix}
+V_{xx}&V_{xy}\\
+V_{yx}&V_{yy}
+\end{pmatrix}.
+\]
+
+由于 \(\E(X)=\mu_{x0}\) 已知，可以要求权重满足
+\[
+\sum_{i=1}^n\omega_iX_i=\mu_{x0}.
+\]
+
+定义联合经验似然比
+\[
+\begin{aligned}
+R_{x,y}(\mu_x,\mu_y)
+=
+\max\Bigg\{
+&\prod_{i=1}^n n\omega_i:
+\sum_{i=1}^n\omega_iX_i=\mu_x,\ 
+\sum_{i=1}^n\omega_iY_i=\mu_y,\\
+&\omega_i\ge0,\ 
+\sum_{i=1}^n\omega_i=1
+\Bigg\}.
+\end{aligned}
+\]
+同时定义
+\[
+R_x(\mu_x)
+=
+\max
+\left\{
+\prod_{i=1}^n n\omega_i:
+\sum_{i=1}^n\omega_iX_i=\mu_x,\ 
+\omega_i\ge0,\ 
+\sum_{i=1}^n\omega_i=1
+\right\}.
+\]
+当分母为正时，条件经验似然比定义为
+\[
+R_{Y\mid X}(\mu_y\mid\mu_x)
+=
+\frac{R_{x,y}(\mu_x,\mu_y)}{R_x(\mu_x)}.
+\]
+
+\begin{theorem}
+设
+\[
+(X_i,Y_i)\in\mathbb R^{p+q},
+\qquad i=1,\ldots,n,
+\]
+相互独立，具有共同分布 \(F_0\)，其均值为
+\[
+(\mu_{x0},\mu_{y0}),
+\]
+协方差矩阵有限且满秩。则
+\[
+-2\log R_{Y\mid X}(\mu_{y0}\mid\mu_{x0})
+\xrightarrow{d}
+\chi_q^2.
+\]
+\end{theorem}
+
+\begin{proof}
+根据经验似然的渐近展开，
+\[
+-2\log R_x(\mu_{x0})
+=
+n(\bar X-\mu_{x0})^T
+V_{xx}^{-1}
+(\bar X-\mu_{x0})
++
+o_p(1).
+\]
+
+令
+\[
+Z=Y-V_{yx}V_{xx}^{-1}X.
+\]
+则
+\[
+\mu_{z0}
+=
+\E(Z)
+=
+\mu_{y0}-V_{yx}V_{xx}^{-1}\mu_{x0},
+\]
+并且
+\[
+V_{zz}
+=
+\Var(Z)
+=
+V_{yy}-V_{yx}V_{xx}^{-1}V_{xy}.
+\]
+容易验证 \(X\) 与 \(Z\) 不相关。
+
+因此
+\[
+\begin{aligned}
+-2\log R_{x,y}(\mu_{x0},\mu_{y0})
+&=
+-2\log R_{x,z}(\mu_{x0},\mu_{z0})\\
+&=
+n(\bar X-\mu_{x0})^T
+V_{xx}^{-1}
+(\bar X-\mu_{x0})\\
+&\quad+
+n(\bar Z-\mu_{z0})^T
+V_{zz}^{-1}
+(\bar Z-\mu_{z0})
++
+o_p(1).
+\end{aligned}
+\]
+
+由条件经验似然比的定义，
+\[
+\begin{aligned}
+-2\log R_{Y\mid X}(\mu_{y0}\mid\mu_{x0})
+&=
+-2\log R_{x,y}(\mu_{x0},\mu_{y0})
++
+2\log R_x(\mu_{x0})\\
+&=
+n(\bar Z-\mu_{z0})^T
+V_{zz}^{-1}
+(\bar Z-\mu_{z0})
++
+o_p(1)\\
+&\xrightarrow{d}
+\chi_q^2.
+\end{aligned}
+\]
+\end{proof}
+
+\subsection{回归经验似然}
+
+\subsubsection{线性回归}
+
+考虑线性回归模型
+\[
+\E(Y\mid X=x)=x^T\beta.
+\]
+例如，当 \(x=(1,u)^T\) 时，
+\[
+\E(Y\mid u)=\beta_0+\beta_1u.
+\]
+由模型可得估计方程
+\[
+\E\{X(Y-X^T\beta)\}=0.
+\]
+
+令
+\[
+Z_i(\beta)
+=
+X_i(Y_i-X_i^T\beta).
+\]
+参数 \(\beta\) 的经验似然比定义为
+\[
+R(\beta)
+=
+\max
+\left\{
+\prod_{i=1}^n n\omega_i:
+\sum_{i=1}^n\omega_iZ_i(\beta)=0,\ 
+\omega_i\ge0,\ 
+\sum_{i=1}^n\omega_i=1
+\right\}.
+\]
+
+\subsubsection{Logistic 回归}
+
+设
+\[
+Y_i\in\{0,1\},
+\qquad
+\Prob(Y_i=1\mid X_i=x_i)
+=
+\pi(x_i^T\beta),
+\]
+其中
+\[
+\pi(z)
+=
+\frac{\exp(z)}{1+\exp(z)}.
+\]
+
+似然函数为
+\[
+L(\beta)
+=
+\prod_{i=1}^n
+[\pi(x_i^T\beta)]^{Y_i}
+[1-\pi(x_i^T\beta)]^{1-Y_i}.
+\]
+对数似然为
+\[
+\ell(\beta)
+=
+\sum_{i=1}^n
+\left\{
+Y_i\log\pi(x_i^T\beta)
++
+(1-Y_i)\log[1-\pi(x_i^T\beta)]
+\right\}.
+\]
+
+相应的得分方程为
+\[
+\sum_{i=1}^n
+\left\{
+\frac{Y_i}{\pi(x_i^T\beta)}
+-
+\frac{1-Y_i}{1-\pi(x_i^T\beta)}
+\right\}
+\pi'(x_i^T\beta)X_i
+=
+0.
+\]
+由于
+\[
+\pi'(z)=\pi(z)\{1-\pi(z)\},
+\]
+上式化为
+\[
+\sum_{i=1}^n
+X_i\{Y_i-\pi(X_i^T\beta)\}
+=
+0.
+\]
+
+令
+\[
+Z_i(\beta)
+=
+X_i\{Y_i-\pi(X_i^T\beta)\},
+\]
+则经验似然比为
+\[
+R(\beta)
+=
+\max
+\left\{
+\prod_{i=1}^n n\omega_i:
+\sum_{i=1}^n\omega_iZ_i(\beta)=0,\ 
+\omega_i\ge0,\ 
+\sum_{i=1}^n\omega_i=1
+\right\}.
+\]
+
+\newpage
+
+\section{Statistical Decision Theory}
+
+\subsection{统计推断与统计决策}
+
+设数据
+\[
+Z=(Z_1,\ldots,Z_n)
+\]
+服从分布 \(f(z\mid\theta)\)，其中 \(\theta\in\Theta\) 是未知的目标参数，可以是标量、向量或矩阵；\(\Theta\) 是参数所有可能取值构成的集合。统计推断的目标是利用数据对 \(\theta\) 进行推断。
+
+统计决策理论研究如何做出决策，将样本信息与决策后果结合起来。常见的三类统计推断包括：
+\begin{itemize}
+    \item 点估计：\(\hat{\theta}(Z)\)；
+    \item 置信区间，例如
+    \[
+    \Prob\bigl(\theta\in[L(Z),U(Z)]\bigr)=95\%;
+    \]
+    \item 假设检验，例如
+    \[
+    H_0:\theta=0
+    \qquad\text{与}\qquad
+    H_1:\theta=1.
+    \]
+\end{itemize}
+
+Wald（1950）对统计决策理论的早期发展作出了重要贡献。
+
+\subsection{偏差、方差与损失函数}
+
+估计量 \(\hat{\theta}\) 的偏差和方差分别定义为
+\[
+\operatorname{Bias}_{\theta}(\hat{\theta})
+=\E_{\theta}(\hat{\theta})-\theta,
+\]
+\[
+\Var_{\theta}(\hat{\theta})
+=\E_{\theta}\left[
+\hat{\theta}-\E_{\theta}(\hat{\theta})
+\right]^2.
+\]
+
+为了衡量估计量的质量，引入损失函数
+\[
+L(\theta,\hat{\theta}(Z)):\Theta\times\Theta\longrightarrow\mathbb R,
+\]
+其中
+\[
+L(\theta,\hat{\theta})\geq 0.
+\]
+损失函数衡量在真实参数为 \(\theta\) 时，采取决策
+\(\hat{\theta}\) 的后果。在决策理论中，\(\theta\) 称为
+\emph{自然状态}，\(\hat{\theta}(Z)\) 称为\emph{行动}。
+
+常见的损失函数包括：
+\begin{itemize}
+    \item 回归中的平方损失、绝对损失和 \(L_p\) 损失：
+    \[
+    L(\theta,\hat{\theta})=(\theta-\hat{\theta})^2,
+    \qquad
+    L(\theta,\hat{\theta})=|\theta-\hat{\theta}|,
+    \qquad
+    L(\theta,\hat{\theta})=|\theta-\hat{\theta}|^p.
+    \]
+    \item 分类中的 \(0\)--\(1\) 损失：
+    \[
+    L(\theta,\hat{\theta})
+    =\I(\theta\neq\hat{\theta}).
+    \]
+    \item 密度估计中的 Kullback--Leibler 损失：
+    \[
+    L(\theta,\hat{\theta})
+    =
+    \int
+    \log\left\{
+    \frac{f(z\mid\theta)}{f(z\mid\hat{\theta})}
+    \right\}
+    f(z\mid\theta)\,dz.
+    \]
+\end{itemize}
+
+% PPT 第 8 页为 |y-t|^q 在 q=0.3,1,2,10 时的损失曲线图。
+% 如需插入原图，请先在导言区加入 \usepackage{graphicx}，
+% 再将原图导出并在此处使用 \includegraphics。
+
+\subsection{风险函数}
+
+由于 \(Z\) 是随机的，损失 \(L(\theta,\hat{\theta}(Z))\) 也是随机的。我们可以使用期望损失来评价一个决策规则。
+
+估计量 \(\hat{\theta}(Z)\) 的\emph{风险函数}定义为
+\[
+R(\theta,\hat{\theta})
+=
+\E_{\theta}\left[L(\theta,\hat{\theta}(Z))\right]
+=
+\int_{\mathcal Z}
+L(\theta,\hat{\theta}(z))f(z\mid\theta)\,dz,
+\]
+其中 \(\mathcal Z\) 是样本空间。这里对数据 \(Z\) 取期望，而 \(\theta\) 固定。
+
+风险函数是 \(\theta\) 的确定性非负函数。它可用于评价一个估计量的整体表现、比较不同估计量，以及寻找最优决策规则。
+
+\subsubsection{均方误差与偏差--方差分解}
+
+在平方损失下，
+\[
+L(\theta,\hat{\theta})=(\theta-\hat{\theta}(Z))^2,
+\]
+相应风险称为\emph{均方误差}（mean squared error，MSE）：
+\[
+R(\theta,\hat{\theta})
+=
+\E_{\theta}\left[\theta-\hat{\theta}(Z)\right]^2.
+\]
+
+均方误差可分解为偏差平方与方差之和：
+\begin{align*}
+\operatorname{MSE}
+&=
+\E_{\theta}\left[\theta-\hat{\theta}(Z)\right]^2\\
+&=
+\E_{\theta}\left[
+\theta-\E_{\theta}\hat{\theta}(Z)
++\E_{\theta}\hat{\theta}(Z)-\hat{\theta}(Z)
+\right]^2\\
+&=
+\left[\theta-\E_{\theta}\hat{\theta}(Z)\right]^2
++
+\E_{\theta}\left[
+\hat{\theta}(Z)-\E_{\theta}\hat{\theta}(Z)
+\right]^2\\
+&=
+\operatorname{Bias}_{\theta}^2[\hat{\theta}(Z)]
++
+\Var_{\theta}[\hat{\theta}(Z)].
+\end{align*}
+因此，偏差和方差都对风险有贡献。
+
+% PPT 第 12 页为偏差平方、方差和总误差随模型复杂度变化的示意图。
+% 如需插入原图，请将图片导出，并加载 graphicx 宏包。
+
+\subsection{风险比较与最优决策规则}
+
+给定两个估计量 \(\hat{\theta}_1\) 和 \(\hat{\theta}_2\)，如果
+\[
+R(\theta,\hat{\theta}_1)
+<
+R(\theta,\hat{\theta}_2),
+\qquad \forall\theta\in\Theta,
+\]
+则按照风险准则，\(\hat{\theta}_1\) 优于
+\(\hat{\theta}_2\)。
+
+\begin{example}[风险比较]
+设 \(Z_1,\ldots,Z_n\) 独立同分布于 \(N(\theta,\sigma^2)\)，
+\(n>3\)。考虑
+\[
+\hat{\theta}_1=Z_1,
+\qquad
+\hat{\theta}_2=\frac{Z_1+Z_2+Z_3}{3}.
+\]
+在平方损失下，二者均无偏，因此
+\[
+R(\theta,\hat{\theta}_1)=\sigma^2,
+\qquad
+R(\theta,\hat{\theta}_2)=\frac{\sigma^2}{3}.
+\]
+对所有 \(\theta\)，都有
+\[
+R(\theta,\hat{\theta}_2)
+<
+R(\theta,\hat{\theta}_1),
+\]
+故 \(\hat{\theta}_2\) 优于 \(\hat{\theta}_1\)。
+\end{example}
+
+如果一个估计量在所有参数取值下的风险都不大于其他估计量，则称其为最优决策规则。然而，通常不存在这样的估计量。例如，对任意固定的 \(\theta_0\)，可以取恒定决策
+\[
+\hat{\theta}(z)=\theta_0,
+\]
+从而在 \(\theta=\theta_0\) 处使平方损失风险为零。
+
+\begin{example}[风险曲线相交]
+设 \(Z\sim N(\theta,1)\)，考虑
+\[
+\hat{\theta}_1=Z,
+\qquad
+\hat{\theta}_2=3.
+\]
+在平方损失下，
+\[
+R(\theta,\hat{\theta}_1)=1,
+\qquad
+R(\theta,\hat{\theta}_2)=(3-\theta)^2.
+\]
+于是：
+\begin{itemize}
+    \item 当 \(2<\theta<4\) 时，\(\hat{\theta}_2\) 的风险较小；
+    \item 当 \(\theta<2\) 或 \(\theta>4\) 时，\(\hat{\theta}_1\) 的风险较小；
+    \item 当 \(\theta=2\) 或 \(\theta=4\) 时，二者风险相等。
+\end{itemize}
+因此，两个风险函数相交，两个估计量中没有一个在整个参数空间上一致优于另一个。
+\end{example}
+
+% PPT 第 19 页为 R_1=1 与 R_2=(3-theta)^2 的风险曲线图。
+% 如需插入原图，请将图片导出，并加载 graphicx 宏包。
+
+\subsection{限制估计量的类别}
+
+为避免不存在一致最优估计量的问题，可以将估计量限制在某个类别 \(\mathcal C\) 内，再在该类别中寻找最优估计量。常用类别包括无偏估计量和线性决策规则，例如
+\[
+\mathcal C
+=
+\left\{
+\hat{\theta}:
+\E_{\theta}[\hat{\theta}(Z)]=\theta
+\text{ 对所有 }\theta\in\Theta
+\right\}.
+\]
+
+\subsubsection{一致最小方差无偏估计量}
+
+\begin{example}[UMVUE]
+设 \(Z_1,\ldots,Z_n\) 独立同分布于 \(N(\theta,\sigma^2)\)，
+\(n>3\)。考虑
+\[
+\hat{\theta}_1=Z_1,\qquad
+\hat{\theta}_2=\frac{Z_1+Z_2+Z_3}{3},
+\qquad
+\hat{\theta}_3=\bar Z.
+\]
+三个估计量均为无偏估计量，所以平方损失下的风险等于方差：
+\[
+R(\theta,\hat{\theta}_j)
+=
+\Var(\hat{\theta}_j),
+\qquad j=1,2,3.
+\]
+由于
+\[
+\Var(\hat{\theta}_1)=\sigma^2,\qquad
+\Var(\hat{\theta}_2)=\frac{\sigma^2}{3},\qquad
+\Var(\hat{\theta}_3)=\frac{\sigma^2}{n},
+\]
+因此，在这三个估计量中 \(\bar Z\) 最优。
+
+事实上，\(\bar Z\) 在所有无偏估计量中具有最小方差，称为
+\emph{一致最小方差无偏估计量}
+（uniformly minimum variance unbiased estimator，UMVUE）。
+\end{example}
+
+\subsubsection{最佳线性无偏估计量}
+
+考虑线性模型
+\[
+Y_i=\sum_{j=1}^{p}\beta_jX_{ij}+\varepsilon_i,
+\qquad i=1,\ldots,n,
+\]
+其中 \(\beta\) 是非随机的未知参数向量，\(X_{ij}\) 是解释变量。假设设计矩阵 \(X\) 固定且 \(X'X\) 可逆，误差项不相关，并满足
+\[
+\E(\varepsilon_i)=0,
+\qquad
+\Var(\varepsilon_i)=\sigma^2<\infty.
+\]
+
+在无偏且关于 \(Y\) 线性的估计量类别中，Gauss--Markov 定理说明，普通最小二乘估计量
+\[
+\hat{\beta}=(X'X)^{-1}X'Y
+\]
+是 \(\beta\) 的最佳线性无偏估计量
+（best linear unbiased estimator，BLUE）。
+
+\subsection{最大风险与极小极大规则}
+
+由于风险 \(R(\theta,\hat{\theta})\) 是 \(\theta\) 的函数，比较估计量时有时使用单个数值概括风险。
+
+估计量的\emph{最大风险}为
+\[
+\bar R(\hat{\theta})
+=
+\sup_{\theta\in\Theta}R(\theta,\hat{\theta}).
+\]
+
+使最大风险最小的决策规则称为\emph{极小极大规则}
+（minimax rule）：
+\[
+\bar R(\hat{\theta}_{\mathrm{MinMax}})
+=
+\inf_{\hat{\theta}}\bar R(\hat{\theta}),
+\]
+即
+\[
+\sup_{\theta\in\Theta}
+R(\theta,\hat{\theta}_{\mathrm{MinMax}})
+=
+\inf_{\hat{\theta}}
+\sup_{\theta\in\Theta}R(\theta,\hat{\theta}).
+\]
+极小极大规则关注最坏情况下的风险，是一种较为保守的决策规则。
+
+\begin{example}[Bernoulli 分布的最大风险]
+设 \(Z_1,\ldots,Z_n\) 独立同分布于 \(\operatorname{Bernoulli}(p)\)。在平方损失下，考虑
+\[
+\hat p_1=\bar Z,
+\qquad
+\hat p_2
+=
+\frac{\sum_{i=1}^{n}Z_i+\sqrt{n/4}}
+     {n+\sqrt n}.
+\]
+二者的风险分别为
+\[
+R(p,\hat p_1)=\frac{p(1-p)}{n},
+\qquad
+R(p,\hat p_2)
+=
+\frac{n}{4(n+\sqrt n)^2}.
+\]
+其中 \(\hat p_2\) 的风险与 \(p\) 无关。
+
+二者的最大风险为
+\[
+\bar R(\hat p_1)
+=
+\max_{0\leq p\leq 1}\frac{p(1-p)}{n}
+=
+\frac{1}{4n},
+\]
+\[
+\bar R(\hat p_2)
+=
+\frac{n}{4(n+\sqrt n)^2}.
+\]
+根据最大风险，\(\hat p_2\) 优于 \(\hat p_1\)。
+
+两个风险函数之比为
+\[
+\frac{R(p,\hat p_1)}{R(p,\hat p_2)}
+=
+4p(1-p)\frac{(n+\sqrt n)^2}{n^2}.
+\]
+当 \(n\) 较大时，除 \(p=1/2\) 附近的一小段区域外，
+\(R(p,\hat p_1)\) 小于 \(R(p,\hat p_2)\)。因此，仅考虑最坏情况可能较为保守。
+\end{example}
+
+\subsection{Bayes 风险与 Bayes 规则}
+
+频率学派将 \(\theta\) 看作固定但未知的常数；Bayes 方法则将 \(\theta\) 看作取值于 \(\Theta\) 的随机变量，其分布 \(\pi(\theta)\) 称为\emph{先验分布}。
+
+设
+\[
+\theta\sim\pi(\theta),
+\qquad
+Z\mid\theta\sim f(z\mid\theta).
+\]
+样本 \(Z\) 的边缘分布为
+\[
+m(z)=\int_{\Theta}f(z\mid\theta)\pi(\theta)\,d\theta.
+\]
+观察到样本后，参数的后验分布为
+\[
+\pi(\theta\mid z)
+=
+\frac{f(z\mid\theta)\pi(\theta)}{m(z)}
+=
+\frac{f(z\mid\theta)\pi(\theta)}
+{\int_{\Theta}f(z\mid\theta)\pi(\theta)\,d\theta}.
+\]
+
+估计量 \(\hat{\theta}\) 的\emph{Bayes 风险}定义为
+\[
+r_B(\pi,\hat{\theta})
+=
+\int_{\Theta}
+R(\theta,\hat{\theta})\pi(\theta)\,d\theta.
+\]
+它是频率风险关于先验分布的加权平均。
+
+使 Bayes 风险最小的决策规则称为\emph{Bayes 规则}：
+\[
+r_B(\pi,\hat{\theta}^{\mathrm{Bayes}}_{\pi})
+=
+\inf_{\hat{\theta}}r_B(\pi,\hat{\theta}).
+\]
+Bayes 规则依赖于先验分布 \(\pi\)。
+
+\subsubsection{后验风险}
+
+对于给定样本 \(z\)，定义估计量的\emph{后验风险}
+\[
+r(\hat{\theta}\mid z)
+=
+\int_{\Theta}
+L(\theta,\hat{\theta}(z))
+\pi(\theta\mid z)\,d\theta.
+\]
+后验风险是 \(z\) 的函数，而不是 \(\theta\) 的函数。
+
+风险、Bayes 风险和后验风险之间有如下关系：
+\begin{align*}
+r_B(\pi,\hat{\theta})
+&=
+\E_{\theta}R(\theta,\hat{\theta})\\
+&=
+\E_{\theta}\E_{Z\mid\theta}
+L(\theta,\hat{\theta}(Z))\\
+&=
+\E_{\theta,Z}L(\theta,\hat{\theta}(Z))\\
+&=
+\E_Z\E_{\theta\mid Z}
+L(\theta,\hat{\theta}(Z))\\
+&=
+\E_Z r(\hat{\theta}\mid Z).
+\end{align*}
+
+\begin{theorem}
+Bayes 风险可以表示为
+\[
+r_B(\pi,\hat{\theta})
+=
+\int_{\mathcal Z}
+r(\hat{\theta}\mid z)m(z)\,dz.
+\]
+\end{theorem}
+
+\begin{proof}
+由 Bayes 风险和后验分布的定义，
+\begin{align*}
+r_B(\pi,\hat{\theta})
+&=
+\int_{\Theta}R(\theta,\hat{\theta})\pi(\theta)\,d\theta\\
+&=
+\int_{\Theta}\int_{\mathcal Z}
+L(\theta,\hat{\theta}(z))
+f(z\mid\theta)\pi(\theta)\,dz\,d\theta\\
+&=
+\int_{\mathcal Z}\int_{\Theta}
+L(\theta,\hat{\theta}(z))
+\pi(\theta\mid z)m(z)\,d\theta\,dz\\
+&=
+\int_{\mathcal Z}
+r(\hat{\theta}\mid z)m(z)\,dz.
+\end{align*}
+\end{proof}
+
+上述各量的含义如下：
+\begin{itemize}
+    \item 损失 \(L(\theta,\hat{\theta}(Z))\) 是 \(\theta\) 和 \(Z\) 的函数；
+    \item 风险 \(R\) 是给定 \(\theta\) 时损失对 \(Z\) 的平均，是 \(\theta\) 的函数；
+    \item 后验风险 \(r\) 是给定 \(Z\) 时损失对 \(\theta\) 的平均，是 \(Z\) 的函数；
+    \item Bayes 风险 \(r_B\) 是一个数值，既可看作风险对先验分布的平均，也可看作后验风险对样本边缘分布的平均。
+\end{itemize}
+
+\subsubsection{计算 Bayes 规则}
+
+由于
+\[
+r_B(\pi,\hat{\theta})
+=
+\int_{\mathcal Z}r(\hat{\theta}\mid z)m(z)\,dz,
+\]
+可以对每个固定的 \(z\) 最小化后验风险，从而得到 Bayes 规则：
+\[
+\hat{\theta}^{\mathrm{Bayes}}_{\pi}(z)
+\in
+\operatorname*{arg\,min}_{a}
+\int_{\Theta}L(\theta,a)\pi(\theta\mid z)\,d\theta.
+\]
+
+常见损失下的 Bayes 规则为：
+\begin{itemize}
+    \item 平方损失：
+    \[
+    \hat{\theta}^{\mathrm{Bayes}}_{\pi}(z)
+    =
+    \E(\theta\mid Z=z),
+    \]
+    即后验均值；
+    \item 绝对损失：后验分布的中位数；
+    \item \(0\)--\(1\) 损失：当参数取离散值时，可取后验概率最大的值，即后验众数。
+\end{itemize}
+
+\begin{example}[正态模型]
+设 \(Z_1,\ldots,Z_n\) 在给定 \(\mu\) 时独立同分布于
+\(N(\mu,\sigma^2)\)，其中 \(\mu\) 未知，\(\sigma^2\) 已知。设先验分布为
+\[
+\mu\sim N(a,b^2),
+\]
+其中 \(a,b\) 已知。则后验分布为
+\[
+\mu\mid Z_1,\ldots,Z_n
+\sim
+N\left(
+\frac{b^2}{b^2+\sigma^2/n}\bar Z
++
+\frac{\sigma^2/n}{b^2+\sigma^2/n}a,\,
+\left(\frac{1}{b^2}+\frac{n}{\sigma^2}\right)^{-1}
+\right).
+\]
+因此，平方损失下的 Bayes 规则为后验均值：
+\[
+\hat{\mu}^{\mathrm{Bayes}}(Z)
+=
+\frac{b^2}{b^2+\sigma^2/n}\bar Z
++
+\frac{\sigma^2/n}{b^2+\sigma^2/n}a.
+\]
+\end{example}
+
+\begin{example}[Bernoulli 模型与 Beta 先验]
+设 \(Z_1,\ldots,Z_n\) 独立同分布于
+\(\operatorname{Bernoulli}(p)\)。考虑
+\[
+\hat p_1=\bar Z,
+\qquad
+\hat p_2
+=
+\frac{\sum_{i=1}^{n}Z_i+\alpha}
+{n+\alpha+\beta}.
+\]
+其中 \(\hat p_1\) 是极大似然估计量，\(\hat p_2\) 是采用
+\(\operatorname{Beta}(\alpha,\beta)\) 先验时平方损失下的 Bayes 估计量。
+
+在平方损失下，
+\[
+R(p,\hat p_1)=\frac{p(1-p)}{n},
+\]
+\[
+R(p,\hat p_2)
+=
+\frac{np(1-p)}{(n+\alpha+\beta)^2}
++
+\left(
+\frac{np+\alpha}{n+\alpha+\beta}-p
+\right)^2.
+\]
+特别地，当
+\[
+\alpha=\beta=\sqrt{n/4}
+\]
+时，
+\[
+\hat p_2
+=
+\frac{\sum_{i=1}^{n}Z_i+\sqrt{n/4}}
+{n+\sqrt n},
+\qquad
+R(p,\hat p_2)
+=
+\frac{n}{4(n+\sqrt n)^2}.
+\]
+\end{example}
+
+\begin{example}[Bernoulli 模型的 Bayes 风险]
+考虑均匀先验
+\[
+\pi(p)=1,\qquad 0\leq p\leq 1.
+\]
+对于上例中的 \(\hat p_1=\bar Z\) 以及取
+\(\alpha=\beta=\sqrt{n/4}\) 的 \(\hat p_2\)，其 Bayes 风险分别为
+\[
+r_B(\pi,\hat p_1)
+=
+\int_0^1\frac{p(1-p)}{n}\,dp
+=
+\frac{1}{6n},
+\]
+\[
+r_B(\pi,\hat p_2)
+=
+\int_0^1\frac{n}{4(n+\sqrt n)^2}\,dp
+=
+\frac{n}{4(n+\sqrt n)^2}.
+\]
+当 \(n\geq 20\) 时，
+\[
+r_B(\pi,\hat p_2)>r_B(\pi,\hat p_1).
+\]
+因此，在这个先验下比较这两个估计量，\(\hat p_1\) 的 Bayes 风险较小。比较结果依赖于先验的选择。
+
+极小极大规则为上面的 \(\hat p_2\)；而在均匀先验下，平方损失对应的 Bayes 规则为
+\[
+\hat p_{\mathrm{uniform}}^{\mathrm{Bayes}}
+=
+\frac{\sum_{i=1}^{n}Z_i+1}{n+2}.
+\]
+二者一般不同。
+\end{example}
+
+\newpage
+
+\section{U-statistics}
+
+U-statistics is a family of nonparametric estimators that includes many
+interesting examples, yet enjoys some very nice statistical and
+probabilistic properties. We will focus on their definitions and
+properties, including
+\begin{itemize}
+    \item unbiasedness;
+    \item lower variance;
+    \item concentration (bounded difference inequality);
+    \item asymptotic variance; and
+    \item asymptotic distribution (normality).
+\end{itemize}
+
+\subsection{Variance Estimation}
+
+Let $X_1,\ldots,X_n$ be a random sample from an unknown distribution
+with mean $\mu$ and variance $\sigma^2$. Then
+\begin{align*}
+S_n^2
+&= \frac{1}{n-1}\sum_{i=1}^n (X_i-\bar X_n)^2,
+\qquad
+\text{where }
+\bar X_n=\frac{1}{n}\sum_{i=1}^n X_i \\
+&= \frac{1}{2n(n-1)}
+\sum_{i=1}^n\sum_{j=1}^n
+\left\{(X_i-\bar X_n)^2+(X_j-\bar X_n)^2\right\} \\
+&= \frac{1}{2n(n-1)}
+\sum_{i=1}^n\sum_{j=1}^n
+\left\{(X_i-\bar X_n)-(X_j-\bar X_n)\right\}^2 \\
+&= \frac{2}{n(n-1)}
+\sum_{i<j}\frac{1}{2}(X_i-X_j)^2 \\
+&= \frac{1}{\binom n2}\sum_{i<j}h(X_i,X_j),
+\qquad
+\text{where }
+h(X_i,X_j)=\frac{1}{2}(X_i-X_j)^2.
+\end{align*}
+
+Since
+\[
+S_n^2=\frac{1}{\binom n2}\sum_{i<j}h(X_i,X_j),
+\]
+we have
+\begin{align*}
+\E(S_n^2)
+&= \frac{1}{\binom n2}\sum_{i<j}\E\{h(X_i,X_j)\} \\
+&= \frac{1}{\binom n2}\sum_{i<j}
+\E\left\{\frac{1}{2}(X_i-X_j)^2\right\} \\
+&= \frac{1}{\binom n2}\sum_{i<j}\sigma^2
+= \sigma^2.
+\end{align*}
+Thus, $S_n^2$ is an unbiased estimator of $\sigma^2$.
+
+\subsection{Definition of U-statistics}
+
+\begin{definition}
+A U-statistic of order $r$ with kernel $h$, which is a known function,
+is
+\[
+U=\binom nr^{-1}
+\sum_{1\le i_1<\cdots<i_r\le n}
+h(X_{i_1},\ldots,X_{i_r}),
+\]
+where $h$ is symmetric in its arguments and the sum is taken over all
+unordered subsets of $r$ different integers chosen from
+$[n]=\{1,\ldots,n\}$.
+\end{definition}
+
+\begin{remark}
+\begin{enumerate}
+    \item $h$ is symmetric if and only if
+    \[
+    h(x_1,\ldots,x_r)
+    =h(x_{\pi(1)},\ldots,x_{\pi(r)})
+    \]
+    for every permutation $\pi$ of $\{1,\ldots,r\}$.
+
+    \item If $h$ is not symmetric in its arguments, we can average it
+    over permutations.
+
+    \item ``U'' stands for ``unbiasedness''. U-statistics were
+    introduced by Wassily Hoeffding in the 1940s.
+\end{enumerate}
+\end{remark}
+
+\begin{theorem}[Halmos]
+Consider $\theta$, a parameter of interest defined on a family of
+distributions. Then $\theta$ admits an unbiased estimator, that is,
+for all sufficiently large $n$, some function of the i.i.d.\ sample
+has expectation $\theta$, if and only if for some $k$ there is an $h$
+such that
+\[
+\theta=\E\{h(X_1,\ldots,X_k)\}.
+\]
+\end{theorem}
+
+\begin{remark}
+\begin{enumerate}
+    \item The necessity is immediate. For sufficiency, use the
+    estimator
+    \[
+    \hat\theta(X_1,\ldots,X_n)=h(X_1,\ldots,X_k),
+    \qquad n\ge k.
+    \]
+
+    \item U-statistics make better use of the sample than this
+    estimator, as they are symmetric functions of the data.
+\end{enumerate}
+\end{remark}
+
+\subsection{Examples of U-statistics}
+
+\begin{example}
+A U-statistic of degree $r=1$ is a mean, for some kernel function $h$:
+\[
+\frac{1}{n}\sum_{i=1}^n h(X_i).
+\]
+Its asymptotic normality follows from the central limit theorem under
+the usual moment conditions. If $h(x)=x$, it is the sample mean.
+\end{example}
+
+\begin{example}
+The sample variance $S_n^2$ is a U-statistic with $r=2$ and
+\[
+h(X_i,X_j)=\frac{1}{2}(X_i-X_j)^2.
+\]
+\end{example}
+
+\begin{example}
+The third $k$-statistic
+\[
+k_3=\frac{n}{(n-1)(n-2)}
+\sum_{i=1}^n(X_i-\bar X_n)^3
+\]
+is a U-statistic of order $r=3$.
+\end{example}
+
+\begin{example}
+The U-statistic with kernel
+\[
+h(x,y)=\frac{1}{2}(x-y)(x-y)^T
+\]
+estimates the variance-covariance matrix.
+
+Consider i.i.d.\ $\mathbf X_1,\ldots,\mathbf X_n\in\mathbb R^p$.
+Then the U-statistic with kernel $h$ is
+\begin{align*}
+U
+&= \frac{1}{\binom n2}\sum_{i<j}
+h(\mathbf X_i,\mathbf X_j) \\
+&= \frac{1}{\binom n2}\sum_{i<j}
+\frac{1}{2}(\mathbf X_i-\mathbf X_j)
+(\mathbf X_i-\mathbf X_j)^T \\
+&= \frac{1}{n-1}\sum_{i=1}^n
+(\mathbf X_i-\bar{\mathbf X}_n)
+(\mathbf X_i-\bar{\mathbf X}_n)^T \\
+&= \widehat{\Sigma}_n,
+\end{align*}
+where
+\[
+\bar{\mathbf X}_n=\frac{1}{n}\sum_{i=1}^n\mathbf X_i.
+\]
+
+Since $\mathbf X_1,\ldots,\mathbf X_n$ are i.i.d.,
+\begin{align*}
+\E\{h(\mathbf X_1,\mathbf X_2)\}
+&= \E\left\{
+\frac{1}{2}(\mathbf X_1-\mathbf X_2)
+(\mathbf X_1-\mathbf X_2)^T
+\right\} \\
+&= \frac{1}{2}\E\left\{
+(\mathbf X_1-\E\mathbf X_1+\E\mathbf X_2-\mathbf X_2)
+\right. \\
+&\hspace{3cm}\left.
+{}\times
+(\mathbf X_1-\E\mathbf X_1+\E\mathbf X_2-\mathbf X_2)^T
+\right\} \\
+&= \frac{1}{2}\E\left\{
+2(\mathbf X_1-\E\mathbf X_1)
+(\mathbf X_1-\E\mathbf X_1)^T
+\right\} \\
+&= \Sigma.
+\end{align*}
+So $U$ is unbiased for $\Sigma$.
+\end{example}
+
+\begin{example}
+The Kendall's $\tau$ statistic.
+
+Consider i.i.d.\ random pairs $P_1=(X_1,Y_1)$ and $P_2=(X_2,Y_2)$.
+Assume that there are no ties in either coordinate. Then
+\begin{align*}
+\tau
+&= \Prob(\text{slope of }P_1P_2>0)
+-\Prob(\text{slope of }P_1P_2<0) \\
+&= \Prob(Y_2>Y_1,X_2>X_1)
++\Prob(Y_2<Y_1,X_2<X_1) \\
+&\quad -\Prob(Y_2>Y_1,X_2<X_1)
+-\Prob(Y_2<Y_1,X_2>X_1) \\
+&= \Prob(Y_2>Y_1,X_2>X_1)
++\Prob(Y_2<Y_1,X_2<X_1) \\
+&\quad -\Prob(X_2<X_1)
++\Prob(Y_2<Y_1,X_2<X_1) \\
+&\quad -\Prob(X_2>X_1)
++\Prob(Y_2>Y_1,X_2>X_1) \\
+&= 2\Prob(Y_2>Y_1,X_2>X_1)
++2\Prob(Y_2<Y_1,X_2<X_1)-1 \\
+&= 4\Prob(Y_2>Y_1,X_2>X_1)-1.
+\end{align*}
+
+An unbiased estimator of $\tau$ is
+\[
+h((X_1,Y_1),(X_2,Y_2))
+=4\I(Y_2>Y_1,X_2>X_1)-1.
+\]
+We symmetrize $h$ by letting
+\begin{align*}
+\tilde h((X_1,Y_1),(X_2,Y_2))
+&= \frac{1}{2}\{
+h((X_1,Y_1),(X_2,Y_2)) \\
+&\hspace{1.8cm}
++h((X_2,Y_2),(X_1,Y_1))\} \\
+&= 2\I(Y_2>Y_1,X_2>X_1) \\
+&\quad +2\I(Y_2<Y_1,X_2<X_1)-1 \\
+&= 2\I((Y_2-Y_1)(X_2-X_1)>0)-1.
+\end{align*}
+Thus, the corresponding U-statistic is
+\[
+\hat\tau
+=\frac{1}{\binom n2}
+\sum_{i<j}\tilde h((X_i,Y_i),(X_j,Y_j)),
+\]
+which is unbiased for $\tau$.
+\end{example}
+
+\begin{example}
+The Wilcoxon one-sample rank statistic.
+
+The Wilcoxon one-sample rank statistic is a signed-rank statistic:
+\[
+T^+=\sum_{i=1}^n R_i\I(X_i>0),
+\]
+where $R_i$ is the rank of $|X_i|$ in increasing order. It is used to
+test the location of a distribution. Assume that the $|X_i|$'s have
+no ties, so that
+\[
+R_i=\sum_{j=1}^n\I(|X_j|\le |X_i|).
+\]
+Then
+\begin{align*}
+T^+
+&= \sum_{i=1}^n\sum_{j=1}^n
+\I(|X_j|\le |X_i|)\I(X_i>0) \\
+&= \sum_{i=1}^n\sum_{j=1}^n
+\I(|X_j|<|X_i|,X_i>0)
++\sum_{i=1}^n\I(X_i>0) \\
+&= \sum_{i<j}\I(X_i+X_j>0)
++\sum_{i=1}^n\I(X_i>0) \\
+&= \frac{1}{\binom n2}\sum_{i<j}
+\underbrace{\binom n2\I(X_i+X_j>0)}_{h_2(X_i,X_j)}
++\frac{1}{n}\sum_{i=1}^n
+\underbrace{n\I(X_i>0)}_{h_1(X_i)}.
+\end{align*}
+So $T^+$ is a sum of two U-statistics.
+\end{example}
+
+\subsection{Properties of U-statistics}
+
+We now explore the following properties of U-statistics:
+\begin{enumerate}
+    \item Unbiasedness;
+    \item Lower variance; and
+    \item Concentration.
+\end{enumerate}
+
+Unbiasedness follows immediately from
+\[
+\theta=\E\{h(X_1,\ldots,X_r)\}.
+\]
+
+\subsubsection{Lower variance}
+
+A U-statistic is an average over all combinations of observations.
+In particular,
+\[
+U(X_1,\ldots,X_n)
+=\E\{h(X_1,\ldots,X_r)\mid X_{(1)},\ldots,X_{(n)}\},
+\]
+where $X_{(1)},\ldots,X_{(n)}$ are the order statistics. Hence
+\begin{align*}
+\E\{(U-\theta)^2\}
+&= \E\left(
+\left[
+\E\{h(X_1,\ldots,X_r)-\theta
+\mid X_{(1)},\ldots,X_{(n)}\}
+\right]^2
+\right) \\
+&\le \E\left(
+\E\left[
+\{h(X_1,\ldots,X_r)-\theta\}^2
+\mid X_{(1)},\ldots,X_{(n)}
+\right]
+\right) \\
+&= \E\left[\{h(X_1,\ldots,X_r)-\theta\}^2\right],
+\end{align*}
+where the inequality follows from Jensen's inequality. Thus, $U$ has
+variance no greater than that of $h(X_1,\ldots,X_r)$.
+
+\subsubsection{Concentration}
+
+\begin{definition}[Chernoff's method]
+Let $X$ be a random variable. Then
+\[
+\Prob(X>\epsilon)
+\le \inf_{t\ge 0} e^{-t\epsilon}\E(e^{tX}).
+\]
+\end{definition}
+
+\begin{proof}
+For any $t>0$, Markov's inequality gives
+\[
+\Prob(X>\epsilon)
+=\Prob(e^{tX}>e^{t\epsilon})
+\le e^{-t\epsilon}\E(e^{tX}).
+\]
+Taking the infimum gives the result.
+\end{proof}
+
+\begin{theorem}[Hoeffding's Inequality]
+Let $Y_1,\ldots,Y_n$ be i.i.d.\ observations such that
+$\E(Y_i)=\mu$ and $a\le Y_i\le b$ for each $i$. Then, for any
+$\epsilon>0$,
+\[
+\Prob(|\bar Y_n-\mu|\ge\epsilon)
+\le 2\exp\left\{-\frac{2n\epsilon^2}{(b-a)^2}\right\}.
+\]
+\end{theorem}
+
+\begin{proof}
+Without loss of generality, assume $\mu=0$. Then
+\[
+\Prob(|\bar Y_n|\ge\epsilon)
+=\Prob(\bar Y_n\ge\epsilon)
++\Prob(-\bar Y_n\ge\epsilon).
+\]
+For any $t>0$,
+\begin{align*}
+\Prob(\bar Y_n\ge\epsilon)
+&= \Prob\left(\sum_{i=1}^nY_i\ge n\epsilon\right) \\
+&= \Prob\left(e^{t\sum_{i=1}^nY_i}\ge e^{nt\epsilon}\right) \\
+&\le e^{-tn\epsilon}
+\E\left(e^{t\sum_{i=1}^nY_i}\right) \\
+&= e^{-tn\epsilon}\{\E(e^{tY_1})\}^n.
+\end{align*}
+Since $Y_1\in[a,b]$ and $\E(Y_1)=0$, Hoeffding's lemma gives
+\[
+\E(e^{tY_1})\le e^{t^2(b-a)^2/8}.
+\]
+Thus,
+\[
+\Prob(\bar Y_n\ge\epsilon)
+\le \exp\left\{
+\frac{nt^2(b-a)^2}{8}-tn\epsilon
+\right\}.
+\]
+The right-hand side is minimized at
+\[
+t=\frac{4\epsilon}{(b-a)^2}.
+\]
+Therefore,
+\[
+\Prob(\bar Y_n\ge\epsilon)
+\le e^{-2n\epsilon^2/(b-a)^2}.
+\]
+Similarly, by letting $Z_i=-Y_i$,
+\[
+\Prob(-\bar Y_n\ge\epsilon)
+\le e^{-2n\epsilon^2/(b-a)^2}.
+\]
+Combining the two bounds proves the result.
+\end{proof}
+
+\begin{theorem}[Bounded Differences Inequality or McDiarmid Inequality]
+Let $X_1,\ldots,X_n$ be independent random variables on $\mathcal X$,
+and let $f:\mathcal X^n\to\mathbb R$ satisfy
+\[
+\sup_{x_1,\ldots,x_n,x_i'}
+\left|
+f(x_1,\ldots,x_i,\ldots,x_n)
+-f(x_1,\ldots,x_i',\ldots,x_n)
+\right|
+\le c_i
+\]
+for $i=1,\ldots,n$. Then, for $t>0$,
+\[
+\Prob(f-\E(f)\ge t)
+\le \exp\left\{-\frac{2t^2}{\sum_{i=1}^n c_i^2}\right\}.
+\]
+\end{theorem}
+
+\begin{proof}
+Let
+\[
+V_i=\E(f\mid X_1,\ldots,X_i)
+-\E(f\mid X_1,\ldots,X_{i-1}).
+\]
+Then
+\[
+f-\E(f)=\sum_{i=1}^nV_i.
+\]
+By Chernoff's method,
+\[
+\Prob(f-\E(f)\ge t)
+\le \inf_{s>0}e^{-ts}
+\E\left(\prod_{i=1}^n e^{sV_i}\right).
+\]
+Note that
+\begin{align*}
+\E(V_i\mid X_1,\ldots,X_{i-1})
+&= \E\left\{
+\E(f\mid X_1,\ldots,X_i)
+\mid X_1,\ldots,X_{i-1}
+\right\} \\
+&\quad -\E(f\mid X_1,\ldots,X_{i-1}) \\
+&=0.
+\end{align*}
+
+In addition, $U_i-L_i\le c_i$, where
+\begin{align*}
+L_i
+&=\inf_x\E(f\mid X_1,\ldots,X_{i-1},X_i=x)
+-\E(f\mid X_1,\ldots,X_{i-1}), \\
+U_i
+&=\sup_x\E(f\mid X_1,\ldots,X_{i-1},X_i=x)
+-\E(f\mid X_1,\ldots,X_{i-1}).
+\end{align*}
+Thus,
+\begin{align*}
+\E\left(\prod_{i=1}^n e^{sV_i}\right)
+&= \E\left\{
+\prod_{i=1}^{n-1}e^{sV_i}
+\E(e^{sV_n}\mid X_1,\ldots,X_{n-1})
+\right\} \\
+&\le
+\E\left(\prod_{i=1}^{n-1}e^{sV_i}\right)
+e^{s^2c_n^2/8} \\
+&\le \cdots \le
+\exp\left\{\frac{s^2}{8}\sum_{i=1}^n c_i^2\right\}.
+\end{align*}
+Choosing
+\[
+s=\frac{4t}{\sum_{i=1}^n c_i^2}
+\]
+gives
+\[
+\Prob(f-\E(f)\ge t)
+\le \exp\left\{-\frac{2t^2}{\sum_{i=1}^n c_i^2}\right\}.
+\]
+\end{proof}
+
+\begin{corollary}
+Under the conditions of the bounded differences inequality,
+\[
+\Prob(|f-\E(f)|\ge t)
+\le 2\exp\left\{-\frac{2t^2}{\sum_{i=1}^n c_i^2}\right\}.
+\]
+\end{corollary}
+
+Consider a U-statistic of degree $2$ with kernel $h$:
+\[
+U=\binom n2^{-1}\sum_{i<j}h(X_i,X_j).
+\]
+
+\begin{theorem}
+If $|h(X_1,X_2)|\le B$ almost surely, then, for $t>0$,
+\[
+\Prob(|U-\E(U)|\ge t)
+\le 2\exp\left\{-\frac{nt^2}{8B^2}\right\}.
+\]
+\end{theorem}
+
+\begin{proof}
+Changing one coordinate affects $n-1$ terms. On the set where the
+kernel is bounded, the change in $U$ is at most
+\[
+\binom n2^{-1}2(n-1)B=\frac{4B}{n}.
+\]
+Hence, by the bounded differences inequality,
+\begin{align*}
+\Prob(|U-\E(U)|\ge t)
+&\le 2\exp\left\{
+-\frac{2t^2}{\sum_{i=1}^n(4B/n)^2}
+\right\} \\
+&=2\exp\left\{-\frac{nt^2}{8B^2}\right\}.
+\end{align*}
+\end{proof}
+
+\subsection{Asymptotic Variance}
+
+We now compute the asymptotic variance of a U-statistic. Recall that
+\[
+U=\binom nr^{-1}
+\sum_{1\le i_1<\cdots<i_r\le n}
+h(X_{i_1},\ldots,X_{i_r}).
+\]
+Assume that $\E\{h(X_1,\ldots,X_r)^2\}<\infty$.
+
+Let $S,S'$ range over subsets of $\{1,\ldots,n\}$ of size $r$. Then
+\begin{align*}
+\Var(U)
+&= \binom nr^{-2}\sum_S\sum_{S'}
+\Cov\{h(X_S),h(X_{S'})\} \\
+&= \binom nr^{-2}
+\sum_{c=0}^r
+\binom nr\binom rc\binom{n-r}{r-c}\xi_c,
+\end{align*}
+where $\xi_c=\Cov\{h(X_S),h(X_{S'})\}$ depends only on
+$c=|S\cap S'|$, and
+\[
+\binom nr\binom rc\binom{n-r}{r-c}
+\]
+is the number of ways to choose $S$ and $S'$ with overlap of size
+$c$. If $c=0$, then $\xi_c=0$.
+
+Let $S\cap S'=I$ with $|I|=c$. Writing
+$X_a^b=(X_a,\ldots,X_b)$, we have
+\begin{align*}
+\xi_c
+&= \Cov\{h(X_S),h(X_{S'})\} \\
+&= \Cov\{h(X_{S\setminus I},X_I),
+h(X_{S'\setminus I},X_I)\} \\
+&= \Cov\{h(X_1^c,X_{c+1}^r),
+h(X_1^c,X_{r+1}^{2r-c})\} \\
+&= \Cov\left[
+\E\{h(X_1^c,X_{c+1}^r)\mid X_1^c\},
+\E\{h(X_1^c,X_{r+1}^{2r-c})\mid X_1^c\}
+\right] \\
+&\quad +\E\left[
+\Cov\{h(X_1^c,X_{c+1}^r),
+h(X_1^c,X_{r+1}^{2r-c})\mid X_1^c\}
+\right] \\
+&= \Var\left[
+\E\{h(X_1^c,X_{c+1}^r)\mid X_1^c\}
+\right].
+\end{align*}
+Thus,
+\[
+\xi_c=\Var\{h_c(X_1,\ldots,X_c)\},
+\]
+where
+\[
+h_c(X_1,\ldots,X_c)
+=\E\{h(X_1^c,X_{c+1}^r)\mid X_1^c\},
+\qquad
+\xi_r=\Var\{h(X_1,\ldots,X_r)\}.
+\]
+
+\begin{theorem}[Hoeffding's Theorem]
+For a square-integrable kernel $h$,
+\[
+\Var(U)=\binom nr^{-2}
+\sum_{c=1}^r
+\binom nr\binom rc\binom{n-r}{r-c}\xi_c,
+\]
+where
+\[
+\xi_c=\Var\{h_c(X_1,\ldots,X_c)\}
+\]
+and
+\[
+h_c(X_1,\ldots,X_c)
+=\E\{h(X_1^c,X_{c+1}^r)\mid X_1^c\}.
+\]
+\end{theorem}
+
+For fixed $r$,
+\begin{align*}
+\Var(U)
+&= \binom nr^{-1}\sum_{c=1}^r
+\binom rc\binom{n-r}{r-c}\xi_c \\
+&= \sum_{c=1}^r O(n^{-c})\xi_c.
+\end{align*}
+So, if $\xi_1\ne0$, the first term dominates:
+\[
+n\Var(U)\longrightarrow r^2\xi_1.
+\]
+
+\begin{definition}
+If $\xi_1=0$, we call the U-statistic degenerate.
+\end{definition}
+
+\subsubsection{Variance}
+
+\begin{example}
+Consider i.i.d.\ $X_1,\ldots,X_n$ with mean $\mu$, variance $\sigma^2$,
+and finite fourth central moment $\mu_4$. Let
+\[
+h(X_1,X_2)=\frac{1}{2}(X_1-X_2)^2.
+\]
+Then
+\begin{align*}
+\xi_1
+&= \Var\left[\E\left\{
+\frac{1}{2}(X_1-X_2)^2\mid X_1
+\right\}\right] \\
+&= \Var\left\{
+\frac{1}{2}X_1^2-X_1\E(X_2)+\frac{1}{2}\E(X_2^2)
+\right\} \\
+&= \Var\left\{
+\frac{1}{2}X_1^2-\mu X_1
++\frac{1}{2}(\mu^2+\sigma^2)
+\right\} \\
+&= \Var\left\{
+\frac{1}{2}(X_1-\mu)^2+\frac{1}{2}\sigma^2
+\right\} \\
+&= \frac{1}{4}(\mu_4-\sigma^4).
+\end{align*}
+Therefore,
+\[
+n\Var(U)\longrightarrow r^2\xi_1=\mu_4-\sigma^4.
+\]
+\end{example}
+
+\begin{corollary}[A corollary to Hoeffding's Theorem]
+Under the conditions of Hoeffding's Theorem, write $U=U_n$ for the
+U-statistic based on $n$ observations. Then:
+\begin{enumerate}
+    \item
+    \[
+    \frac{r^2}{n}\xi_1\le \Var(U_n)\le \frac{r}{n}\xi_r,
+    \]
+    where $\xi_r=\Var\{h(X_1,\ldots,X_r)\}$;
+
+    \item
+    \[
+    (n+1)\Var(U_{n+1})\le n\Var(U_n)
+    \qquad\text{for }n>r;
+    \]
+
+    \item for fixed $r$ and $k\in\{1,\ldots,r\}$, if
+    $\xi_j=0$ for $j<k$ and $\xi_k>0$, then
+    \[
+    \Var(U_n)
+    =\frac{k!\binom rk^2}{n^k}\xi_k
+    +O\left(n^{-(k+1)}\right).
+    \]
+\end{enumerate}
+\end{corollary}
+
+\begin{remark}
+The corollary implies that $U_n$ is consistent in mean squared error
+as an estimator of its mean. If $\xi_j=0$ for $j<k$ and $\xi_k>0$,
+its mean squared error is of order $n^{-k}$, and therefore $U_n$ is
+$n^{k/2}$-consistent.
+\end{remark}
+
+\begin{example}
+Consider a U-statistic with
+\[
+h(x_1,x_2)=\I(x_1+x_2>0),
+\]
+a symmetric kernel of degree $r=2$ associated with the Wilcoxon
+signed-rank statistic:
+\[
+U=\binom n2^{-1}\sum_{i<j}h(X_i,X_j).
+\]
+Its variance is
+\[
+\Var(U)=\binom n2^{-1}
+\sum_{c=1}^2\binom 2c\binom{n-2}{2-c}\xi_c,
+\]
+where, with $F$ denoting the distribution function of $X_1$,
+\begin{align*}
+\xi_1
+&= \Var[\E\{\I(X_1+X_2>0)\mid X_1\}] \\
+&= \Var\{1-F(-X_1)\}
+= \Var\{F(-X_1)\}, \\
+\xi_2
+&= \Var\{h(X_1,X_2)\}
+= \theta-\theta^2,
+\end{align*}
+and $\theta=\E\{h(X_1,X_2)\}$. Hence
+\[
+\Var(U)
+= \binom n2^{-1}
+\left[2(n-2)\Var\{F(-X_1)\}+\theta(1-\theta)\right].
+\]
+\end{example}
+
+\begin{example}
+Consider a U-statistic with $h(x_1,x_2)=x_1x_2$, a symmetric kernel
+of degree $r=2$. It is unbiased for $\mu^2$, where $\mu=\E(X_1)$:
+\[
+U=\binom n2^{-1}\sum_{i<j}X_iX_j,
+\qquad
+\E(U)=\E(X_1X_2)=\mu^2.
+\]
+We have
+\[
+\Var(U)=\binom n2^{-1}
+\sum_{c=1}^2\binom 2c\binom{n-2}{2-c}\xi_c,
+\]
+where
+\begin{align*}
+\xi_1
+&= \Var\{\E(X_1X_2\mid X_1)\}
+= \Var(\mu X_1)=\mu^2\sigma^2, \\
+\xi_2
+&= \Var(X_1X_2) \\
+&= \E(X_1^2X_2^2)-\{\E(X_1)\}^2\{\E(X_2)\}^2 \\
+&= (\mu^2+\sigma^2)^2-\mu^4.
+\end{align*}
+Therefore,
+\[
+\Var(U)
+=\binom n2^{-1}\{2(n-2)\xi_1+\xi_2\}
+=\frac{4\mu^2\sigma^2}{n}
++\frac{2\sigma^4}{n(n-1)}.
+\]
+
+If $X_1,\ldots,X_n$ are normally distributed and $\sigma^2$ is known,
+\[
+\hat\theta_n=\bar X_n^2-\frac{\sigma^2}{n}
+\]
+is the UMVUE of $\mu^2$, and
+\[
+\Var(U)-\Var(\hat\theta_n)
+=\frac{2\sigma^4}{n^2(n-1)}
+=O(n^{-3}).
+\]
+\end{example}
+
+\begin{example}
+Recall Kendall's tau statistic:
+\[
+\hat\tau=\frac{4}{n(n-1)}
+\sum_{i<j}\I\{(Y_j-Y_i)(X_j-X_i)>0\}-1.
+\]
+It measures dependence between $X$ and $Y$ based on i.i.d.\
+observations $\{(X_i,Y_i)\}_{i=1}^n$ and counts the number of
+concordant pairs.
+
+Assume that the marginal distributions of $X$ and $Y$ are continuous.
+Then $\hat\tau$ is a U-statistic of degree $r=2$ with kernel
+\[
+h(Z_1,Z_2)
+=2\I\{(Y_2-Y_1)(X_2-X_1)>0\}-1,
+\]
+where $Z_i=(X_i,Y_i)$. Thus,
+\begin{align*}
+h_1(Z_1)
+&= \E\{h(Z_1,Z_2)\mid Z_1\} \\
+&= \E[\operatorname{sgn}\{(Y_1-Y)(X_1-X)\}\mid Z_1] \\
+&= \Prob\{(Y_1-Y)(X_1-X)>0\mid Z_1\} \\
+&\quad -\Prob\{(Y_1-Y)(X_1-X)<0\mid Z_1\} \\
+&= \{1-2F_X(X_1)\}\{1-2F_Y(Y_1)\} \\
+&\quad +4\{F_{X,Y}(X_1,Y_1)-F_X(X_1)F_Y(Y_1)\}.
+\end{align*}
+
+Under $H_0$, where $X$ and $Y$ are independent,
+\[
+h_1(Z_1)=\{1-2F_X(X_1)\}\{1-2F_Y(Y_1)\}.
+\]
+Then
+\[
+\E\{h_1(Z_1)\}=0
+\]
+and
+\[
+\Var\{h_1(Z_1)\}
+=\Var[\{1-2F_X(X_1)\}\{1-2F_Y(Y_1)\}]
+=\frac{1}{9}.
+\]
+In fact, under $H_0$,
+\[
+\sqrt n\,\hat\tau
+\xrightarrow{d}\mathcal N\left(0,\frac{4}{9}\right).
+\]
+\end{example}
+
+\newpage
+
+\section{Conditional Expectation}
+
+\subsection{Asymptotic Distribution}
+
+\textbf{Question:} How do we find the asymptotic distribution of a
+U-statistic?
+
+\textbf{Answer:} Use the following theorem of Slutsky type:
+\[
+X_n\xrightarrow{d}X,
+\qquad
+d(X_n,Y_n)\xrightarrow{p}0
+\quad\Longrightarrow\quad
+Y_n\xrightarrow{d}X.
+\]
+
+In particular, we find another sequence $\widehat U$ such that
+\begin{enumerate}
+    \item
+    \[
+    \sqrt n\,(U-\theta-\widehat U)\xrightarrow{p}0;
+    \]
+    \item the asymptotic distribution of $\widehat U$ is easy to
+    derive.
+\end{enumerate}
+
+We may use a sum of functions of individual observations,
+\[
+\widehat U=\sum_{i=1}^n f_i(X_i),
+\]
+where the functions are connected to the kernel
+$h(X_1,\ldots,X_r)$. Central limit theorems can then be applied under
+appropriate conditions.
+
+\begin{enumerate}
+    \item For a fixed-order, square-integrable U-statistic, higher-order
+    interaction terms are negligible at the $\sqrt n$ scale. Thus,
+    functions of single observations suffice for the first-order
+    approximation.
+
+    \item We find suitable functions by projection: we seek the element
+    of the linear space of functions of single variables that captures
+    as much of the variance of $U$ as possible. This leads to the idea
+    of Hájek projections.
+\end{enumerate}
+
+\begin{definition}[Hájek projection]
+Let $X_1,\ldots,X_n$ be independent random variables. The Hájek
+projection of a square-integrable random variable is its projection
+onto the class $\mathcal S$, consisting of all random variables of the
+form
+\[
+\sum_{i=1}^n g_i(X_i),
+\]
+where the $g_i$ are measurable functions satisfying
+\[
+\E\{g_i^2(X_i)\}<\infty.
+\]
+\end{definition}
+
+\begin{remark}
+The class $\mathcal S$ is of interest because the convergence in
+distribution of sums of independent random variables can be studied
+using central limit theorems and large deviation results.
+\end{remark}
+
+\subsection{Projection}
+
+To elaborate on the concept and practical usage of the Hájek
+projection, we first discuss the projection theorem.
+
+Consider a random variable $T\in L^2(P)$ and a linear space
+$\mathcal S$ of random variables with $\E(S^2)<\infty$ for every
+$S\in\mathcal S$. We write $S\in L^2(P)$ if $\E(S^2)<\infty$.
+Here $L^2(P)$ is the Hilbert space of square-integrable random
+variables.
+
+\begin{definition}
+A projection $\widehat S$ of $T$ onto $\mathcal S$ is a minimizer over
+$\mathcal S$ of $\E[(T-S)^2]$. That is,
+\[
+\widehat S:=\Pi_{\mathcal S}(T)
+=\operatorname*{arg\,min}_{S\in\mathcal S}
+\E[(T-S)^2].
+\]
+\end{definition}
+
+\begin{theorem}
+A random variable $\widehat S$ is a projection of $T$ onto
+$\mathcal S$ if and only if
+\begin{enumerate}
+    \item $\widehat S\in\mathcal S$; and
+
+    \item the error $T-\widehat S$ is orthogonal to $\mathcal S$, that
+    is,
+    \[
+    \E[(T-\widehat S)S]=0
+    \]
+    for every $S\in\mathcal S$.
+\end{enumerate}
+
+If $\widehat S_1$ and $\widehat S_2$ are both projections of $T$ onto
+$\mathcal S$, then
+\[
+\widehat S_1=\widehat S_2 \quad \text{a.s.}
+\]
+Thus, the projection is unique almost surely.
+\end{theorem}
+
+\begin{remark}
+\begin{enumerate}
+    \item The theorem does not assert the existence of a projection:
+    the infimum need not be attained. A projection exists if
+    $\mathcal S$ is closed under the second-moment norm.
+
+    \item If $\mathcal S$ contains constants, then $1\in\mathcal S$
+    and
+    \[
+    \E(T-\widehat S)=0
+    \quad\Longrightarrow\quad
+    \E(T)=\E(\widehat S).
+    \]
+
+    \item For every $S\in\mathcal S$,
+    \[
+    \Cov(T-\widehat S,S)=0.
+    \]
+
+    \item Orthogonality gives the Pythagorean rule:
+    \[
+    \E(T^2)
+    =\E[(T-\widehat S)^2]+\E(\widehat S^2).
+    \]
+    If $\mathcal S$ contains constants, the corresponding variance
+    identity is
+    \[
+    \Var(T)=\Var(T-\widehat S)+\Var(\widehat S).
+    \]
+
+    \item If $\mathcal S$ contains constants and
+    $\Var(\widehat S)=\Var(T)$, then
+    \[
+    \widehat S=T \quad\text{a.s.}
+    \]
+\end{enumerate}
+\end{remark}
+
+\begin{proof}
+First suppose that $\widehat S\in\mathcal S$ and
+\[
+\E[(T-\widehat S)S]=0
+\qquad\text{for every }S\in\mathcal S.
+\]
+For any $S\in\mathcal S$,
+\begin{align*}
+\E[(T-S)^2]
+&= \E\left[\{(T-\widehat S)+(\widehat S-S)\}^2\right] \\
+&= \E[(T-\widehat S)^2]
++\E[(\widehat S-S)^2],
+\end{align*}
+because $\widehat S-S\in\mathcal S$. Therefore,
+\[
+\E[(T-\widehat S)^2]\le \E[(T-S)^2],
+\]
+so $\widehat S$ is a projection. Equality holds only if
+$S=\widehat S$ almost surely, proving uniqueness.
+
+Conversely, suppose that $\widehat S$ is a projection. Then
+$\widehat S\in\mathcal S$. For any $\alpha\in\mathbb R$ and
+$S\in\mathcal S$,
+\begin{align*}
+\E[(T-\widehat S-\alpha S)^2]
+&=\E[(T-\widehat S)^2]
++\alpha^2\E(S^2) \\
+&\quad -2\alpha\E[(T-\widehat S)S].
+\end{align*}
+Since $\widehat S+\alpha S\in\mathcal S$, the left-hand side is at
+least $\E[(T-\widehat S)^2]$ for every $\alpha$. Hence
+\[
+\E[(T-\widehat S)S]=0.
+\]
+\end{proof}
+
+\begin{theorem}
+Let $\mathcal S_n$ be a sequence of linear spaces of
+square-integrable random variables containing constants. Suppose that
+$T_n$ has a projection $\widehat S_n$ onto $\mathcal S_n$ and that
+\[
+\frac{\Var(T_n)}{\Var(\widehat S_n)}\longrightarrow 1,
+\]
+with positive variances. Then
+\[
+\frac{T_n-\E(T_n)}{\sqrt{\Var(T_n)}}
+-
+\frac{\widehat S_n-\E(\widehat S_n)}
+{\sqrt{\Var(\widehat S_n)}}
+\xrightarrow{p}0.
+\]
+\end{theorem}
+
+\begin{proof}
+Let
+\[
+Z_n=
+\frac{T_n-\E(T_n)}{\sqrt{\Var(T_n)}}
+-
+\frac{\widehat S_n-\E(\widehat S_n)}
+{\sqrt{\Var(\widehat S_n)}}.
+\]
+Then $\E(Z_n)=0$ and
+\[
+\Var(Z_n)
+=
+2-\frac{2\Cov(T_n,\widehat S_n)}
+{\sqrt{\Var(T_n)}\sqrt{\Var(\widehat S_n)}}.
+\]
+By the projection theorem,
+\[
+\Cov(T_n-\widehat S_n,\widehat S_n)=0,
+\]
+so
+\[
+\Cov(T_n,\widehat S_n)=\Var(\widehat S_n).
+\]
+Therefore,
+\[
+\Var(Z_n)
+=
+2-2\sqrt{\frac{\Var(\widehat S_n)}{\Var(T_n)}}
+\longrightarrow 0.
+\]
+Thus, $Z_n\xrightarrow{p}0$ by Chebyshev's inequality.
+\end{proof}
+
+\begin{enumerate}
+    \item What linear spaces should one project onto? A richer space
+    retains more information. For example,
+    \[
+    \mathcal S_n=
+    \left\{
+    U=\sum_{i=1}^n g_i(X_i):
+    \E\{g_i^2(X_i)\}<\infty,\ \forall i
+    \right\}.
+    \]
+
+    \item The expectation $\E(X)$ solves the optimization problem
+    \[
+    \min_{a\in\mathbb R}\E[(X-a)^2].
+    \]
+    Thus, $\E(X)$ is the projection of $X$ onto the space of
+    constants.
+
+    Statistically, $\E(X)$ provides the best prediction of $X$ under
+    quadratic loss when no extra information is observed.
+
+    Similarly, consider
+    \[
+    \operatorname*{arg\,min}_{g:\mathbb R\to\mathbb R}
+    \E[\{X-g(Y)\}^2].
+    \]
+    This is the projection of $X$ onto the linear space of
+    square-integrable measurable functions of $Y$.
+\end{enumerate}
+
+\subsection{Conditional Expectation}
+
+
+Consider a probability space $(\Omega,\mathcal A,P)$, where $\Omega$
+is the sample space, $\mathcal A$ is a $\sigma$-field of events, and
+$P$ is a probability measure.
+
+\begin{definition}
+Let $X:\Omega\to\mathbb R$ be a random variable such that
+\[
+\E(|X|)=\int_\Omega |X(\omega)|\,dP(\omega)<\infty.
+\]
+Let $\mathcal G$ be a sub-$\sigma$-field of $\mathcal A$. The
+conditional expectation $\E[X\mid\mathcal G]$ is a random variable
+such that
+\begin{enumerate}
+    \item $\E[X\mid\mathcal G]$ is $\mathcal G$-measurable;
+
+    \item for every $G\in\mathcal G$,
+    \[
+    \E[\I_G X]
+    =\E[\I_G\E[X\mid\mathcal G]].
+    \]
+\end{enumerate}
+\end{definition}
+
+\begin{remark}
+\begin{enumerate}
+    \item For $X\ge0$ with $\E(X)<\infty$, define
+    \[
+    \nu(G)=\E[\I_GX],
+    \qquad G\in\mathcal G.
+    \]
+    Then $\nu$ is a measure on $\mathcal G$:
+    \begin{itemize}
+        \item $\nu(\varnothing)=0$;
+        \item $\nu(G)\ge0$;
+        \item for disjoint $G_1,G_2,\ldots\in\mathcal G$,
+        \[
+        \nu\left(\bigcup_iG_i\right)
+        =\sum_i\nu(G_i),
+        \]
+        by the monotone convergence theorem.
+    \end{itemize}
+    Also, $P(G)=0$ implies $\nu(G)=0$, so $\nu\ll P$ on
+    $\mathcal G$.
+
+    \item By the Radon--Nikodym theorem, if $\mu$ and $\nu$ are
+    $\sigma$-finite measures and $\nu\ll\mu$, there exists a
+    nonnegative measurable function $f$, unique $\mu$-almost
+    everywhere, such that
+    \[
+    \nu(A)=\int_A f\,d\mu.
+    \]
+    In the preceding construction, the theorem gives a
+    $\mathcal G$-measurable $f$ such that
+    \[
+    \E[\I_GX]
+    =\nu(G)
+    =\int_G f\,dP
+    =\E[\I_Gf].
+    \]
+    Thus, $\E[X\mid\mathcal G]=f$ satisfies the definition.
+
+    \item The conditional probability of $A$ given $\mathcal G$ is
+    defined by
+    \[
+    \Prob(A\mid\mathcal G)=\E[\I_A\mid\mathcal G],
+    \qquad A\in\mathcal A.
+    \]
+
+    \item If $X\in L^2(P)$, then
+    \[
+    \E[X\mid\mathcal G]\in L^2(\mathcal G,P)
+    \]
+    and
+    \[
+    \E\{Y[X-\E[X\mid\mathcal G]]\}=0
+    \qquad\text{for every }Y\in L^2(\mathcal G,P).
+    \]
+    Thus, $\E[X\mid\mathcal G]$ is the orthogonal projection of $X$
+    onto the closed linear subspace $L^2(\mathcal G,P)$.
+\end{enumerate}
+\end{remark}
+
+\subsection{Conditioning on Statistics}
+
+Let $X$ be a random variable on $(\Omega,\mathcal A,P)$ with
+$\E(|X|)<\infty$. Let $T$ be a measurable function
+\[
+T:(\Omega,\mathcal A)\longrightarrow(\mathcal T,\mathcal F).
+\]
+Such a function $T$ is called a statistic. Its induced probability
+measure is
+\[
+P_T(B)=P(T\in B)=P(T^{-1}(B)),
+\qquad B\in\mathcal F.
+\]
+
+\begin{definition}
+The $\sigma$-field induced by $T$ is
+\[
+\sigma(T)
+=\{T^{-1}(B):B\in\mathcal F\}
+=T^{-1}(\mathcal F).
+\]
+\end{definition}
+
+\begin{definition}
+For an integrable random variable $X$,
+\[
+\E[X\mid T]=\E[X\mid\sigma(T)].
+\]
+\end{definition}
+
+\begin{remark}
+A function $f:\Omega\to\mathbb R$ is $\sigma(T)$-measurable if and
+only if $f=g\circ T$ for some $\mathcal F$-measurable function $g$.
+Therefore, $\E[X\mid T]$ can be expressed as a measurable function of
+$T$:
+\[
+\E[X\mid T]=h(T).
+\]
+\end{remark}
+
+\begin{remark}
+Conditioning on $T$ is not the same as directly conditioning on an
+event $\{T=t\}$ of probability zero. This is related to the Borel
+paradox. Care must be taken to keep track of the $\sigma$-fields when
+conditioning on null events.
+\end{remark}
+
+\begin{example}
+Suppose that $(X,T)$ has joint probability density $p(x,t)$ with
+respect to Lebesgue measure on $\mathbb R^2$, and that
+$\E(|X|)<\infty$. Then
+\[
+\E[X\mid T]=\E[X\mid\sigma(T)]=h(T),
+\]
+where, writing
+\[
+p_T(t)=\int_{\mathbb R}p(x,t)\,dx,
+\]
+we may take
+\[
+h(t)=
+\begin{cases}
+\displaystyle
+\frac{\int_{\mathbb R}x\,p(x,t)\,dx}{p_T(t)},
+& p_T(t)>0 \text{ and the numerator is finite}, \\[1.2em]
+0, & \text{otherwise}.
+\end{cases}
+\]
+
+By Fubini's theorem, $h$ is Borel measurable, so $h(T)$ is
+$\sigma(T)$-measurable.
+
+For any $G\in\sigma(T)$, there exists a Borel set $B$ such that
+$G=T^{-1}(B)$. Hence,
+\begin{align*}
+\E[\I_GX]
+&=\E[\I_B(T)X] \\
+&=\int_{\mathbb R}\int_{\mathbb R}
+\I_B(t)x\,p(x,t)\,dx\,dt \\
+&=\int_{\mathbb R}\I_B(t)h(t)p_T(t)\,dt \\
+&=\E[\I_B(T)h(T)] \\
+&=\E[\I_Gh(T)].
+\end{align*}
+Therefore,
+\[
+h(T)=\E[X\mid T].
+\]
+\end{example}
+
+\subsection{Properties of Conditional Expectation}
+
+Let $X,Y,X_1,X_2,\ldots$ be integrable random variables on
+$(\Omega,\mathcal A,P)$, and let $\mathcal A_0$ be a
+sub-$\sigma$-field of $\mathcal A$. The following equalities and
+inequalities hold almost surely, under the stated conditions.
+
+\begin{enumerate}
+    \item If $X=c$ almost surely for $c\in\mathbb R$, then
+    \[
+    \E[X\mid\mathcal A_0]=c.
+    \]
+
+    \item
+    \begin{enumerate}
+        \item If $X$ is $\mathcal A_0$-measurable, then
+        \[
+        \E[X\mid\mathcal A_0]=X.
+        \]
+
+        \item If $\mathcal A_0=\mathcal A$, then
+        \[
+        \E[X\mid\mathcal A_0]=X.
+        \]
+
+        \item If $\mathcal A_0=\{\varnothing,\Omega\}$, then
+        \[
+        \E[X\mid\mathcal A_0]=\E(X).
+        \]
+    \end{enumerate}
+    These follow from the definition.
+
+    \item If $X\le Y$ almost surely, then
+    \[
+    \E[X\mid\mathcal A_0]
+    \le \E[Y\mid\mathcal A_0].
+    \]
+
+    \item If $a,b\in\mathbb R$ and $f(X),g(Y)$ are integrable, then
+    \[
+    \E[af(X)+bg(Y)\mid\mathcal A_0]
+    =
+    a\E[f(X)\mid\mathcal A_0]
+    +b\E[g(Y)\mid\mathcal A_0].
+    \]
+
+    \item
+    \[
+    \E\{\E[X\mid\mathcal A_0]\}=\E(X).
+    \]
+    Indeed,
+    \[
+    \E\{\E[X\mid\mathcal A_0]\}
+    =\E[\I_\Omega\E[X\mid\mathcal A_0]]
+    =\E[\I_\Omega X]
+    =\E(X).
+    \]
+
+    \item If $\mathcal A_0\subset\mathcal A_1\subset\mathcal A$, then
+    \[
+    \E[\E[X\mid\mathcal A_1]\mid\mathcal A_0]
+    =
+    \E[X\mid\mathcal A_0]
+    =
+    \E[\E[X\mid\mathcal A_0]\mid\mathcal A_1].
+    \]
+
+    To see this, let
+    \[
+    Z_0=\E[X\mid\mathcal A_0],
+    \qquad
+    Z_1=\E[X\mid\mathcal A_1].
+    \]
+    The variable $Z_0$ is both $\mathcal A_0$- and
+    $\mathcal A_1$-measurable. For any $B\in\mathcal A_0$,
+    \[
+    \E[\I_BZ_0]=\E[\I_BX]=\E[\I_BZ_1].
+    \]
+    Therefore,
+    \[
+    Z_0=\E[Z_1\mid\mathcal A_0].
+    \]
+
+    \item If $Y$ is $\mathcal A_0$-measurable and
+    $\E(|XY|)<\infty$, then
+    \[
+    \E[XY\mid\mathcal A_0]
+    =Y\E[X\mid\mathcal A_0].
+    \]
+    In particular,
+    \[
+    \E[h(T)f(X)\mid T]
+    =h(T)\E[f(X)\mid T],
+    \]
+    whenever the required integrability conditions hold.
+
+    To verify this first for $Y=\I_B$, where $B\in\mathcal A_0$, let
+    $Z_0=\E[X\mid\mathcal A_0]$. For every $A\in\mathcal A_0$,
+    \[
+    \E[\I_A\I_BX]
+    =\E[\I_{A\cap B}X]
+    =\E[\I_{A\cap B}Z_0]
+    =\E[\I_A\I_BZ_0].
+    \]
+    Hence
+    \[
+    \E[\I_BX\mid\mathcal A_0]=\I_BZ_0.
+    \]
+    The general result follows by approximation.
+
+    \item If $X$ and $Y$ are independent and
+    $\E(|g(X,Y)|)<\infty$ for a Borel measurable function $g$, then
+    \[
+    \E[g(X,Y)\mid Y=y]=\E[g(X,y)]
+    \qquad\text{for }P_Y\text{-almost every }y.
+    \]
+
+    \item \textbf{Jensen's inequality.}
+    Let $\phi:(a,b)\to\mathbb R$ be convex, where
+    $-\infty\le a<b\le\infty$. If
+    \[
+    \Prob(X\in(a,b))=1,
+    \qquad
+    \E(|\phi(X)|)<\infty,
+    \]
+    then
+    \[
+    \phi(\E[X\mid\mathcal A_0])
+    \le \E[\phi(X)\mid\mathcal A_0].
+    \]
+
+    \item \textbf{Monotone convergence theorem.}
+    If $0\le X_n\le X_{n+1}$ almost surely and
+    $X_n\to X$ almost surely, then
+    \[
+    \lim_{n\to\infty}\E[X_n\mid\mathcal A_0]
+    =\E[X\mid\mathcal A_0].
+    \]
+    The equality is understood in the extended sense if necessary.
+
+    \item \textbf{Fatou's lemma.}
+    If $X_n\ge0$ for every $n$, then
+    \[
+    \E[\liminf_{n\to\infty}X_n\mid\mathcal A_0]
+    \le
+    \liminf_{n\to\infty}\E[X_n\mid\mathcal A_0].
+    \]
+
+    \item \textbf{Dominated convergence theorem.}
+    If $|X_n|\le Y$ for every $n$, $\E(|Y|)<\infty$, and
+    $X_n\to X$ almost surely, then
+    \[
+    \E[X_n\mid\mathcal A_0]
+    \longrightarrow
+    \E[X\mid\mathcal A_0].
+    \]
+
+    \item \textbf{ANOVA.}
+    If $X\in L^2(P)$, then
+    \[
+    \Var(X)
+    =
+    \Var\{\E[X\mid\mathcal A_0]\}
+    +\E\{\Var[X\mid\mathcal A_0]\}.
+    \]
+
+    \item If $X,Y\in L^2(P)$, then
+    \[
+    \E\{Y\E[X\mid\mathcal A_0]\}
+    =
+    \E\{X\E[Y\mid\mathcal A_0]\}.
+    \]
+    Indeed,
+    \begin{align*}
+    \E\{Y\E[X\mid\mathcal A_0]\}
+    &=\E\{\E[Y\E[X\mid\mathcal A_0]\mid\mathcal A_0]\} \\
+    &=\E\{\E[X\mid\mathcal A_0]\E[Y\mid\mathcal A_0]\} \\
+    &=\E\{\E[X\E[Y\mid\mathcal A_0]\mid\mathcal A_0]\} \\
+    &=\E\{X\E[Y\mid\mathcal A_0]\}.
+    \end{align*}
+
+    \item If $X\ge0$, then
+    \[
+    \E[X\mid\mathcal A_0]
+    =
+    \int_0^\infty \Prob(X>t\mid\mathcal A_0)\,dt.
+    \]
+\end{enumerate}
+
+\newpage
+
+\section{U-statistics and Hájek Projection}
+
+\subsection{Hájek Projection}
+
+\begin{definition}[Hájek 投影]
+设 \(X_1,\ldots,X_n\) 相互独立。记 \(\mathcal S\) 为所有形如
+\[
+\sum_{i=1}^{n}g_i(X_i)
+\]
+的随机变量构成的集合，其中 \(g_i\) 为可测函数，且
+\[
+\E[g_i^2(X_i)]<\infty.
+\]
+一个平方可积随机变量在 \(\mathcal S\) 上的投影称为其
+\emph{Hájek 投影}。
+\end{definition}
+
+\begin{theorem}[Hájek 投影原理]
+设 \(X_1,\ldots,X_n\) 相互独立，且 \(\E(T^2)<\infty\)。则 \(T\) 在 \(\mathcal S\) 上的投影为
+\[
+\widehat S
+=
+\sum_{i=1}^{n}\E(T\mid X_i)-(n-1)\E(T).
+\]
+\end{theorem}
+
+\begin{proof}
+首先，由条件期望的 Jensen 不等式，
+\[
+\E\left[\{\E(T\mid X_i)\}^2\right]
+\leq
+\E\left[\E(T^2\mid X_i)\right]
+=
+\E(T^2)<\infty.
+\]
+因此 \(\widehat S\in\mathcal S\)。
+
+其次，由 \(X_1,\ldots,X_n\) 的独立性，对任意 \(i\)，
+\begin{align*}
+\E(\widehat S\mid X_i)
+&=
+\E(T\mid X_i)
++
+\sum_{j\ne i}\E\{\E(T\mid X_j)\mid X_i\}
+-(n-1)\E(T)\\
+&=
+\E(T\mid X_i).
+\end{align*}
+所以，对任意平方可积的 \(g_i(X_i)\)，
+\[
+\E\left[(T-\widehat S)g_i(X_i)\right]
+=
+\E\left[
+\{\E(T\mid X_i)-\E(\widehat S\mid X_i)\}
+g_i(X_i)
+\right]
+=0.
+\]
+对 \(i\) 求和可知，\(T-\widehat S\) 与 \(\mathcal S\) 中每个元素正交。因此，\(\widehat S\) 是所求投影。
+\end{proof}
+
+\begin{example}[二阶 U-statistic 的 Hájek 投影]
+设 \(X_1,\ldots,X_n\) 独立同分布，\(h\) 是对称核，且
+\[
+U_n
+=
+\binom n2^{-1}\sum_{i<j}h(X_i,X_j),
+\qquad
+\theta=\E[h(X_1,X_2)].
+\]
+记
+\[
+h_1(x)=\E[h(X_1,X_2)\mid X_1=x].
+\]
+由于包含 \(X_1\) 的核项共有 \(n-1\) 个，
+\begin{align*}
+\E(U_n\mid X_1)
+&=
+\binom n2^{-1}
+\left[
+(n-1)h_1(X_1)
++
+\left\{\binom n2-(n-1)\right\}\theta
+\right]\\
+&=
+\theta+\frac{2}{n}\{h_1(X_1)-\theta\}.
+\end{align*}
+因此，\(U_n\) 的 Hájek 投影为
+\[
+\theta+\frac{2}{n}\sum_{i=1}^{n}
+\{h_1(X_i)-\theta\}.
+\]
+记 \(\bar h_1(x)=h_1(x)-\theta\)，则 \(U_n-\theta\) 的投影为
+\[
+U_n^*
+=
+\frac{2}{n}\sum_{i=1}^{n}\bar h_1(X_i).
+\]
+
+更一般地，对于固定阶数 \(r\) 的 U-statistic，
+\[
+U_n^*
+=
+\frac{r}{n}\sum_{i=1}^{n}\bar h_1(X_i).
+\]
+若
+\[
+\xi_1=\Var(\bar h_1(X_1))<\infty,
+\]
+则中心极限定理给出
+\[
+\sqrt n\,U_n^*
+\xrightarrow{d}N(0,r^2\xi_1).
+\]
+\end{example}
+
+\subsection{Hoeffding 分解}
+
+Hájek 投影用单个观测的函数之和近似统计量。进一步考虑两个或更多观测的函数，可以得到 Hoeffding 分解。由于正交空间之和上的投影等于各空间投影之和，可以先将投影空间分解为相互正交的部分。
+
+设 \(X_1,\ldots,X_n\) 相互独立。对
+\(A\subseteq\{1,\ldots,n\}\)，记 \(\mathcal H_A\) 为所有形如
+\[
+g_A(X_i:i\in A)
+\]
+的平方可积随机变量构成的空间，其中对任意不包含 \(A\) 的指标集 \(B\)，
+\[
+\E[g_A(X_i:i\in A)\mid X_j:j\in B]=0.
+\]
+当 \(A=\varnothing\) 时，\(\mathcal H_{\varnothing}\) 是常数空间。由独立性，不同的 \(\mathcal H_A\) 两两正交。
+
+因而可以依次考虑常数空间、一阶空间、二阶空间等：
+\[
+[1],\qquad
+\left[\sum_i g_{\{i\}}(X_i)\right],\qquad
+\left[\sum_{i<j}g_{\{i,j\}}(X_i,X_j)\right],\quad\ldots
+\]
+其中 \(g_{\{i\}}\in\mathcal H_{\{i\}}\)，
+\(g_{\{i,j\}}\in\mathcal H_{\{i,j\}}\)。
+
+记 \(P_A(T)\) 为 \(T\) 在 \(\mathcal H_A\) 上的投影，则在前 \(r\) 阶空间之和上的投影为
+\[
+\sum_{|A|<r}P_A(T).
+\]
+特别地，常数空间与一阶空间之和上的投影就是 Hájek 投影。
+
+零阶、一阶和二阶投影分别为
+\begin{align*}
+P_{\varnothing}(T)
+&=\E(T),\\
+P_{\{i\}}(T)
+&=\E(T\mid X_i)-\E(T),\\
+P_{\{i,j\}}(T)
+&=
+\E(T\mid X_i,X_j)
+-\E(T\mid X_i)-\E(T\mid X_j)+\E(T).
+\end{align*}
+
+\begin{theorem}[Hoeffding 分解]
+设 \(X_1,\ldots,X_n\) 相互独立，且 \(\E(T^2)<\infty\)。对
+\(A\subseteq\{1,\ldots,n\}\)，\(T\) 在 \(\mathcal H_A\) 上的投影为
+\[
+P_A(T)
+=
+\sum_{B\subseteq A}
+(-1)^{|A|-|B|}
+\E(T\mid X_i:i\in B),
+\]
+其中 \(B=\varnothing\) 时的条件期望理解为 \(\E(T)\)。
+
+如果 \(T\) 与所有 \(B\subseteq A\) 对应的 \(\mathcal H_B\) 正交，则
+\[
+\E(T\mid X_i:i\in A)=0.
+\]
+空间 \(\mathcal H_B\), \(B\subseteq A\) 之和包含所有关于
+\((X_i:i\in A)\) 的平方可积函数。
+\end{theorem}
+
+\begin{remark}
+若 \(T=T(X_1,\ldots,X_n)\) 对样本置换对称，且
+\(X_1,\ldots,X_n\) 独立同分布，则 Hoeffding 分解可以写成
+\[
+T
+=
+\sum_{r=0}^{n}\ \sum_{|A|=r}
+g_r(X_i:i\in A),
+\]
+其中 \(g_0=\E(T)\)，而对 \(r\geq1\)，
+\[
+g_r(x_1,\ldots,x_r)
+=
+\sum_{B\subseteq\{1,\ldots,r\}}
+(-1)^{r-|B|}
+\E\!\left[
+T\mid X_i=x_i,\ i\in B
+\right].
+\]
+每个固定 \(r\) 对应的内层和，与一个 \(r\) 阶
+U-statistic 相差组合数因子。由于各项正交，
+\[
+\Var(T)
+=
+\sum_{r=1}^{n}
+\binom nr
+\E\left[g_r^2(X_1,\ldots,X_r)\right].
+\]
+\end{remark}
+
+\subsubsection{二阶核的分解}
+
+设 \(X_1,\ldots,X_n\) 独立同分布，\(h(x_1,x_2)\) 是对称核，并设
+\[
+\E[h^2(X_1,X_2)]<\infty.
+\]
+记
+\[
+\theta=\E[h(X_1,X_2)],
+\qquad
+U_n=\binom n2^{-1}\sum_{i<j}h(X_i,X_j).
+\]
+令 \(X,X'\) 为相互独立且与样本同分布的随机变量，定义
+\[
+g(x_1)=\E[h(x_1,X')]-\theta
+\]
+以及
+\[
+f(x_1,x_2)
+=
+h(x_1,x_2)
+-\E[h(x_1,X')]
+-\E[h(X,x_2)]
++\theta.
+\]
+则核的 Hoeffding 分解为
+\[
+h(x_1,x_2)
+=
+\theta+g(x_1)+g(x_2)+f(x_1,x_2).
+\]
+由此得到
+\[
+U_n-\theta
+=
+\frac{2}{n(n-1)}
+\sum_{i<j}f(X_i,X_j)
++
+\frac{2}{n}\sum_{i=1}^{n}g(X_i).
+\]
+
+右侧第二项是 Hájek 投影。在满足相应非退化条件时，它是
+\(\sqrt n\) 标准化下的主导项，因此
+\[
+\frac{\sqrt n}{2}(U_n-\theta)
+\approx
+\frac{1}{\sqrt n}\sum_{i=1}^{n}g(X_i).
+\]
+右侧可以通过中心极限定理近似为正态分布。
+
+\subsection{单样本 U-statistic 的渐近分布}
+
+设 \(U_n\) 是基于独立同分布样本 \(X_1,\ldots,X_n\) 的
+\(r\) 阶 U-statistic，核 \(h\) 固定且对称，记
+\[
+\theta=\E[h(X_1,\ldots,X_r)]
+\]
+和
+\[
+h_1(x)
+=
+\E[h(x,X_2,\ldots,X_r)]-\theta.
+\]
+则 \(U_n-\theta\) 的 Hájek 投影为
+\[
+\widehat U_n
+=
+\sum_{i=1}^{n}\E(U_n-\theta\mid X_i)
+=
+\frac{r}{n}\sum_{i=1}^{n}h_1(X_i).
+\]
+
+\begin{theorem}
+若
+\[
+\E[h^2(X_1,\ldots,X_r)]<\infty,
+\qquad
+\xi_1=\Var[h_1(X_1)]>0,
+\]
+则
+\[
+\sqrt n\,(U_n-\theta-\widehat U_n)
+\xrightarrow{p}0
+\]
+且
+\[
+\sqrt n\,(U_n-\theta)
+\xrightarrow{d}N(0,r^2\xi_1).
+\]
+\end{theorem}
+
+\begin{proof}
+包含 \(X_i\) 的核项共有 \(\binom{n-1}{r-1}\) 个，所以
+\[
+\E(U_n-\theta\mid X_i)
+=
+\binom nr^{-1}\binom{n-1}{r-1}h_1(X_i)
+=
+\frac rn h_1(X_i).
+\]
+因此
+\[
+\widehat U_n
+=
+\frac rn\sum_{i=1}^{n}h_1(X_i),
+\qquad
+\Var(\widehat U_n)=\frac{r^2\xi_1}{n}.
+\]
+由中心极限定理，
+\[
+\sqrt n\,\widehat U_n
+\xrightarrow{d}N(0,r^2\xi_1).
+\]
+
+由 U-statistic 的方差渐近式，
+\[
+\Var(U_n)\sim\frac{r^2\xi_1}{n}.
+\]
+由于 \(\widehat U_n\) 是 \(U_n-\theta\) 的正交投影，
+\[
+\Var(U_n-\theta-\widehat U_n)
+=
+\Var(U_n)-\Var(\widehat U_n)
+=
+o(n^{-1}).
+\]
+故
+\[
+\sqrt n\,(U_n-\theta-\widehat U_n)\xrightarrow{p}0.
+\]
+最后由 Slutsky 定理得到所述渐近正态性。
+\end{proof}
+
+\begin{example}[Kendall's tau]
+设 \((X_i,Y_i)\), \(i=1,\ldots,n\)，独立同分布，并假设边缘分布连续。Kendall 统计量可写为
+\[
+\tau_n
+=
+\frac{4}{n(n-1)}
+\sum_{i<j}
+\I\{(Y_j-Y_i)(X_j-X_i)>0\}-1.
+\]
+因此
+\[
+\tau_n+1
+=
+\binom n2^{-1}
+\sum_{i<j}
+2\I\{(Y_j-Y_i)(X_j-X_i)>0\}.
+\]
+
+在原假设 \(H_0:X\) 与 \(Y\) 相互独立下，
+\[
+\E(\tau_n+1)=1.
+\]
+相应核的一阶投影方差为 \(\xi_1=1/9\)，于是
+\[
+\sqrt n\,\tau_n
+\xrightarrow{d}N\left(0,\frac49\right).
+\]
+\end{example}
+
+\begin{example}[Wilcoxon 单样本符号秩统计量]
+设 \(X_1,\ldots,X_n\) 独立同分布，分布函数为 \(F\)，且不存在秩并列。Wilcoxon 正秩和统计量为
+\[
+T^+
+=
+\sum_{i=1}^{n}R_i\I(X_i>0),
+\]
+其中 \(R_i\) 是 \(|X_i|\) 的秩。它可表示为
+\[
+T^+
+=
+\sum_{i<j}\I(X_i+X_j>0)
++
+\sum_{i=1}^{n}\I(X_i>0).
+\]
+
+考虑相应的二阶 U-statistic
+\[
+U_n
+=
+\binom n2^{-1}
+\sum_{i<j}\I(X_i+X_j>0).
+\]
+若 \(F\) 连续，其中心化后的 Hájek 投影为
+\[
+\widehat U_n
+=
+-\frac{2}{n}\sum_{i=1}^{n}
+\left\{F(-X_i)-\E[F(-X_i)]\right\}.
+\]
+在 \(H_0:F\) 关于零对称且连续时，
+\[
+\E[F(-X_i)]=\frac12,
+\qquad
+\Var[F(-X_i)]=\frac1{12}.
+\]
+因此
+\[
+\sqrt n\left(U_n-\frac12\right)
+\xrightarrow{d}N\left(0,\frac13\right).
+\]
+\end{example}
+
+\subsection{双样本 U-statistics}
+
+Hoeffding 的工作之后，Lehmann 将 U-statistic 推广到
+\(k\)-样本问题。下面考虑双样本情形。
+
+设
+\[
+X_1,\ldots,X_m\overset{\mathrm{i.i.d.}}{\sim}F,
+\qquad
+Y_1,\ldots,Y_n\overset{\mathrm{i.i.d.}}{\sim}G,
+\]
+且两组样本相互独立。核函数
+\[
+h(x_1,\ldots,x_r,y_1,\ldots,y_s)
+\]
+分别关于 \(x_1,\ldots,x_r\) 和 \(y_1,\ldots,y_s\) 对称。相应的双样本 U-statistic 为
+\[
+U_{m,n}
+=
+\binom mr^{-1}\binom ns^{-1}
+\sum_{\alpha}\sum_{\beta}
+h(X_{\alpha_1},\ldots,X_{\alpha_r},
+  Y_{\beta_1},\ldots,Y_{\beta_s}),
+\]
+其中 \(\alpha\) 遍历 \(\{1,\ldots,m\}\) 的所有 \(r\) 元子集，
+\(\beta\) 遍历 \(\{1,\ldots,n\}\) 的所有 \(s\) 元子集。
+
+它是参数
+\[
+\theta
+=
+\E[h(X_1,\ldots,X_r,Y_1,\ldots,Y_s)]
+\]
+的无偏估计量。
+
+\begin{example}[均值差]
+取核
+\[
+h(x,y)=x-y.
+\]
+则
+\[
+\theta=\E(X_1)-\E(Y_1)=\mu_X-\mu_Y,
+\]
+且
+\begin{align*}
+U_{m,n}
+&=
+\frac{1}{mn}\sum_{i=1}^{m}\sum_{j=1}^{n}(X_i-Y_j)\\
+&=
+\frac{1}{mn}
+\left(
+n\sum_{i=1}^{m}X_i-m\sum_{j=1}^{n}Y_j
+\right)
+=
+\bar X_m-\bar Y_n.
+\end{align*}
+\end{example}
+
+\begin{example}[两样本顺序比较]
+取核
+\[
+h(x,y)=\I(y<x).
+\]
+则
+\[
+\theta=\Prob(Y_1<X_1),
+\qquad
+U_{m,n}
+=
+\frac{1}{mn}
+\sum_{i=1}^{m}\sum_{j=1}^{n}\I(Y_j<X_i)
+=
+\frac{w}{mn},
+\]
+其中 \(w\) 是满足 \(X_i>Y_j\) 的样本对数。
+\end{example}
+
+\subsubsection{双样本 U-statistic 的渐近分布}
+
+令
+\[
+N=m+n,
+\qquad
+\frac mN\longrightarrow\lambda,
+\qquad
+\frac nN\longrightarrow1-\lambda,
+\qquad 0<\lambda<1.
+\]
+
+双样本 Hájek 投影考虑形如
+\[
+\sum_{i=1}^{m}k_i(X_i)+\sum_{j=1}^{n}\ell_j(Y_j)
+\]
+的随机变量构成的空间。定义
+\begin{align*}
+h_{1,0}(x)
+&=
+\E[h(x,X_2,\ldots,X_r,Y_1,\ldots,Y_s)]-\theta,\\
+h_{0,1}(y)
+&=
+\E[h(X_1,\ldots,X_r,y,Y_2,\ldots,Y_s)]-\theta.
+\end{align*}
+则 \(U_{m,n}-\theta\) 的 Hájek 投影为
+\[
+\widehat U_{m,n}
+=
+\frac rm\sum_{i=1}^{m}h_{1,0}(X_i)
++
+\frac sn\sum_{j=1}^{n}h_{0,1}(Y_j).
+\]
+
+对于 \(0\leq c\leq r\)、\(0\leq d\leq s\)，令
+\[
+\begin{aligned}
+\xi_{c,d}
+=
+\Cov\bigl\{
+&h(X_1,\ldots,X_r,Y_1,\ldots,Y_s),\\
+&h(X_1,\ldots,X_c,X'_{c+1},\ldots,X'_r,
+   Y_1,\ldots,Y_d,Y'_{d+1},\ldots,Y'_s)
+\bigr\},
+\end{aligned}
+\]
+其中带撇号的随机变量是相应样本的独立副本。指标 \(c,d\) 分别表示两核中 \(X\) 和 \(Y\) 的重合数。特别地，
+\[
+\xi_{1,0}=\Var[h_{1,0}(X_1)],
+\qquad
+\xi_{0,1}=\Var[h_{0,1}(Y_1)].
+\]
+
+\begin{theorem}
+设
+\[
+\E[h^2(X_1,\ldots,X_r,Y_1,\ldots,Y_s)]<\infty.
+\]
+当 \(m,n\to\infty\) 且上述样本比例条件成立时，
+\[
+\sqrt N\,(U_{m,n}-\theta-\widehat U_{m,n})
+\xrightarrow{p}0
+\]
+并且
+\[
+\sqrt N\,(U_{m,n}-\theta)
+\xrightarrow{d}
+N\left(
+0,\,
+\frac{r^2\xi_{1,0}}{\lambda}
++
+\frac{s^2\xi_{0,1}}{1-\lambda}
+\right).
+\]
+若极限方差为零，上式理解为退化于零的极限。
+\end{theorem}
+
+\begin{proof}
+由投影中两组样本的独立性，
+\[
+\Var(\widehat U_{m,n})
+=
+\frac{r^2}{m}\xi_{1,0}
++
+\frac{s^2}{n}\xi_{0,1}.
+\]
+双样本 U-statistic 的方差展开表明
+\[
+\Var(U_{m,n})
+-
+\Var(\widehat U_{m,n})
+=
+o(N^{-1}).
+\]
+由投影的正交性，
+\[
+N\,\Var(U_{m,n}-\theta-\widehat U_{m,n})
+\longrightarrow0,
+\]
+从而第一项结论成立。
+
+另一方面，分别对两组投影项使用中心极限定理，并利用两组样本相互独立，可得
+\[
+\sqrt N\,\widehat U_{m,n}
+\xrightarrow{d}
+N\left(
+0,\,
+\frac{r^2\xi_{1,0}}{\lambda}
++
+\frac{s^2\xi_{0,1}}{1-\lambda}
+\right).
+\]
+再由 Slutsky 定理得到第二项结论。
+\end{proof}
+
+\begin{example}[Mann--Whitney 统计量]
+考虑核
+\[
+h(x,y)=\I(y<x),
+\]
+其对应的双样本 U-statistic 为
+\[
+U_{m,n}
+=
+\frac{1}{mn}
+\sum_{i=1}^{m}\sum_{j=1}^{n}\I(Y_j<X_i).
+\]
+它用于比较两组分布；较大的 \(U_{m,n}\) 表示数据中
+\(X_i>Y_j\) 的比例较高，对应参数
+\(\theta=\Prob(Y<X)\) 较大。
+
+若 \(F,G\) 连续，则
+\[
+h_{1,0}(x)=G(x)-\theta,
+\qquad
+h_{0,1}(y)=1-F(y)-\theta.
+\]
+故 \(U_{m,n}-\theta\) 的 Hájek 投影为
+\[
+\widehat U_{m,n}
+=
+\frac1m\sum_{i=1}^{m}
+\{G(X_i)-\E[G(X_i)]\}
+-
+\frac1n\sum_{j=1}^{n}
+\{F(Y_j)-\E[F(Y_j)]\}.
+\]
+
+在 \(H_0:F=G\) 且共同分布连续时，
+\[
+\theta=\frac12,
+\qquad
+\xi_{1,0}=\xi_{0,1}=\frac1{12}.
+\]
+因此，当两组样本的比例满足前述条件时，
+\[
+\sqrt{\frac{12mn}{m+n}}
+\left(U_{m,n}-\frac12\right)
+\xrightarrow{d}N(0,1).
+\]
+\end{example}
+
+\newpage
+
+\section{Concentration}
+
+\subsection{Sub-Gaussian Random Variables}
+
+\subsubsection{Motivation}
+
+Although a Gaussian random variable has unbounded support, most of its
+probability mass is concentrated near its mean. For example, if
+\[
+X\sim N(\mu,\sigma^2),
+\]
+then
+\[
+\Prob(|X-\mu|\leq 3\sigma)\approx 0.997.
+\]
+
+The Gaussian tail can be quantified by the Mills inequality:
+\[
+\Prob(|X-\mu|>t)
+\leq
+\sqrt{\frac{2}{\pi}}\frac{\sigma}{t}
+\exp\left(-\frac{t^2}{2\sigma^2}\right),
+\qquad t>0.
+\]
+
+For a standard Gaussian random variable \(X\sim N(0,1)\), the following
+properties are useful:
+\begin{itemize}
+    \item \textbf{Tail behavior:}
+    \[
+    \Prob(|X|\geq t)\leq 2\exp(-t^2/2),
+    \qquad t\geq 0.
+    \]
+
+    \item \textbf{Moment behavior:}
+    \[
+    \|X\|_p
+    :=
+    \{\E(|X|^p)\}^{1/p}
+    =
+    O(\sqrt p),
+    \qquad p\to\infty.
+    \]
+
+    \item \textbf{MGF of the square:} for some \(s>0\),
+    \[
+    \E\{\exp(sX^2)\}\leq 2.
+    \]
+
+    \item \textbf{Moment generating function:}
+    \[
+    \E\{\exp(sX)\}=\exp(s^2/2),
+    \qquad s\in\mathbb R.
+    \]
+\end{itemize}
+
+Gaussian tail bounds are useful for controlling averages of independent
+random variables. Suppose that
+\[
+X_1,\ldots,X_n\overset{\mathrm{i.i.d.}}{\sim}N(\mu,\sigma^2),
+\qquad
+\bar X_n=\frac1n\sum_{i=1}^nX_i.
+\]
+Then
+\[
+\Prob(|\bar X_n-\mu|>t)
+\leq
+2\exp\left(-\frac{nt^2}{2\sigma^2}\right).
+\]
+
+Consequently, for \(0<\delta<1\), with probability at least \(1-\delta\),
+\[
+\mu\in
+\left[
+\bar X_n-\sigma\sqrt{\frac{2\log(2/\delta)}{n}},
+\;
+\bar X_n+\sigma\sqrt{\frac{2\log(2/\delta)}{n}}
+\right].
+\]
+
+\subsubsection{Definitions and Tail Behavior}
+
+\begin{definition}[Sub-Gaussian random variable]
+A random variable \(X\in\mathbb R\) is sub-Gaussian with variance proxy
+\(\sigma^2\) if \(\E(X)=0\) and
+\[
+\E\{\exp(sX)\}
+\leq
+\exp(\sigma^2s^2/2),
+\qquad s\in\mathbb R.
+\]
+We write
+\[
+X\sim\operatorname{subG}(\sigma^2).
+\]
+\end{definition}
+
+\begin{remark}
+A random vector \(X\in\mathbb R^d\) is sub-Gaussian with variance proxy
+\(\sigma^2\) if \(\E(X)=0\) and
+\[
+u^T X\sim\operatorname{subG}(\sigma^2)
+\]
+for every unit vector \(u\in S^{d-1}\). We write
+\[
+X\sim\operatorname{subG}_d(\sigma^2).
+\]
+
+Similarly, a random matrix \(X\in\mathbb R^{d\times m}\) is sub-Gaussian
+with variance proxy \(\sigma^2\) if \(\E(X)=0\) and
+\[
+u^TXv\sim\operatorname{subG}(\sigma^2)
+\]
+for all unit vectors \(u\in S^{d-1}\) and \(v\in S^{m-1}\). We write
+\[
+X\sim\operatorname{subG}_{d\times m}(\sigma^2).
+\]
+\end{remark}
+
+\begin{theorem}[Tail behavior]
+Let \(X\sim\operatorname{subG}(\sigma^2)\), where \(\sigma>0\). For every
+\(t>0\),
+\[
+\Prob(X>t)\leq
+\exp\left(-\frac{t^2}{2\sigma^2}\right),
+\qquad
+\Prob(X<-t)\leq
+\exp\left(-\frac{t^2}{2\sigma^2}\right).
+\]
+Consequently,
+\[
+\Prob(|X|>t)
+\leq
+2\exp\left(-\frac{t^2}{2\sigma^2}\right).
+\]
+\end{theorem}
+
+\begin{proof}
+For \(s>0\), Chernoff's bound gives
+\[
+\begin{aligned}
+\Prob(X>t)
+&=\Prob(e^{sX}>e^{st})\\
+&\leq e^{-st}\E(e^{sX})\\
+&\leq \exp\left(\frac{\sigma^2s^2}{2}-st\right).
+\end{aligned}
+\]
+The exponent is minimized at \(s=t/\sigma^2\), yielding
+\[
+\Prob(X>t)\leq
+\exp\left(-\frac{t^2}{2\sigma^2}\right).
+\]
+Applying the same argument to \(-X\) proves the lower-tail bound. The
+two-sided bound follows by the union bound.
+\end{proof}
+
+\subsubsection{Moment Behavior}
+
+For \(X\sim N(0,\sigma^2)\),
+\[
+\E(|X|^k)
+=
+\frac{(2\sigma^2)^{k/2}}{\sqrt\pi}
+\Gamma\left(\frac{k+1}{2}\right).
+\]
+The absolute moments of a sub-Gaussian random variable have similar
+growth, up to multiplicative constants.
+
+\begin{theorem}[Moment behavior]
+Let \(X\sim\operatorname{subG}(\sigma^2)\). For every positive integer
+\(k\geq 1\),
+\[
+\E(|X|^k)
+\leq
+(2\sigma^2)^{k/2}k\Gamma(k/2).
+\]
+In particular,
+\[
+\{\E(|X|^k)\}^{1/k}
+\leq
+\sigma e^{1/e}\sqrt{k},
+\qquad k\geq 2,
+\]
+and
+\[
+\E(|X|)\leq \sigma\sqrt{2\pi}.
+\]
+\end{theorem}
+
+\begin{proof}
+By the tail bound,
+\[
+\begin{aligned}
+\E(|X|^k)
+&=\int_0^\infty \Prob(|X|^k>t)\,dt\\
+&\leq
+\int_0^\infty
+2\exp\left(-\frac{t^{2/k}}{2\sigma^2}\right)\,dt\\
+&=(2\sigma^2)^{k/2}k
+\int_0^\infty e^{-u}u^{k/2-1}\,du\\
+&=(2\sigma^2)^{k/2}k\Gamma(k/2).
+\end{aligned}
+\]
+For \(k\geq2\), using \(k^{1/k}\leq e^{1/e}\) and
+\(\Gamma(k/2)\leq(k/2)^{k/2}\) gives the stated moment bound.
+For \(k=1\), use \(\Gamma(1/2)=\sqrt\pi\).
+\end{proof}
+
+\begin{theorem}[From tails to the MGF]
+Suppose that \(\E X=0\) and, for every \(t>0\),
+\[
+\Prob(X>t)\leq e^{-t^2/(2\sigma^2)},
+\qquad
+\Prob(X<-t)\leq e^{-t^2/(2\sigma^2)}.
+\]
+Then there is a universal constant \(C>0\) such that
+\[
+\E(e^{sX})\leq \exp(C\sigma^2s^2),
+\qquad s\in\mathbb R.
+\]
+Thus \(X\) is sub-Gaussian with a variance proxy proportional to
+\(\sigma^2\).
+\end{theorem}
+
+\begin{proof}
+The tail assumption implies
+\[
+\E|X|^k\leq
+(2\sigma^2)^{k/2}k\Gamma(k/2).
+\]
+Since \(\E X=0\), the first-order term in the Taylor expansion of
+\(\E(e^{sX})\) vanishes. The moment bound controls the remaining
+terms by an exponential of the form
+\(\exp(C\sigma^2s^2)\), for a universal constant \(C>0\).
+The argument applies to both positive and negative \(s\).
+\end{proof}
+
+\begin{remark}
+The sub-Gaussian tail, moment, and MGF descriptions are equivalent up to
+changes in their constants. The variance proxy in the MGF bound need
+not be identical to the parameter appearing in a given tail bound.
+\end{remark}
+
+\subsubsection{Independent Sub-Gaussian Variables}
+
+If \(X_1,\ldots,X_n\) are i.i.d.\ \(N(0,\sigma^2)\), then for
+\(a\in\mathbb R^n\),
+\[
+\sum_{i=1}^n a_iX_i
+\sim N(0,\sigma^2\|a\|_2^2).
+\]
+A corresponding property holds for independent sub-Gaussian variables.
+
+\begin{theorem}
+Let \(X=(X_1,\ldots,X_n)^T\), where \(X_1,\ldots,X_n\) are independent
+and \(X_i\sim\operatorname{subG}(\sigma^2)\). Then
+\[
+X\sim\operatorname{subG}_n(\sigma^2).
+\]
+\end{theorem}
+
+\begin{proof}
+For any \(u\in S^{n-1}\) and \(s\in\mathbb R\), independence gives
+\[
+\begin{aligned}
+\E(e^{su^TX})
+&=\prod_{i=1}^n\E(e^{su_iX_i})\\
+&\leq
+\prod_{i=1}^n\exp(\sigma^2s^2u_i^2/2)\\
+&=\exp\left(\frac{\sigma^2s^2}{2}
+\sum_{i=1}^n u_i^2\right)
+=\exp(\sigma^2s^2/2).
+\end{aligned}
+\]
+Hence \(u^TX\sim\operatorname{subG}(\sigma^2)\).
+\end{proof}
+
+\begin{corollary}
+Under the preceding assumptions, for \(a\in\mathbb R^n\) with
+\(\|a\|_2>0\) and \(t>0\),
+\[
+\Prob\left(\sum_{i=1}^n a_iX_i>t\right)
+\leq
+\exp\left(-\frac{t^2}{2\sigma^2\|a\|_2^2}\right)
+\]
+and
+\[
+\Prob\left(\sum_{i=1}^n a_iX_i<-t\right)
+\leq
+\exp\left(-\frac{t^2}{2\sigma^2\|a\|_2^2}\right).
+\]
+In particular,
+\[
+\Prob(\bar X_n>t)
+\leq
+\exp\left(-\frac{nt^2}{2\sigma^2}\right),
+\qquad
+\Prob(\bar X_n<-t)
+\leq
+\exp\left(-\frac{nt^2}{2\sigma^2}\right).
+\]
+\end{corollary}
+
+\begin{remark}[Hoeffding inequality]
+Let \(X_1,\ldots,X_n\) be independent random variables such that
+\(X_i\in[a_i,b_i]\) almost surely. Then, for \(t>0\),
+\[
+\Prob\{|\bar X_n-\E(\bar X_n)|>t\}
+\leq
+2\exp\left(
+-\frac{2n^2t^2}{\sum_{i=1}^n(b_i-a_i)^2}
+\right).
+\]
+
+For example, if \(X\) is a Rademacher random variable, then
+\[
+\E(e^{sX})
+=
+\frac{e^s+e^{-s}}2
+=
+\cosh(s)
+\leq
+e^{s^2/2}.
+\]
+
+Hoeffding's inequality applies generally to bounded random variables.
+Its bound depends on the lengths of their ranges, but does not
+explicitly incorporate their variances.
+\end{remark}
+
+\subsubsection{The Sub-Gaussian Norm}
+
+\begin{definition}[Sub-Gaussian norm]
+The sub-Gaussian norm of \(X\) is
+\[
+\|X\|_{\psi_2}
+:=
+\inf\left\{
+t>0:\E\left[\exp\left(\frac{X^2}{t^2}\right)\right]\leq2
+\right\}.
+\]
+\end{definition}
+
+This is an Orlicz norm. With the usual convention, for a nondecreasing
+convex function \(\psi\) satisfying \(\psi(0)=0\),
+\[
+\|X\|_{\psi}
+:=
+\inf\left\{
+t>0:
+\E\left[\psi\left(\frac{|X|}{t}\right)\right]\leq1
+\right\}.
+\]
+The above \(\psi_2\) norm corresponds to
+\(\psi(u)=e^{u^2}-1\).
+
+For independent random variables with finite sub-Gaussian norms, a
+Hoeffding-type inequality can be written as
+\[
+\Prob\{|\bar X_n-\E(\bar X_n)|>t\}
+\leq
+2\exp\left(
+-\frac{c n^2t^2}
+{\sum_{i=1}^n\|X_i-\E X_i\|_{\psi_2}^2}
+\right),
+\]
+where \(c>0\) is a universal constant.
+
+\subsection{Sub-Exponential Random Variables}
+
+\subsubsection{Motivation and Definitions}
+
+Not every random variable is sub-Gaussian. For example, if
+\(X\sim\operatorname{Lap}(1)\), then
+\[
+\Prob(|X|>t)=e^{-t},
+\qquad t\geq0.
+\]
+This tail decays more slowly than a Gaussian tail. The MGF is
+\[
+\E(e^{sX})=\frac{1}{1-s^2},
+\qquad |s|<1,
+\]
+and is not finite for \(|s|\geq1\). Nevertheless,
+\[
+\E(e^{sX})\leq e^{2s^2},
+\qquad |s|<\frac12.
+\]
+Thus, locally near zero, the MGF has Gaussian-type behavior.
+
+\begin{theorem}
+Let \(X\) be centered and suppose that, for some \(\lambda>0\),
+\[
+\Prob(|X|>t)\leq 2\exp(-2t/\lambda),
+\qquad t>0.
+\]
+Then, for every integer \(k\geq1\),
+\[
+\E(|X|^k)\leq\lambda^k k!,
+\qquad
+\{\E(|X|^k)\}^{1/k}\leq 2\lambda k.
+\]
+Moreover, for \(|s|\leq1/(2\lambda)\),
+\[
+\E(e^{sX})\leq e^{2s^2\lambda^2}.
+\]
+\end{theorem}
+
+\begin{proof}
+By integration of the tail,
+\[
+\begin{aligned}
+\E(|X|^k)
+&=k\int_0^\infty t^{k-1}\Prob(|X|>t)\,dt\\
+&\leq
+2k\int_0^\infty t^{k-1}e^{-2t/\lambda}\,dt\\
+&=2(\lambda/2)^k k\Gamma(k)
+\leq \lambda^k k!.
+\end{aligned}
+\]
+This also gives the displayed bound on the \(k\)-th root.
+
+Since \(\E X=0\), for \(|s|\leq1/(2\lambda)\),
+\[
+\begin{aligned}
+\E(e^{sX})
+&\leq
+1+\sum_{k=2}^{\infty}
+\frac{|s|^k\E|X|^k}{k!}\\
+&\leq
+1+\sum_{k=2}^{\infty}(|s|\lambda)^k\\
+&\leq 1+2s^2\lambda^2
+\leq e^{2s^2\lambda^2}.
+\end{aligned}
+\]
+\end{proof}
+
+\begin{definition}[Sub-exponential random variable]
+A random variable \(X\) is sub-exponential with parameter \(\lambda>0\),
+written \(X\sim\operatorname{subE}(\lambda)\), if \(\E X=0\) and
+\[
+\E(e^{sX})\leq e^{s^2\lambda^2/2},
+\qquad |s|\leq \lambda^{-1}.
+\]
+\end{definition}
+
+\begin{definition}[Sub-exponential norm]
+The sub-exponential norm of \(X\) is
+\[
+\|X\|_{\psi_1}
+:=
+\inf\left\{
+t>0:\E\left[\exp\left(\frac{|X|}{t}\right)\right]\leq2
+\right\}.
+\]
+It is the Orlicz norm corresponding to \(\psi(u)=e^u-1\).
+\end{definition}
+
+\begin{theorem}
+If \(X\sim\operatorname{subG}(\sigma^2)\), then
+\[
+Z=X^2-\E(X^2)\sim\operatorname{subE}(16\sigma^2).
+\]
+\end{theorem}
+
+\begin{proof}
+For \(k\geq2\), convexity and Jensen's inequality give
+\[
+\E|Z|^k
+\leq
+2^{k-1}\left\{\E|X|^{2k}+(\E X^2)^k\right\}
+\leq 2^k\E|X|^{2k}.
+\]
+By the sub-Gaussian moment bound,
+\[
+\E|X|^{2k}
+\leq (2\sigma^2)^k\,2k\Gamma(k)
+=2(2\sigma^2)^k k!.
+\]
+Therefore
+\[
+\frac{\E|Z|^k}{k!}\leq (8\sigma^2)^k.
+\]
+Since \(\E Z=0\), for \(|s|\leq1/(16\sigma^2)\),
+\[
+\begin{aligned}
+\E(e^{sZ})
+&\leq
+1+\sum_{k=2}^{\infty}
+\frac{|s|^k\E|Z|^k}{k!}\\
+&\leq
+1+\sum_{k=2}^{\infty}(8|s|\sigma^2)^k\\
+&\leq
+1+128s^2\sigma^4
+\leq
+\exp(128s^2\sigma^4).
+\end{aligned}
+\]
+The exponent equals \(s^2(16\sigma^2)^2/2\), which proves the result.
+\end{proof}
+
+\subsubsection{Bernstein Inequalities}
+
+Sub-exponential random variables also give exponential deviation
+bounds. For large deviations, the resulting bound is weaker than the
+corresponding sub-Gaussian bound.
+
+\begin{theorem}[Bernstein inequality]
+Let \(X_1,\ldots,X_n\) be independent and
+\(X_i\sim\operatorname{subE}(\lambda)\). Then, for \(t>0\),
+\[
+\Prob(\bar X_n>t)\vee\Prob(\bar X_n<-t)
+\leq
+\exp\left[
+-\frac n2
+\left(\frac{t^2}{\lambda^2}\wedge\frac{t}{\lambda}\right)
+\right].
+\]
+\end{theorem}
+
+\begin{proof}
+For \(0<s\leq1/\lambda\), Chernoff's bound and independence imply
+\[
+\Prob(\bar X_n>t)
+\leq
+e^{-snt}\prod_{i=1}^n\E(e^{sX_i})
+\leq
+\exp\left(-snt+\frac{ns^2\lambda^2}{2}\right).
+\]
+Choose
+\[
+s=\min\left(\frac{t}{\lambda^2},\frac1\lambda\right).
+\]
+This gives the upper-tail result. The lower-tail bound follows by
+applying the same argument to \(-X_i\).
+\end{proof}
+
+For independent centered random variables \(X_i\), the inequality can
+also be expressed in terms of the sub-exponential norms:
+\[
+\Prob\left(\left|\sum_{i=1}^nX_i\right|>t\right)
+\leq
+2\exp\left[
+-c\left(
+\frac{t^2}{\sum_{i=1}^n\|X_i\|_{\psi_1}^2}
+\wedge
+\frac{t}{\max_i\|X_i\|_{\psi_1}}
+\right)
+\right],
+\]
+where \(c>0\) is a universal constant.
+
+If the independent centered variables \(X_i\) are uniformly bounded,
+say \(|X_i|\leq K\) almost surely, another version uses
+\[
+\sigma^2=\sum_{i=1}^n\E(X_i^2).
+\]
+For \(t\geq0\),
+\[
+\Prob\left(\left|\sum_{i=1}^nX_i\right|>t\right)
+\leq
+2\exp\left[
+-\frac{t^2}{2(\sigma^2+Kt/3)}
+\right].
+\]
+The denominator incorporates the variance as well as the bound \(K\).
+
+A more general version is as follows. Let \(X_1,\ldots,X_n\) be
+independent random variables taking values in \(\mathcal X\), and let
+\(\gamma\) be a real-valued function on \(\mathcal X\). Suppose
+\[
+\E[\gamma(X_i)]=0
+\]
+and, for all integers \(m\geq2\),
+\[
+\frac1n\sum_{i=1}^n
+\E|\gamma(X_i)|^m
+\leq
+\frac{m!}{2}K^{m-2}.
+\]
+Then, for \(L>K\),
+\[
+\E\left[
+\exp\left\{\frac1L\sum_{i=1}^n\gamma(X_i)\right\}
+\right]
+\leq
+\exp\left\{\frac{n}{2(L^2-LK)}\right\}.
+\]
+Moreover, for \(t>0\),
+\[
+\Prob\left\{
+\frac1n\sum_{i=1}^n\gamma(X_i)
+\geq Kt+\sqrt{2t}
+\right\}
+\leq e^{-nt}.
+\]
+
+\subsection{Maximal Inequalities}
+
+Hoeffding and Bernstein inequalities control sums of independent random
+variables. In applications such as uniform laws of large numbers and
+empirical risk minimization, it is also useful to control maxima over
+families of random variables.
+
+\subsubsection{Maximum over a Finite Set}
+
+\begin{theorem}[Maximum over a finite set]
+Let \(X_1,\ldots,X_n\) satisfy
+\(X_i\sim\operatorname{subG}(\sigma^2)\). Then
+\[
+\E\left[\max_{1\leq i\leq n}X_i\right]
+\leq \sigma\sqrt{2\log n},
+\qquad
+\E\left[\max_{1\leq i\leq n}|X_i|\right]
+\leq \sigma\sqrt{2\log(2n)}.
+\]
+Moreover, for \(t>0\),
+\[
+\Prob\left(\max_iX_i>t\right)
+\leq ne^{-t^2/(2\sigma^2)}
+\]
+and
+\[
+\Prob\left(\max_i|X_i|>t\right)
+\leq 2ne^{-t^2/(2\sigma^2)}.
+\]
+\end{theorem}
+
+\begin{proof}
+For \(s>0\), Jensen's inequality gives
+\[
+\begin{aligned}
+\E\left(\max_iX_i\right)
+&=\frac1s\E\left[\log\left(e^{s\max_iX_i}\right)\right]\\
+&\leq
+\frac1s\log\left\{\E\left(\max_i e^{sX_i}\right)\right\}\\
+&\leq
+\frac1s\log\left\{\sum_{i=1}^n\E(e^{sX_i})\right\}\\
+&\leq
+\frac{\log n}{s}+\frac{s\sigma^2}{2}.
+\end{aligned}
+\]
+For \(n>1\), choosing
+\(s=\sqrt{2\log n}/\sigma\) proves the first expectation bound.
+For \(n=1\), it follows from \(\E X_1=0\).
+
+The upper-tail inequality follows from
+\[
+\Prob\left(\max_iX_i>t\right)
+\leq\sum_{i=1}^n\Prob(X_i>t)
+\leq ne^{-t^2/(2\sigma^2)}.
+\]
+Finally,
+\[
+\max_i|X_i|=\max(X_1,\ldots,X_n,-X_1,\ldots,-X_n).
+\]
+Applying the preceding results to these \(2n\) variables proves the
+absolute-maximum bounds.
+\end{proof}
+
+\begin{remark}
+\begin{enumerate}
+    \item Independence is not required in the maximal inequality.
+    \item In the Gaussian case, lower bounds are also available and can
+    reflect the correlations between the variables.
+    \item An extension to a maximum over an infinite set may not be
+    possible without further conditions.
+\end{enumerate}
+\end{remark}
+
+\subsubsection{Maxima over Convex Polytopes}
+
+\begin{definition}[Convex polytope]
+A convex polytope \(P\subset\mathbb R^d\) is the convex hull of a finite
+set of points. Denote its vertices, or extreme points, by \(V(P)\). Then
+\[
+P=\operatorname{conv}(V(P)).
+\]
+\end{definition}
+
+Let \(X\in\mathbb R^d\) and consider the family
+\[
+\mathcal F=\{\theta^TX:\theta\in P\}.
+\]
+Although this family can be infinite, its maximum over a polytope is
+determined by the vertices.
+
+\begin{theorem}
+For a convex polytope \(P\subset\mathbb R^d\) and \(c\in\mathbb R^d\),
+\[
+\max_{x\in P}c^Tx
+=
+\max_{x\in V(P)}c^Tx.
+\]
+\end{theorem}
+
+\begin{proof}
+Write \(V(P)=\{v_1,\ldots,v_N\}\). Every \(x\in P\) can be expressed as
+\[
+x=\sum_{i=1}^N\lambda_i v_i,
+\qquad
+\lambda_i\geq0,
+\qquad
+\sum_{i=1}^N\lambda_i=1.
+\]
+Therefore
+\[
+c^Tx
+=\sum_{i=1}^N\lambda_i c^Tv_i
+\leq
+\max_{1\leq i\leq N}c^Tv_i.
+\]
+The reverse inequality follows because \(V(P)\subset P\).
+\end{proof}
+
+\begin{theorem}
+Let \(P\) be a polytope with vertices \(v^{(1)},\ldots,v^{(N)}\), and
+let \(X\in\mathbb R^d\). Suppose that
+\[
+[v^{(i)}]^TX\sim\operatorname{subG}(\sigma^2),
+\qquad i=1,\ldots,N.
+\]
+Then
+\[
+\E\left[\max_{\theta\in P}\theta^TX\right]
+\leq\sigma\sqrt{2\log N},
+\]
+and
+\[
+\E\left[\max_{\theta\in P}|\theta^TX|\right]
+\leq\sigma\sqrt{2\log(2N)}.
+\]
+For \(t>0\),
+\[
+\Prob\left(\max_{\theta\in P}\theta^TX>t\right)
+\leq Ne^{-t^2/(2\sigma^2)}
+\]
+and
+\[
+\Prob\left(\max_{\theta\in P}|\theta^TX|>t\right)
+\leq 2Ne^{-t^2/(2\sigma^2)}.
+\]
+\end{theorem}
+
+\begin{proof}
+The linear maximum over \(P\) is attained at a vertex. Also,
+\[
+\max_{\theta\in P}|\theta^TX|
+=
+\max_{1\leq i\leq N}|[v^{(i)}]^TX|.
+\]
+The assertions follow from the finite-set maximal inequality.
+\end{proof}
+
+\begin{remark}
+The \(\ell_1\) unit ball
+\[
+B_1=
+\left\{x\in\mathbb R^d:
+\sum_{i=1}^d|x_i|\leq1\right\}
+\]
+is a polytope with exactly \(2d\) vertices.
+
+The Euclidean unit ball
+\[
+B_2=
+\left\{x\in\mathbb R^d:
+\sum_{i=1}^d x_i^2\leq1\right\}
+\]
+is not a polytope when \(d\geq2\). Nevertheless, a finite subset can be
+used to control the maximum over \(B_2\).
+\end{remark}
+
+\subsubsection{Epsilon-Nets}
+
+\begin{definition}[\(\epsilon\)-net]
+Let \(K\subset\mathbb R^d\), \(\epsilon>0\), and let \(d(\cdot,\cdot)\)
+be a distance on \(\mathbb R^d\). A set \(\mathcal N\subset K\) is an
+\(\epsilon\)-net of \(K\) if, for every \(z\in K\), there exists
+\(x\in\mathcal N\) such that
+\[
+d(x,z)<\epsilon.
+\]
+\end{definition}
+
+\begin{remark}
+If \(\mathcal N\) is an \(\epsilon\)-net with respect to a norm, every
+point of \(K\) is within distance \(\epsilon\) of a point in
+\(\mathcal N\). Every compact set admits a finite \(\epsilon\)-net.
+\end{remark}
+
+\begin{theorem}[Size of an \(\epsilon\)-net of \(B_2\)]
+For \(0<\epsilon<1\), the Euclidean unit ball \(B_2\) has an
+\(\epsilon\)-net \(\mathcal N\) satisfying
+\[
+|\mathcal N|
+\leq \left(\frac3\epsilon\right)^d.
+\]
+\end{theorem}
+
+\begin{proof}
+Choose \(x_1=0\). At each subsequent step, choose a point \(x_i\in B_2\)
+such that
+\[
+\|x_i-x_j\|_2\geq\epsilon
+\qquad\text{for all }j<i.
+\]
+Stop when no such point exists. At that point, the selected set is an
+\(\epsilon\)-net.
+
+The open Euclidean balls of radius \(\epsilon/2\) centered at the
+selected points are disjoint and lie inside
+\((1+\epsilon/2)B_2\). A volume comparison therefore yields
+\[
+|\mathcal N|(\epsilon/2)^d
+\leq (1+\epsilon/2)^d.
+\]
+This bound also shows that the selection procedure must stop after
+finitely many steps. Hence
+\[
+|\mathcal N|
+\leq \left(1+\frac2\epsilon\right)^d
+\leq \left(\frac3\epsilon\right)^d.
+\]
+\end{proof}
+
+\subsubsection{Maximum over the Euclidean Ball}
+
+\begin{theorem}
+Let \(X\in\mathbb R^d\) be sub-Gaussian with variance proxy
+\(\sigma^2\). Then
+\[
+\E\left[\max_{\theta\in B_2}\theta^TX\right]
+=
+\E\left[\max_{\theta\in B_2}|\theta^TX|\right]
+\leq 4\sigma\sqrt d.
+\]
+Moreover, for \(0<\delta<1\), with probability at least \(1-\delta\),
+\[
+\max_{\theta\in B_2}\theta^TX
+=
+\max_{\theta\in B_2}|\theta^TX|
+\leq
+4\sigma\sqrt d
++
+2\sigma\sqrt{2\log(1/\delta)}.
+\]
+\end{theorem}
+
+\begin{proof}
+Let \(\mathcal N\) be a \(1/2\)-net of \(B_2\) with
+\(|\mathcal N|\leq6^d\). For every \(\theta\in B_2\), write
+\(\theta=z+y\), where \(z\in\mathcal N\) and \(\|y\|_2<1/2\). Thus,
+\[
+\begin{aligned}
+\max_{\theta\in B_2}\theta^TX
+&\leq
+\max_{z\in\mathcal N}z^TX
++
+\max_{y\in B_2/2}y^TX\\
+&=
+\max_{z\in\mathcal N}z^TX
++
+\frac12\max_{\theta\in B_2}\theta^TX.
+\end{aligned}
+\]
+Consequently,
+\[
+\max_{\theta\in B_2}\theta^TX
+\leq 2\max_{z\in\mathcal N}z^TX.
+\]
+For each \(z\in B_2\), \(z^TX\) is sub-Gaussian with variance proxy at
+most \(\sigma^2\). The maximal inequality gives
+\[
+\begin{aligned}
+\E\left[\max_{\theta\in B_2}\theta^TX\right]
+&\leq
+2\sigma\sqrt{2\log|\mathcal N|}\\
+&\leq
+2\sigma\sqrt{2d\log6}
+\leq 4\sigma\sqrt d.
+\end{aligned}
+\]
+
+Similarly,
+\[
+\begin{aligned}
+\Prob\left(\max_{\theta\in B_2}\theta^TX>t\right)
+&\leq
+\Prob\left(2\max_{z\in\mathcal N}z^TX>t\right)\\
+&\leq
+6^d\exp\left(-\frac{t^2}{8\sigma^2}\right).
+\end{aligned}
+\]
+Setting the last expression equal to \(\delta\) gives
+\[
+t^2=8\sigma^2\{d\log6+\log(1/\delta)\}.
+\]
+Using \(\sqrt{a+b}\leq\sqrt a+\sqrt b\) gives the stated
+high-probability bound. Finally, since \(B_2\) is symmetric,
+\[
+\max_{\theta\in B_2}\theta^TX
+=
+\max_{\theta\in B_2}|\theta^TX|.
+\]
+\end{proof}
+
+\end{document}

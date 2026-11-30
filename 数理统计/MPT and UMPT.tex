@@ -1,0 +1,1151 @@
+\documentclass[12pt,a4paper]{ctexart}
+
+% ==================== 宏包 ====================
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+
+% ==================== 页面设置 ====================
+\geometry{
+    left=2.5cm,
+    right=2.5cm,
+    top=2.5cm,
+    bottom=2.5cm
+}
+
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.5em}
+\linespread{1.25}
+
+% ==================== 颜色设置 ====================
+\definecolor{myblue}{RGB}{30,70,150}
+\definecolor{mygreen}{RGB}{20,110,80}
+
+% ==================== 定理环境 ====================
+\newtheorem{theorem}{定理}[section]
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{remark}[theorem]{注}
+
+% ==================== 常用命令 ====================
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\ThetaNull}{\Theta_0}
+\newcommand{\ThetaAlt}{\Theta_1}
+
+% ==================== 文档开始 ====================
+\begin{document}
+
+\begin{center}
+    {\LARGE\bfseries Neyman--Pearson 引理与 MPT、UMPT 的联系}
+
+    \vspace{0.5cm}
+
+    {\large Statistical Inference 学习笔记}
+\end{center}
+
+\tableofcontents
+
+\newpage
+
+% ==================================================
+\section{MPT 与 UMPT 的基本概念}
+% ==================================================
+
+\subsection{最大功效检验（MPT）}
+
+考虑简单原假设与简单备择假设：
+
+\[
+H_0:\theta=\theta_0
+\qquad \text{vs.} \qquad
+H_1:\theta=\theta_1.
+\]
+
+设检验函数为 $\phi(X)$，其中
+
+\[
+\phi(X)=
+\begin{cases}
+1, & \text{拒绝 }H_0,\\
+0, & \text{不拒绝 }H_0.
+\end{cases}
+\]
+
+对于非随机化检验，$\phi(X)$ 只取 $0$ 或 $1$；
+对于随机化检验，允许 $\phi(X)\in[0,1]$，
+表示观察到样本 $X$ 后拒绝原假设的概率。
+
+定义功效函数：
+
+\[
+\beta_\phi(\theta)
+=
+\EE_\theta[\phi(X)].
+\]
+
+给定显著性水平 $\alpha$，若检验 $\phi^*$ 满足
+
+\[
+\boxed{
+\beta_{\phi^*}(\theta_1)
+\geq
+\beta_\phi(\theta_1)
+}
+\]
+
+对所有水平不超过 $\alpha$ 的检验 $\phi$ 都成立，
+则称 $\phi^*$ 为水平 $\alpha$ 的最大功效检验
+（Most Powerful Test，MPT）。
+
+\begin{tcolorbox}[
+    colback=blue!5,
+    colframe=myblue,
+    title=核心理解
+]
+MPT 的目标是：
+
+在第一类错误概率不超过 $\alpha$ 的约束下，
+使指定备择参数 $\theta_1$ 处的功效达到最大。
+\end{tcolorbox}
+
+
+\subsection{一致最大功效检验（UMPT）}
+
+现在考虑复合备择假设：
+
+\[
+H_0:\theta=\theta_0
+\qquad \text{vs.} \qquad
+H_1:\theta>\theta_0.
+\]
+
+备择参数空间为
+
+\[
+\ThetaAlt=(\theta_0,\infty).
+\]
+
+若存在同一个检验 $\phi^*$，使得对于任意
+
+\[
+\theta\in\ThetaAlt,
+\]
+
+都有
+
+\[
+\boxed{
+\beta_{\phi^*}(\theta)
+\geq
+\beta_\phi(\theta)
+}
+\]
+
+对所有水平不超过 $\alpha$ 的检验 $\phi$ 成立，
+则称 $\phi^*$ 为一致最大功效检验
+（Uniformly Most Powerful Test，UMPT）。
+
+注意：
+
+UMPT 要求同一个检验在整个备择参数空间中，
+对每一个参数值都具有最大功效。
+
+因此，
+
+\[
+\boxed{
+\text{UMPT}
+=
+\text{对所有备择参数同时成立的 MPT}
+}
+\]
+
+这里的 MPT 是指针对每个指定备择参数的最大功效性质。
+
+% ==================================================
+\section{Neyman--Pearson 引理}
+% ==================================================
+
+\subsection{引理的基本内容}
+
+考虑：
+
+\[
+H_0:\theta=\theta_0
+\qquad \text{vs.} \qquad
+H_1:\theta=\theta_1.
+\]
+
+记
+
+\[
+f_0(x)=f(x\mid\theta_0),
+\qquad
+f_1(x)=f(x\mid\theta_1).
+\]
+
+Neyman--Pearson 引理指出：
+
+对于给定的显著性水平 $\alpha$，
+可以构造如下形式的检验函数：
+
+\[
+\boxed{
+\phi^*(x)=
+\begin{cases}
+1,
+& f_1(x)>k f_0(x),\\[4pt]
+\gamma(x),
+& f_1(x)=k f_0(x),\\[4pt]
+0,
+& f_1(x)<k f_0(x),
+\end{cases}
+}
+\]
+
+其中
+
+\[
+0\leq\gamma(x)\leq1,
+\]
+
+并通过选择 $k$ 和边界随机化概率，
+使得
+
+\[
+\EE_{\theta_0}[\phi^*(X)]=\alpha.
+\]
+
+那么 $\phi^*$ 是水平 $\alpha$ 的 MPT。
+
+当两个假设下的分布具有共同支撑，
+且 $f_0(x)>0$ 时，
+拒绝条件可以写成似然比形式：
+
+\[
+\boxed{
+\frac{f(x\mid\theta_1)}
+{f(x\mid\theta_0)}>k.
+}
+\]
+
+
+\subsection{为什么选择似然比大的样本点？}
+
+似然比定义为
+
+\[
+\Lambda(x)
+=
+\frac{f(x\mid\theta_1)}
+{f(x\mid\theta_0)}.
+\]
+
+它反映的是：
+
+观察到样本 $x$ 时，
+数据相对于原假设而言支持备择假设的程度。
+
+若似然比较大，则该样本点相对更支持 $H_1$。
+
+因此，Neyman--Pearson 引理告诉我们：
+
+\begin{center}
+\textbf{在第一类错误概率受到限制时，}\\
+\textbf{优先将似然比大的样本点放入拒绝域。}
+\end{center}
+
+这样可以获得最大的功效。
+
+
+% ==================================================
+\section{如何利用 NP 引理寻找 UMPT？}
+% ==================================================
+
+\subsection{从简单备择假设出发}
+
+考虑复合备择假设：
+
+\[
+H_0:\theta=\theta_0
+\qquad \text{vs.} \qquad
+H_1:\theta>\theta_0.
+\]
+
+首先任意固定一个备择参数
+
+\[
+\theta_1>\theta_0.
+\]
+
+考虑简单假设检验：
+
+\[
+H_0:\theta=\theta_0
+\qquad \text{vs.} \qquad
+H_1:\theta=\theta_1.
+\]
+
+利用 Neyman--Pearson 引理构造 MPT。
+
+其拒绝域通常具有形式：
+
+\[
+R_{\theta_1}^*
+=
+\left\{
+x:
+\frac{f(x\mid\theta_1)}
+{f(x\mid\theta_0)}>k_{\theta_1}
+\right\}.
+\]
+
+这里用下标 $\theta_1$ 强调：
+
+最优拒绝域可能依赖于具体选择的备择参数。
+
+
+\subsection{如果最优检验不依赖于备择参数}
+
+假设对于所有
+
+\[
+\theta_1>\theta_0,
+\]
+
+NP 引理都给出同一个检验 $\phi^*$。
+
+那么对于每个 $\theta_1>\theta_0$，
+该检验都是 MPT。
+
+因此：
+
+\[
+\boxed{
+\beta_{\phi^*}(\theta)
+\geq
+\beta_\phi(\theta),
+\qquad
+\forall\theta>\theta_0.
+}
+\]
+
+这恰好满足 UMPT 的定义。
+
+于是得到：
+
+\begin{tcolorbox}[
+    colback=green!5,
+    colframe=mygreen,
+    title=从 MPT 到 UMPT
+]
+如果存在同一个水平 $\alpha$ 的检验，
+使它对复合备择假设中的每一个参数值
+都是 MPT，那么该检验就是 UMPT。
+\end{tcolorbox}
+
+
+\subsection{如果最优检验依赖于备择参数}
+
+假设不同备择参数对应的 MPT 不同：
+
+\[
+R_{\theta_1}^*
+\neq
+R_{\theta_2}^*.
+\]
+
+这表明不同备择参数可能偏好不同的拒绝规则。
+
+但是需要注意：
+
+\[
+\boxed{
+R_{\theta_1}^*\neq R_{\theta_2}^*
+\not\Rightarrow
+\text{UMPT 不存在}.
+}
+\]
+
+原因是 MPT 可能不唯一。
+
+只有当我们能够证明不存在一个
+对所有备择参数同时最优的共同检验时，
+才能断言 UMPT 不存在。
+
+
+% ==================================================
+\section{正态分布实例：从 MPT 得到 UMPT}
+% ==================================================
+
+设
+
+\[
+X_1,\ldots,X_n
+\overset{iid}{\sim}
+N(\theta,\sigma^2),
+\]
+
+其中 $\sigma^2$ 已知。
+
+考虑检验：
+
+\[
+H_0:\theta=\theta_0
+\qquad\text{vs.}\qquad
+H_1:\theta>\theta_0.
+\]
+
+我们的目标是寻找水平为 $\alpha$ 的 UMPT。
+
+
+\subsection{第一步：固定备择参数}
+
+任取
+
+\[
+\theta_1>\theta_0.
+\]
+
+考虑：
+
+\[
+H_0:\theta=\theta_0
+\qquad\text{vs.}\qquad
+H_1:\theta=\theta_1.
+\]
+
+
+\subsection{第二步：构造似然比}
+
+联合似然函数为
+
+\[
+L(\theta)
+=
+\left(
+\frac{1}{\sqrt{2\pi}\sigma}
+\right)^n
+\exp\left[
+-\frac{1}{2\sigma^2}
+\sum_{i=1}^n(X_i-\theta)^2
+\right].
+\]
+
+因此：
+
+\[
+\frac{L(\theta_1)}{L(\theta_0)}
+=
+\exp\left[
+\frac{n(\theta_1-\theta_0)}{\sigma^2}\bar X
+-
+\frac{n(\theta_1^2-\theta_0^2)}{2\sigma^2}
+\right].
+\]
+
+由于
+
+\[
+\theta_1>\theta_0,
+\]
+
+所以似然比是 $\bar X$ 的严格递增函数。
+
+根据 NP 引理，MPT 的拒绝域为
+
+\[
+\boxed{
+\bar X>c.
+}
+\]
+
+
+\subsection{第三步：确定临界值}
+
+在 $H_0$ 下：
+
+\[
+\bar X
+\sim
+N\left(
+\theta_0,\frac{\sigma^2}{n}
+\right).
+\]
+
+要求：
+
+\[
+P_{\theta_0}(\bar X>c)=\alpha.
+\]
+
+标准化得到：
+
+\[
+P\left(
+Z>
+\frac{c-\theta_0}{\sigma/\sqrt n}
+\right)=\alpha,
+\]
+
+其中
+
+\[
+Z\sim N(0,1).
+\]
+
+记 $z_\alpha$ 为标准正态分布的上侧
+$\alpha$ 分位数：
+
+\[
+P(Z>z_\alpha)=\alpha.
+\]
+
+因此：
+
+\[
+c
+=
+\theta_0+
+z_\alpha\frac{\sigma}{\sqrt n}.
+\]
+
+最终得到：
+
+\[
+\boxed{
+R^*
+=
+\left\{
+\bar X>
+\theta_0+
+z_\alpha\frac{\sigma}{\sqrt n}
+\right\}.
+}
+\]
+
+
+\subsection{第四步：判断是否为 UMPT}
+
+注意：
+
+虽然我们一开始固定了
+
+\[
+\theta_1>\theta_0,
+\]
+
+但最终得到的拒绝域
+
+\[
+R^*
+=
+\left\{
+\bar X>
+\theta_0+
+z_\alpha\frac{\sigma}{\sqrt n}
+\right\}
+\]
+
+完全不依赖于 $\theta_1$。
+
+因此，对于所有
+
+\[
+\theta_1>\theta_0,
+\]
+
+同一个检验都是 MPT。
+
+故：
+
+\[
+\boxed{
+R^*\text{ 是水平 }\alpha\text{ 的 UMPT}.
+}
+\]
+
+
+% ==================================================
+\section{如何扩大原假设？}
+% ==================================================
+
+现在将原假设扩大为：
+
+\[
+H_0:\theta\leq\theta_0
+\qquad\text{vs.}\qquad
+H_1:\theta>\theta_0.
+\]
+
+考虑之前得到的检验：
+
+\[
+R^*
+=
+\left\{
+\bar X>
+\theta_0+
+z_\alpha\frac{\sigma}{\sqrt n}
+\right\}.
+\]
+
+我们希望证明它仍然是 UMPT。
+
+
+\subsection{第一步：计算功效函数}
+
+定义：
+
+\[
+\beta(\theta)
+=
+P_\theta(X\in R^*).
+\]
+
+因此：
+
+\[
+\beta(\theta)
+=
+P_\theta\left(
+\bar X>
+\theta_0+
+z_\alpha\frac{\sigma}{\sqrt n}
+\right).
+\]
+
+标准化：
+
+\[
+\boxed{
+\beta(\theta)
+=
+1-\Phi\left(
+z_\alpha+
+\frac{\sqrt n(\theta_0-\theta)}{\sigma}
+\right).
+}
+\]
+
+
+\subsection{第二步：证明功效函数单调递增}
+
+对 $\theta$ 求导：
+
+\[
+\beta'(\theta)
+=
+\frac{\sqrt n}{\sigma}
+\varphi\left(
+z_\alpha+
+\frac{\sqrt n(\theta_0-\theta)}{\sigma}
+\right),
+\]
+
+其中 $\varphi$ 为标准正态密度函数。
+
+因为：
+
+\[
+\varphi(x)>0,
+\]
+
+所以：
+
+\[
+\boxed{
+\beta'(\theta)>0.
+}
+\]
+
+因此功效函数关于 $\theta$ 严格递增。
+
+
+\subsection{第三步：验证检验水平}
+
+因为功效函数单调递增，
+
+\[
+\sup_{\theta\leq\theta_0}\beta(\theta)
+=
+\beta(\theta_0).
+\]
+
+而：
+
+\[
+\beta(\theta_0)=\alpha.
+\]
+
+所以：
+
+\[
+\boxed{
+\sup_{\theta\leq\theta_0}
+P_\theta(X\in R^*)
+=
+\alpha.
+}
+\]
+
+因此，扩大原假设后，
+该检验仍然具有真实水平 $\alpha$。
+
+
+\subsection{第四步：证明仍然具有一致最大功效}
+
+原来我们已经证明，
+对于简单原假设
+
+\[
+H_0:\theta=\theta_0,
+\]
+
+该检验在每个 $\theta>\theta_0$ 下都是 MPT。
+
+现在扩大原假设：
+
+\[
+H_0:\theta\leq\theta_0.
+\]
+
+任何满足
+
+\[
+\sup_{\theta\leq\theta_0}
+\EE_\theta[\phi(X)]
+\leq\alpha
+\]
+
+的竞争检验，都必然满足：
+
+\[
+\EE_{\theta_0}[\phi(X)]
+\leq\alpha.
+\]
+
+因此，扩大原假设后，
+允许参与竞争的检验集合变小。
+
+既然 $\phi^*$ 在原来更大的候选集合中已经具有最大功效，
+那么它在现在更小的候选集合中仍然具有最大功效。
+
+所以：
+
+\[
+\boxed{
+R^*
+=
+\left\{
+\bar X>
+\theta_0+
+z_\alpha\frac{\sigma}{\sqrt n}
+\right\}
+}
+\]
+
+也是
+
+\[
+H_0:\theta\leq\theta_0
+\qquad\text{vs.}\qquad
+H_1:\theta>\theta_0
+\]
+
+的 UMPT。
+
+\begin{tcolorbox}[
+    colback=blue!5,
+    colframe=myblue,
+    title=扩大原假设的两个关键条件
+]
+\begin{enumerate}
+    \item 检验在扩大后的原假设下，
+    仍然满足水平 $\alpha$ 的约束。
+
+    \item 检验原本已经对每一个备择参数具有最大功效。
+\end{enumerate}
+
+第一个条件保证检验仍然合法，
+第二个条件保证它仍然最优。
+\end{tcolorbox}
+
+
+% ==================================================
+\section{单边检验与双边检验}
+% ==================================================
+
+\subsection{单边假设检验}
+
+单边假设检验是指参数只朝一个方向偏离给定值。
+
+例如：
+
+\[
+H_0:\theta\leq\theta_0
+\qquad\text{vs.}\qquad
+H_1:\theta>\theta_0,
+\]
+
+或者：
+
+\[
+H_0:\theta\geq\theta_0
+\qquad\text{vs.}\qquad
+H_1:\theta<\theta_0.
+\]
+
+对于正态均值检验，
+当备择假设为 $\theta>\theta_0$ 时，
+较大的 $\bar X$ 更支持备择假设。
+
+因此，不同备择参数通常对应相同方向的拒绝域。
+
+这为 UMPT 的存在提供了条件。
+
+
+\subsection{双边假设检验}
+
+考虑：
+
+\[
+H_0:\theta=\theta_0
+\qquad\text{vs.}\qquad
+H_1:\theta\neq\theta_0.
+\]
+
+备择假设包括两个方向：
+
+\[
+\theta>\theta_0
+\qquad\text{和}\qquad
+\theta<\theta_0.
+\]
+
+对于正态总体：
+
+\[
+X_i\overset{iid}{\sim}N(\theta,\sigma^2),
+\]
+
+其中 $\sigma^2$ 已知。
+
+若固定：
+
+\[
+\theta_1>\theta_0,
+\]
+
+NP 引理给出的 MPT 拒绝域为：
+
+\[
+\boxed{
+\bar X>
+\theta_0+
+z_\alpha\frac{\sigma}{\sqrt n}.
+}
+\]
+
+而当：
+
+\[
+\theta_1<\theta_0,
+\]
+
+NP 引理给出的 MPT 拒绝域为：
+
+\[
+\boxed{
+\bar X<
+\theta_0-
+z_\alpha\frac{\sigma}{\sqrt n}.
+}
+\]
+
+因此：
+
+右侧备择参数要求右尾拒绝域，
+左侧备择参数要求左尾拒绝域。
+
+在 $0<\alpha<1$ 时，
+这两个检验无法同时对所有备择参数达到最大功效。
+
+所以该双边正态均值检验不存在 UMPT。
+
+不过，这不代表双边检验无法构造。
+
+例如，常用的双边检验拒绝域为：
+
+\[
+\boxed{
+\left|
+\frac{\bar X-\theta_0}{\sigma/\sqrt n}
+\right|
+>
+z_{\alpha/2}.
+}
+\]
+
+这个检验具有水平 $\alpha$，
+但并不是整个双边备择假设下的 UMPT。
+
+
+% ==================================================
+\section{单调似然比（MLR）}
+% ==================================================
+
+\subsection{MLR 的定义}
+
+考虑一族概率密度函数或概率质量函数：
+
+\[
+\{f(x\mid\theta):\theta\in\Theta\}.
+\]
+
+如果存在统计量 $T(X)$，
+使得对于任意
+
+\[
+\theta_2>\theta_1,
+\]
+
+似然比
+
+\[
+\boxed{
+\frac{f(x\mid\theta_2)}
+{f(x\mid\theta_1)}
+}
+\]
+
+是 $T(x)$ 的非减函数，
+则称该分布族关于统计量 $T(X)$
+具有单调似然比性质
+（Monotone Likelihood Ratio，MLR）。
+
+这里默认似然比在适当的共同支撑上定义。
+
+直观地说：
+
+\begin{center}
+\textbf{当参数增大时，较大的 $T(X)$
+相对更支持较大的参数。}
+\end{center}
+
+
+\subsection{为什么 MLR 有助于寻找 UMPT？}
+
+考虑：
+
+\[
+H_0:\theta=\theta_0
+\qquad\text{vs.}\qquad
+H_1:\theta>\theta_0.
+\]
+
+任意固定：
+
+\[
+\theta_1>\theta_0.
+\]
+
+根据 Neyman--Pearson 引理，
+MPT 应当优先拒绝满足：
+
+\[
+\frac{f(x\mid\theta_1)}
+{f(x\mid\theta_0)}>k
+\]
+
+的样本点。
+
+如果分布族关于 $T(X)$ 具有 MLR 性质，
+那么似然比关于 $T(X)$ 非减。
+
+因此，较大的 $T(X)$ 应优先进入拒绝域。
+
+在适当条件下，
+我们可以构造：
+
+\[
+\boxed{
+R^*=\{T(X)>c_\alpha\}.
+}
+\]
+
+其中临界值满足：
+
+\[
+P_{\theta_0}(T(X)>c_\alpha)=\alpha.
+\]
+
+如果 $T(X)$ 是离散型统计量，
+可能需要在临界值处随机化。
+
+由于临界值由 $\theta_0$ 下的分布
+以及显著性水平 $\alpha$ 决定，
+而不是由具体的 $\theta_1$ 决定，
+
+所以同一个检验可能对所有
+$\theta_1>\theta_0$ 都是 MPT。
+
+这就得到 UMPT。
+
+
+\subsection{MLR 与 UMPT 的关系}
+
+\begin{tcolorbox}[
+    colback=green!5,
+    colframe=mygreen,
+    title=重要结论
+]
+对于具有单调似然比性质的分布族，
+在适当的正则性条件下，
+可以针对单边假设构造 UMPT。
+
+这正是 Karlin--Rubin 定理的核心思想。
+\end{tcolorbox}
+
+需要注意：
+
+MLR 是构造 UMP 检验的重要充分条件，
+但不是 UMP 检验存在的必要条件。
+
+
+% ==================================================
+\section{三个容易混淆的概念}
+% ==================================================
+
+\subsection{UMPT 不等于功效函数单调}
+
+UMPT 的定义是：
+
+\[
+\boxed{
+\beta_{\phi^*}(\theta)
+\geq
+\beta_\phi(\theta),
+\qquad
+\forall\theta\in\ThetaAlt.
+}
+\]
+
+它比较的是：
+
+\[
+\text{不同检验在同一个参数值下的功效。}
+\]
+
+而功效函数单调是指：
+
+\[
+\theta_2>\theta_1
+\Longrightarrow
+\beta_{\phi^*}(\theta_2)
+\geq
+\beta_{\phi^*}(\theta_1).
+\]
+
+它比较的是：
+
+\[
+\text{同一个检验在不同参数值下的功效。}
+\]
+
+因此，两者不是同一个概念。
+
+
+\subsection{不同 MPT 不一定意味着 UMPT 不存在}
+
+因为 MPT 可能不唯一。
+
+真正决定 UMPT 是否存在的，
+是能否找到一个共同的检验，
+使其对所有备择参数同时具有最大功效。
+
+
+\subsection{MLR 是充分工具，不是必要条件}
+
+具有 MLR 性质的分布族，
+在合适条件下可以构造单边 UMPT。
+
+但是，UMPT 的存在
+并不必然意味着分布族具有 MLR 性质。
+
+
+% ==================================================
+\section{总结}
+% ==================================================
+
+Neyman--Pearson 引理、MPT、UMPT 与 MLR
+之间的逻辑关系如下：
+
+\[
+\boxed{
+\begin{gathered}
+\text{固定显著性水平 }\alpha\\[6pt]
+\Downarrow\\[6pt]
+\text{针对一个备择参数 }\theta_1\\[6pt]
+\Downarrow\\[6pt]
+\text{利用 NP 引理寻找 MPT}\\[6pt]
+\Downarrow\\[6pt]
+\text{检查是否存在共同的最优检验}\\[6pt]
+\Downarrow\\[6pt]
+\text{若对所有 }\theta_1\in\ThetaAlt
+\text{ 都最优}\\[6pt]
+\Downarrow\\[6pt]
+\text{得到 UMPT}
+\end{gathered}
+}
+\]
+
+对于具有 MLR 性质的分布族，
+在适当条件下，
+上述过程可以进一步推广到单边复合假设检验。
+
+因此：
+
+\[
+\boxed{
+\text{NP 引理}
+\longrightarrow
+\text{MPT}
+\longrightarrow
+\text{UMPT}
+}
+\]
+
+而 MLR 性质则是实现这一推广的重要工具。
+
+\begin{tcolorbox}[
+    colback=blue!5,
+    colframe=myblue,
+    title=最终记忆
+]
+\textbf{MPT：}
+在指定备择参数下，功效最大。
+
+\medskip
+
+\textbf{UMPT：}
+同一个检验在所有备择参数下，功效都最大。
+
+\medskip
+
+\textbf{NP 引理：}
+通过似然比构造简单假设检验的 MPT。
+
+\medskip
+
+\textbf{MLR：}
+在合适的单边假设检验中，
+帮助证明不同备择参数对应共同的最优拒绝规则，
+从而构造 UMPT。
+\end{tcolorbox}
+
+\end{document}
