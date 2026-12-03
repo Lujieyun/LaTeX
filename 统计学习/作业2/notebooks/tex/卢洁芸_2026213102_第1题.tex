@@ -1,0 +1,397 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{xcolor}
+\geometry{margin=2cm}
+
+\lstset{
+    basicstyle=\small\ttfamily,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    breaklines=true,
+    columns=fullflexible
+}
+\lstdefinestyle{output}{
+    backgroundcolor=\color{blue!5},
+    basicstyle=\small\ttfamily\color{blue!80!black}
+}
+
+\title{卢洁芸_2026213102_第1题}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\# 《统计学习》作业2 — 第1题：局部加权逻辑回归
+
+**数据：** `wdbc.csv`（569 条观测，33 列）  
+**目标：** 使用 `mean\_radius` 和 `mean\_texture` 拟合局部加权逻辑回归，预测肿瘤恶性（y=1）/良性（y=0）
+
+\begin{lstlisting}
+import numpy as npimport pandas as pdimport matplotlib.pyplot as pltimport matplotlib# 中文字体设置 (macOS 可用 Heiti TC)matplotlib.rcParams['font.family'] = 'Heiti TC'matplotlib.rcParams['axes.unicode_minus'] = False# 读取数据df = pd.read_csv('../wdbc.csv')print(df.head())\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+   sample_id  target  ... worst_symmetry  worst_fractal_dimension
+0     842302       1  ...         0.4601                  0.11890
+1     842517       1  ...         0.2750                  0.08902
+2   84300903       1  ...         0.3613                  0.08758
+3   84348301       1  ...         0.6638                  0.17300
+4   84358402       1  ...         0.2364                  0.07678
+
+[5 rows x 33 columns]
+\end{lstlisting}
+
+\begin{lstlisting}
+# 数据划分
+train = df[df['split'] == 'train'].copy()
+val = df[df['split'] == 'valid'].copy()
+test = df[df['split'] == 'test'].copy()
+print(f'训练集: {len(train)} 条')
+print(f'验证集: {len(val)} 条')
+print(f'测试集: {len(test)} 条')\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+训练集: 341 条
+验证集: 114 条
+测试集: 114 条
+\end{lstlisting}
+
+\begin{lstlisting}
+# 提取特征和标签
+features = ['mean_radius', 'mean_texture']
+X_train = train[features].values.astype(float)
+y_train = train['target'].values.astype(float)
+X_val = val[features].values.astype(float)
+y_val = val['target'].values.astype(float)
+X_test = test[features].values.astype(float)
+y_test = test['target'].values.astype(float)
+
+# 标准化：使用训练集均值和总体标准差
+mu = X_train.mean(axis=0)
+sigma = X_train.std(axis=0, ddof=0)
+X_train_std = (X_train - mu) / sigma
+X_val_std = (X_val - mu) / sigma
+X_test_std = (X_test - mu) / sigma
+print(f'训练集均值: {mu}')
+print(f'训练集标准差(总体): {sigma}')\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+训练集均值: [14.18160411 19.28659824]
+训练集标准差(总体): [3.68908845 4.31615402]
+\end{lstlisting}
+
+---
+\#\# (a) 梯度、海森矩阵与牛顿法实现
+
+定义 \$\textbackslash tilde x\_i = (1, x\_i\textasciicircum \textbackslash top)\textasciicircum \textbackslash top \textbackslash in \textbackslash mathbb\{R\}\textasciicircum 3\$，预测概率
+
+\$\$
+p\_i = \textbackslash frac\{1\}\{1 + \textbackslash exp(-\textbackslash theta\textasciicircum \textbackslash top \textbackslash tilde x\_i)\}
+\$\$
+
+带正则化的加权对数似然
+
+\$\$
+\textbackslash ell\_x(\textbackslash theta) = \textbackslash sum\_\{i \textbackslash in \textbackslash text\{train\}\} w\_i(x) \textbackslash big\textbackslash \{ y\_i \textbackslash log p\_i + (1 - y\_i) \textbackslash log(1 - p\_i) \textbackslash big\textbackslash \} - \textbackslash frac\{\textbackslash lambda\}\{2\} \textbackslash |\textbackslash theta\textbackslash |\textasciicircum 2, \textbackslash quad \textbackslash lambda = 10\textasciicircum \{-4\}
+\$\$
+
+权重 \$w\_i(x) = \textbackslash exp\textbackslash big(-\textbackslash |x\_i - x\textbackslash |\textasciicircum 2 / (2h\textasciicircum 2)\textbackslash big)\$。
+
+**梯度：**
+
+\$\$
+\textbackslash nabla \textbackslash ell\_x(\textbackslash theta) = \textbackslash sum\_i w\_i(x) (y\_i - p\_i) \textbackslash tilde x\_i - \textbackslash lambda \textbackslash theta
+= \textbackslash tilde X\textasciicircum \textbackslash top W (y - p) - \textbackslash lambda \textbackslash theta
+\$\$
+
+其中 \$W = \textbackslash operatorname\{diag\}(w\_1, \textbackslash dots, w\_n)\$。
+
+**海森矩阵：**
+
+\$\$
+\textbackslash nabla\textasciicircum 2 \textbackslash ell\_x(\textbackslash theta) = -\textbackslash sum\_i w\_i(x) p\_i (1-p\_i) \textbackslash tilde x\_i \textbackslash tilde x\_i\textasciicircum \textbackslash top - \textbackslash lambda I
+= -\textbackslash tilde X\textasciicircum \textbackslash top W D \textbackslash tilde X - \textbackslash lambda I
+\$\$
+
+其中 \$D = \textbackslash operatorname\{diag\}(p\_1(1-p\_1), \textbackslash dots, p\_n(1-p\_n))\$。
+
+对 \$\textbackslash ell\_x\$ 最大化使用牛顿法：
+\$\textbackslash theta\textasciicircum \{(t+1)\} = \textbackslash theta\textasciicircum \{(t)\} - [\textbackslash nabla\textasciicircum 2 \textbackslash ell\_x(\textbackslash theta\textasciicircum \{(t)\})]\textasciicircum \{-1\} \textbackslash nabla \textbackslash ell\_x(\textbackslash theta\textasciicircum \{(t)\})\$。
+
+\begin{lstlisting}
+def sigmoid(z):
+    """Sigmoid 函数，防止溢出"""
+    return 1 / (1 + np.exp(-np.clip(z, -100, 100)))
+
+
+def add_intercept(X):
+    """添加截距列 1"""
+    return np.c_[np.ones(X.shape[0]), X]
+
+
+def local_weighted_logistic_regression(
+        x_query, X_train, y_train, h,
+        lam=1e-4, max_iter=50):
+    """
+    局部加权逻辑回归 — 牛顿法
+    参数:
+        x_query : (2,) — 待预测点的标准化特征
+        X_train : (n, 2) — 标准化训练特征
+        y_train : (n,) — 训练标签 (0/1)
+        h       : 带宽
+        lam     : 正则化强度 (默认 1e-4)
+        max_iter: 最大迭代次数 (默认 50)
+    返回:
+        theta : (3,) — 估计系数 [theta0, theta1, theta2]
+        prob  : 预测为类别 1 的概率
+    """
+    # 计算权重
+    dist2 = np.sum((X_train - x_query) ** 2, axis=1)
+    w = np.exp(-dist2 / (2 * h ** 2))
+
+    X_tilde = add_intercept(X_train)  # (n, 3)
+    theta = np.zeros(3)
+    g = np.zeros(3)
+
+    for iteration in range(max_iter):
+        p = sigmoid(X_tilde @ theta)  # (n,)
+        # 梯度: g = X^T W (y - p) - λθ
+        g = X_tilde.T @ (w * (y_train - p)) - lam * theta
+        # 梯度范数停止
+        if iteration > 0 and np.linalg.norm(g) < 1e-8:
+            break
+        # 海森矩阵: H = -X^T W diag(p(1-p)) X - λI
+        D_diag = p * (1 - p)
+        WD = w * D_diag
+        H = -X_tilde.T @ (WD[:, None] * X_tilde) - lam * np.eye(3)
+        # 牛顿方向: 求解 H δ = -g
+        delta = np.linalg.solve(H, -g)
+        # 当前目标 (负对数似然 + 正则化)
+        eps = 1e-15
+        logp = np.log(p + eps)
+        log1p = np.log(1 - p + eps)
+        old_obj = (
+            -np.sum(w * (y_train * logp
+                     + (1 - y_train) * log1p))
+            + lam / 2 * np.dot(theta, theta))
+        # 步长减半回溯
+        step_size = 1.0
+        while step_size > 1e-12:
+            theta_new = theta + step_size * delta
+            p_new = sigmoid(X_tilde @ theta_new)
+            logp_new = np.log(p_new + eps)
+            log1p_new = np.log(1 - p_new + eps)
+            new_obj = (
+                -np.sum(w * (y_train * logp_new
+                         + (1 - y_train) * log1p_new))
+                + lam / 2 * np.dot(theta_new, theta_new))
+            if new_obj <= old_obj:
+                theta = theta_new
+                break
+            step_size /= 2
+        if step_size <= 1e-12:
+            break
+    # 预测概率
+    prob = sigmoid(
+        np.dot(add_intercept(x_query.reshape(1, -1)),
+               theta))[0]
+    return theta, prob\end{lstlisting}
+
+\begin{lstlisting}
+# 测试函数
+theta_test, prob_test = local_weighted_logistic_regression(
+    X_train_std[0], X_train_std, y_train, h=0.5)
+print(f'估计的 theta: {theta_test}')
+print(f'预测为恶性的概率: {prob_test:.4f}')
+print(f'真实标签: {int(y_train[0])}')\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+估计的 theta: [-1.61538514  6.94030536  1.59429287]
+预测为恶性的概率: 0.9999
+真实标签: 1
+\end{lstlisting}
+
+---
+\#\# (b) 不同带宽下的决策边界
+
+为每个带宽 \$h \textbackslash in \textbackslash \{0.1, 0.5, 2\textbackslash \}\$ 绘制训练样本散点图，并在概率 \$P(y=1|x)=0.5\$ 处画出决策边界。
+
+\begin{lstlisting}
+def compute_decision_boundary(
+        h, X_train, y_train,
+        grid_res=100, lam=1e-4):
+    """在网格上逐点计算预测概率"""
+    x1_min = X_train[:, 0].min() - 0.5
+    x1_max = X_train[:, 0].max() + 0.5
+    x2_min = X_train[:, 1].min() - 0.5
+    x2_max = X_train[:, 1].max() + 0.5
+    xx1, xx2 = np.meshgrid(
+        np.linspace(x1_min, x1_max, grid_res),
+        np.linspace(x2_min, x2_max, grid_res))
+    grid_points = np.c_[xx1.ravel(), xx2.ravel()]
+    probs = np.zeros(grid_points.shape[0])
+    for i, x_q in enumerate(grid_points):
+        _, prob = local_weighted_logistic_regression(
+            x_q, X_train, y_train, h, lam=lam)
+        probs[i] = prob
+    return xx1, xx2, probs.reshape(xx1.shape)
+
+
+fig, axes = plt.subplots(1, 3, figsize=(18, 5.5))
+h_values = [0.1, 0.5, 2]
+
+for idx, h in enumerate(h_values):
+    ax = axes[idx]
+    xx1, xx2, prob_grid = compute_decision_boundary(
+        h, X_train_std, y_train, grid_res=30)
+    # 绘制训练样本
+    colors = ['#1f77b4', '#d62728']
+    for label in [0, 1]:
+        mask = y_train == label
+        ax.scatter(
+            X_train_std[mask, 0], X_train_std[mask, 1],
+            c=colors[label], label=f'y={int(label)}',
+            edgecolors='white', linewidth=0.5,
+            alpha=0.7, s=30)
+    ax.contour(xx1, xx2, prob_grid, levels=[0.5],
+               colors='black', linewidths=2)
+    ax.contour(xx1, xx2, prob_grid,
+               levels=[0.25, 0.75],
+               colors='gray', linewidths=1,
+               linestyles='--', alpha=0.5)
+    ax.set_title(f'h = {h}')
+    ax.set_xlabel('mean_radius (标准化)')
+    ax.set_ylabel('mean_texture (标准化)')
+    ax.legend(loc='best')
+    ax.set_aspect('equal')
+
+plt.suptitle(
+    '图1: 不同带宽下的局部加权逻辑回归决策边界',
+    fontsize=14, y=1.02)
+plt.tight_layout()
+plt.show()\end{lstlisting}
+
+\begin{center}\includegraphics[width=\textwidth]{卢洁芸_2026213102_第1题_images/img_1.png}\end{center}
+
+**带宽影响分析：**
+
+- **\$h=0.1\$（过小）：** 权重随距离急剧衰减，每个点只考虑极近的训练样本，决策边界高度非线性、曲折，方差大、偏差小，可能过拟合。
+
+- **\$h=0.5\$（适中）：** 局部邻域包含适当数量的样本，决策边界较为平滑。
+
+- **\$h=2\$（较大）：** 权重随距离衰减较慢，边界更为平滑，但仍保留局部加权的特性。只有当 \$h \textbackslash to \textbackslash infty\$ 时各权重才趋于 1，模型才趋近于普通正则化逻辑回归。
+
+根据验证集结果，三个候选值中 \$h=2\$ 的平均负对数似然最低。
+
+---
+\#\# (c) 带宽选择与测试集评估
+
+使用验证集上的**平均负对数似然**选择最优带宽：
+
+\$\$
+\textbackslash text\{ANLL\}(h) = -\textbackslash frac\{1\}\{|\textbackslash mathcal\{V\}|\} \textbackslash sum\_\{j \textbackslash in \textbackslash mathcal\{V\}\} \textbackslash big\textbackslash \{ y\_j \textbackslash log \textbackslash hat p\_j + (1 - y\_j) \textbackslash log(1 - \textbackslash hat p\_j) \textbackslash big\textbackslash \}
+\$\$
+
+其中 \$\textbackslash hat p\_j\$ 是以训练集数据、带宽 \$h\$ 对验证点 \$x\_j\$ 拟合 LWLR 的预测概率。选参后不合并重训。
+
+\begin{lstlisting}
+def average_negative_log_likelihood(
+        X_val, y_val, X_train, y_train, h, lam=1e-4):
+    """验证集上的平均负对数似然"""
+    nll_sum = 0.0
+    n = len(y_val)
+    for i in range(n):
+        _, prob = local_weighted_logistic_regression(
+            X_val[i], X_train, y_train, h, lam=lam)
+        prob = np.clip(prob, 1e-15, 1 - 1e-15)
+        nll_sum -= (
+            y_val[i] * np.log(prob)
+            + (1 - y_val[i]) * np.log(1 - prob))
+    return nll_sum / n
+
+
+h_candidates = [0.1, 0.5, 2]
+anll_values = {}
+for h in h_candidates:
+    anll = average_negative_log_likelihood(
+        X_val_std, y_val, X_train_std, y_train, h)
+    anll_values[h] = anll
+    print(f'h = {h:4.1f}  →  '
+
+          f'验证集平均负对数似然 = {anll:.6f}')
+
+best_h = min(anll_values, key=anll_values.get)
+print(f'\n最优带宽: h* = {best_h}')\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+h =  0.1  →  验证集平均负对数似然 = 0.775411
+h =  0.5  →  验证集平均负对数似然 = 0.383694
+h =  2.0  →  验证集平均负对数似然 = 0.325053
+
+最优带宽: h* = 2
+\end{lstlisting}
+
+\begin{lstlisting}
+# 测试集准确率
+def test_accuracy(
+        X_test, y_test, X_train, y_train, h, lam=1e-4):
+    correct = 0
+    n = len(y_test)
+    for i in range(n):
+        _, prob = local_weighted_logistic_regression(
+            X_test[i], X_train, y_train, h, lam=lam)
+        pred = 1 if prob >= 0.5 else 0
+        correct += (pred == y_test[i])
+    return correct / n
+
+
+test_acc_lwlr = test_accuracy(
+    X_test_std, y_test, X_train_std, y_train, best_h)
+test_correct_lwlr = int(test_acc_lwlr * len(y_test))
+print(f'局部加权逻辑回归 (h* = {best_h})')
+print(f'  测试集准确率: {test_acc_lwlr:.4f} '
+
+      f'({test_acc_lwlr*100:.2f}%)')
+print(f'  正确: {test_correct_lwlr} / {len(y_test)}')\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+局部加权逻辑回归 (h* = 2)
+  测试集准确率: 0.8947 (89.47%)
+  正确: 102 / 114
+\end{lstlisting}
+
+\#\#\# 对比：普通正则化逻辑回归（所有权重为 1）
+
+\begin{lstlisting}
+def regularized_logistic_regression(        X_train, y_train, lam=1e-4, max_iter=200):    """    普通（全局）正则化逻辑回归 — 牛顿法    等价于 LWLR 中所有权重 w_i = 1    """    X_tilde = add_intercept(X_train)    theta = np.zeros(X_tilde.shape[1])    eps = 1e-15    g = np.zeros(X_tilde.shape[1])    for iteration in range(max_iter):        p = sigmoid(X_tilde @ theta)        g = X_tilde.T @ (y_train - p) - lam * theta        if iteration > 0 and np.linalg.norm(g) < 1e-8:            break        D_diag = p * (1 - p)        H = -X_tilde.T @ (D_diag[:, None] * X_tilde) \            - lam * np.eye(X_tilde.shape[1])        delta = np.linalg.solve(H, -g)        logp = np.log(p + eps)        log1p = np.log(1 - p + eps)        old_obj = (            -np.sum(y_train * logp                    + (1 - y_train) * log1p)            + lam / 2 * np.dot(theta, theta))        step_size = 1.0        while step_size > 1e-12:            theta_new = theta + step_size * delta            p_new = sigmoid(X_tilde @ theta_new)            logp_new = np.log(p_new + eps)            log1p_new = np.log(1 - p_new + eps)            new_obj = (                -np.sum(y_train * logp_new                        + (1 - y_train) * log1p_new)                + lam / 2 * np.dot(theta_new, theta_new))            if new_obj <= old_obj:                theta = theta_new                break            step_size /= 2        if step_size <= 1e-12:            break    return thetatheta_global = regularized_logistic_regression(    X_train_std, y_train)print(f'普通逻辑回归估计系数: {theta_global}')# 测试集预测X_test_tilde = add_intercept(X_test_std)probs_global = sigmoid(X_test_tilde @ theta_global)preds_global = (probs_global >= 0.5).astype(float)test_acc_global = np.mean(preds_global == y_test)test_correct_global = int(test_acc_global * len(y_test))print(f'普通正则化逻辑回归')print(f'  测试集准确率: {test_acc_global:.4f} '      f'({test_acc_global*100:.2f}%)')print(f'  正确: {test_correct_global} / {len(y_test)}')\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+普通逻辑回归估计系数: [-0.61296763  4.14819545  1.12306177]
+普通正则化逻辑回归
+  测试集准确率: 0.8860 (88.60%)
+  正确: 101 / 114
+\end{lstlisting}
+
+\begin{lstlisting}
+# 汇总对比print('=' * 55)print(f'{"模型":<30s} {"准确率":>10s} {"正确数":>10s}')print('=' * 55)lwlr_label = f'LWLR (h*={best_h})'print(f'{lwlr_label:<30} '      f'{test_acc_lwlr:>10.4f} '      f"{test_correct_lwlr:>3d}/{len(y_test):>3d}")print(f'{"普通正则化逻辑回归":<30} '      f'{test_acc_global:>10.4f} '      f"{test_correct_global:>3d}/{len(y_test):>3d}")print('=' * 55)diff = test_correct_lwlr - test_correct_globaldiff_pct = (test_acc_lwlr - test_acc_global) * 100print(f'测试集共 {len(y_test)} 个样本，')print(f'两个模型分别预测正确 {test_correct_lwlr} 和 {test_correct_global} 个，')print(f'相差 {abs(diff)} 个样本；')print(f'准确率相差约 {abs(diff_pct):.2f} 个百分点。')print('这次结果不足以证明局部模型普遍更优。')\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+=======================================================
+模型                                    准确率        正确数
+=======================================================
+LWLR (h*=2)                        0.8947 102/114
+普通正则化逻辑回归                          0.8860 101/114
+=======================================================
+测试集共 114 个样本，
+两个模型分别预测正确 102 和 101 个，
+相差 1 个样本；
+准确率相差约 0.88 个百分点。
+这次结果不足以证明局部模型普遍更优。
+\end{lstlisting}
+
+
+
+\end{document}

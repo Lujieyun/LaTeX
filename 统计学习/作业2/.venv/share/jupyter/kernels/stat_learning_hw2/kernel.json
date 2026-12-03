@@ -1,0 +1,16 @@
+{
+ "argv": [
+  "/Users/joanne/Desktop/vscode-test/LaTeX/\u7edf\u8ba1\u5b66\u4e60/\u4f5c\u4e1a2/.venv/bin/python",
+  "-m",
+  "ipykernel_launcher",
+  "-f",
+  "{connection_file}"
+ ],
+ "display_name": "Python (.venv - \u7edf\u8ba1\u5b66\u4e60\u4f5c\u4e1a2)",
+ "language": "python",
+ "metadata": {
+  "debugger": true,
+  "supported_encryption": "curve"
+ },
+ "kernel_protocol_version": "5.5"
+}

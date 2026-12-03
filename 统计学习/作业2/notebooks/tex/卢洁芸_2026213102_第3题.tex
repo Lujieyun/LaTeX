@@ -1,0 +1,311 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{xcolor}
+\geometry{margin=2cm}
+
+\lstset{
+    basicstyle=\small\ttfamily,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    breaklines=true,
+    columns=fullflexible
+}
+\lstdefinestyle{output}{
+    backgroundcolor=\color{blue!5},
+    basicstyle=\small\ttfamily\color{blue!80!black}
+}
+
+\title{卢洁芸_2026213102_第3题}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\# 《统计学习》作业2 — 第3题：概率主成分分析与EM算法
+
+**数据：** `wine.csv`（178 条观测，16 列）  
+**目标：** 使用概率主成分分析（PPCA）提取 13 个化学测量特征的主要变化方向。  
+使用**全部样本**的 13 个特征，按列中心化和标准化（使用全样本总体标准差），不使用品种标签和数据划分。
+
+\begin{lstlisting}
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import matplotlib
+
+matplotlib.rcParams['font.family'] = 'Heiti TC'
+matplotlib.rcParams['axes.unicode_minus'] = False
+
+df = pd.read_csv('../wine.csv')
+print(df.head())\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+   sample_id  target  split  ...   hue  od280_od315  proline
+0          1       1  train  ...  1.04         3.92     1065
+1          2       1   test  ...  1.05         3.40     1050
+2          3       1   test  ...  1.03         3.17     1185
+3          4       1  train  ...  0.86         3.45     1480
+4          5       1  train  ...  1.04         2.93      735
+
+[5 rows x 16 columns]
+\end{lstlisting}
+
+\begin{lstlisting}
+# 提取 13 个化学特征（全样本）
+feature_cols = [
+    'alcohol', 'malic_acid', 'ash',
+    'alcalinity_of_ash', 'magnesium',
+    'total_phenols', 'flavanoids',
+    'nonflavanoid_phenols', 'proanthocyanins',
+    'color_intensity', 'hue', 'od280_od315',
+    'proline']
+
+X = df[feature_cols].values.astype(float)
+n, p = X.shape
+print(f'样本数 n = {n}, 特征维度 p = {p}')
+
+# 中心化和标准化（全样本总体标准差）
+X_center = X - X.mean(axis=0)
+X_std = X_center / X.std(axis=0, ddof=0)
+print('标准化后各列均值:')
+print(X_std.mean(axis=0).round(4).tolist())
+print('标准化后各列标准差:')
+print(X_std.std(axis=0, ddof=0).round(4).tolist())\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+样本数 n = 178, 特征维度 p = 13
+标准化后各列均值:
+[-0.0, -0.0, -0.0, -0.0, -0.0, 0.0, -0.0, 0.0, -0.0, 0.0, 0.0, 0.0, -0.0]
+标准化后各列标准差:
+[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+\end{lstlisting}
+
+---
+\#\# (a) 期望步（E 步）
+
+PPCA 模型：
+
+\$\$
+z\_i \textbackslash sim N(0, 1), \textbackslash quad
+x\_i \textbackslash mid z\_i \textbackslash sim N(u z\_i, \textbackslash sigma\textasciicircum 2 I\_p)
+\$\$
+
+由条件正态分布性质（提示）：
+
+\$\$
+z\_i \textbackslash mid x\_i \textbackslash sim N\textbackslash left(\textbackslash frac\{u\textasciicircum \textbackslash top x\_i\}\{M\}, \textbackslash frac\{\textbackslash sigma\textasciicircum 2\}\{M\}\textbackslash right), \textbackslash quad M = u\textasciicircum \textbackslash top u + \textbackslash sigma\textasciicircum 2
+\$\$
+
+因此 E 步所需的两个期望为：
+
+\$\$
+E(z\_i \textbackslash mid x\_i) = \textbackslash frac\{u\textasciicircum \textbackslash top x\_i\}\{M\}
+\$\$
+
+\$\$
+E(z\_i\textasciicircum 2 \textbackslash mid x\_i) = \textbackslash operatorname\{Var\}(z\_i \textbackslash mid x\_i) + [E(z\_i \textbackslash mid x\_i)]\textasciicircum 2
+= \textbackslash frac\{\textbackslash sigma\textasciicircum 2\}\{M\} + \textbackslash left(\textbackslash frac\{u\textasciicircum \textbackslash top x\_i\}\{M\}\textbackslash right)\textasciicircum 2
+\$\$
+
+\begin{lstlisting}
+def e_step(X, u, sigma2):
+    """
+    E 步：计算后验期望
+    E_z = E[z_i | x_i],  shape (n,)
+    E_z2 = E[z_i^2 | x_i],  shape (n,)
+    """
+    M = np.dot(u, u) + sigma2
+    E_z = X @ u / M
+    E_z2 = sigma2 / M + E_z ** 2
+    return E_z, E_z2\end{lstlisting}
+
+---
+\#\# (b) 最大化步（M 步）与 EM 算法实现
+
+最大化完全数据对数似然的期望 \$Q(u, \textbackslash sigma\textasciicircum 2)\$，得到更新公式：
+
+\$\$
+u\_\{\textbackslash text\{new\}\} = \textbackslash frac\{\textbackslash sum\_\{i=1\}\textasciicircum n x\_i \textbackslash , E(z\_i \textbackslash mid x\_i)\}\{\textbackslash sum\_\{i=1\}\textasciicircum n E(z\_i\textasciicircum 2 \textbackslash mid x\_i)\}
+\$\$
+
+\$\$
+\textbackslash sigma\textasciicircum 2\_\{\textbackslash text\{new\}\} = \textbackslash frac\{1\}\{np\} \textbackslash sum\_\{i=1\}\textasciicircum n \textbackslash Big[\textbackslash |x\_i\textbackslash |\textasciicircum 2 - 2 u\_\{\textbackslash text\{new\}\}\textasciicircum \textbackslash top x\_i \textbackslash , E(z\_i \textbackslash mid x\_i) + \textbackslash |u\_\{\textbackslash text\{new\}\}\textbackslash |\textasciicircum 2 \textbackslash , E(z\_i\textasciicircum 2 \textbackslash mid x\_i)\textbackslash Big]
+\$\$
+
+观测数据的边际对数似然（用于监控收敛）：
+
+\$\$
+x\_i \textbackslash sim N(0, uu\textasciicircum \textbackslash top + \textbackslash sigma\textasciicircum 2 I\_p)
+\$\$
+
+其对数似然为
+
+\$\$
+\textbackslash log L = -\textbackslash frac\{n\}\{2\} \textbackslash Big[ p \textbackslash log(2\textbackslash pi) + (p-1) \textbackslash log \textbackslash sigma\textasciicircum 2 + \textbackslash log(\textbackslash sigma\textasciicircum 2 + \textbackslash |u\textbackslash |\textasciicircum 2) \textbackslash Big]
+- \textbackslash frac\{1\}\{2\textbackslash sigma\textasciicircum 2\} \textbackslash sum\_i \textbackslash |x\_i\textbackslash |\textasciicircum 2
++ \textbackslash frac\{\textbackslash |u\textbackslash |\textasciicircum 2\}\{2\textbackslash sigma\textasciicircum 2(\textbackslash sigma\textasciicircum 2 + \textbackslash |u\textbackslash |\textasciicircum 2)\} \textbackslash sum\_i (u\textasciicircum \textbackslash top x\_i)\textasciicircum 2
+\$\$
+
+\begin{lstlisting}
+def observed_log_likelihood(X, u, sigma2):
+    """计算观测数据的对数似然"""
+    n, p = X.shape
+    u_norm2 = np.dot(u, u)
+    Xu = X @ u
+    sum_x2 = np.sum(X ** 2)
+    sum_xu2 = np.sum(Xu ** 2)
+
+    log_det = ((p - 1) * np.log(sigma2)
+               + np.log(sigma2 + u_norm2))
+    quad_form = (sum_x2 / sigma2
+                 - (u_norm2 / (sigma2 * (sigma2 + u_norm2)))
+                 * sum_xu2)
+    log_lik = (-n / 2) * (p * np.log(2 * np.pi)
+                          + log_det) - quad_form / 2
+    return log_lik\end{lstlisting}
+
+\begin{lstlisting}
+def m_step(X, E_z, E_z2):
+    """M 步：更新 u 和 sigma2"""
+    n, p = X.shape
+    u_new = (X.T @ E_z) / np.sum(E_z2)
+    # sigma2
+    X_norm2 = np.sum(X ** 2, axis=1)
+    u_norm2 = np.dot(u_new, u_new)
+    Xu = X @ u_new
+    sigma2_new = np.mean(
+        X_norm2 - 2 * Xu * E_z + u_norm2 * E_z2)
+    sigma2_new /= p
+    return u_new, sigma2_new\end{lstlisting}
+
+\begin{lstlisting}
+def ppca_em(X, max_iter=200, tol=1e-6):
+    """PPCA 的 EM 算法"""
+    n, p = X.shape
+    # 初值
+    u = np.ones(p) / np.sqrt(p)
+    sigma2 = 1.0
+
+    log_lik_trace = []
+    log_lik_old = -np.inf
+
+    for iteration in range(max_iter):
+        # E 步
+        E_z, E_z2 = e_step(X, u, sigma2)
+        # M 步
+        u, sigma2 = m_step(X, E_z, E_z2)
+        # 观测对数似然
+        log_lik = observed_log_likelihood(X, u, sigma2)
+        log_lik_trace.append(log_lik)
+
+        if abs(log_lik - log_lik_old) < tol:
+            print(f'收敛于第 {iteration + 1} 次迭代')
+            break
+        log_lik_old = log_lik
+    else:
+        print(f'达到最大迭代次数 ({max_iter})')
+
+    return u, sigma2, log_lik_trace
+
+
+u_hat, sigma2_hat, ll_trace = ppca_em(X_std)
+print(f'\n估计参数:')
+print(f'  u (13 维):')
+for j in range(13):
+    print(f'    {feature_cols[j]:>20s}: {u_hat[j]:+.6f}')
+print(f'  sigma2 = {sigma2_hat:.6f}')
+print(f'  最终对数似然: {ll_trace[-1]:.2f}')
+print(f'  迭代次数: {len(ll_trace)}')\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+收敛于第 71 次迭代
+
+估计参数:
+  u (13 维):
+                 alcohol: +0.289188
+              malic_acid: -0.491274
+                     ash: -0.004110
+       alcalinity_of_ash: -0.479518
+               magnesium: +0.284504
+           total_phenols: +0.790768
+              flavanoids: +0.847418
+    nonflavanoid_phenols: -0.598160
+         proanthocyanins: +0.628008
+         color_intensity: -0.177558
+                     hue: +0.594516
+             od280_od315: +0.753713
+                 proline: +0.574555
+  sigma2 = 0.691179
+  最终对数似然: -1468.36
+  迭代次数: 71
+\end{lstlisting}
+
+\begin{lstlisting}
+# 绘制对数似然曲线
+plt.figure(figsize=(10, 5))
+plt.plot(range(1, len(ll_trace) + 1), ll_trace,
+         'b-', linewidth=1.5)
+plt.xlabel('迭代次数')
+plt.ylabel('观测对数似然')
+plt.title('图3: PPCA — 观测对数似然随迭代次数变化')
+plt.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()\end{lstlisting}
+
+\begin{center}\includegraphics[width=\textwidth]{卢洁芸_2026213102_第3题_images/img_1.png}\end{center}
+
+---
+\#\# (c) 与普通 PCA 比较
+
+对同一数据进行普通 PCA，计算第一主成分的单位方向 \$v\_1\$，并报告 \$|v\_1\textasciicircum \textbackslash top \textbackslash hat u / \textbackslash |\textbackslash hat u\textbackslash ||\$（取绝对值消除符号差异）。
+
+\begin{lstlisting}
+# 普通 PCA：对协方差矩阵进行特征分解
+cov = X_std.T @ X_std / (n - 1)
+eigvals, eigvecs = np.linalg.eigh(cov)
+# 特征值升序排列，取最后一个（最大）
+v1 = eigvecs[:, -1]
+print('第一主成分方向 v1:')
+for j in range(13):
+    line = f'    {feature_cols[j]:>20s}: {v1[j]:+.6f}'
+    print(line)
+
+# 比较
+u_normalized = u_hat / np.linalg.norm(u_hat)
+abs_overlap = abs(np.dot(v1, u_normalized))
+print()
+print(f'|v1^T * u_hat/||u_hat||| = {abs_overlap:.6f}')
+print()
+if abs_overlap > 0.99:
+    print('两种方法得到的主方向几乎一致。')
+else:
+    print('两种方法的主方向存在一定差异。')\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+第一主成分方向 v1:
+                 alcohol: -0.144329
+              malic_acid: +0.245188
+                     ash: +0.002051
+       alcalinity_of_ash: +0.239320
+               magnesium: -0.141992
+           total_phenols: -0.394661
+              flavanoids: -0.422934
+    nonflavanoid_phenols: +0.298533
+         proanthocyanins: -0.313429
+         color_intensity: +0.088617
+                     hue: -0.296715
+             od280_od315: -0.376167
+                 proline: -0.286752
+
+|v1^T * u_hat/||u_hat||| = 1.000000
+
+两种方法得到的主方向几乎一致。
+\end{lstlisting}
+
+
+
+\end{document}

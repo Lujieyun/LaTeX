@@ -1,0 +1,202 @@
+\documentclass[12pt,oneside]{ctexart}
+
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage[
+    top=1.5cm,
+    bottom=2cm,
+    left=2cm,
+    right=2cm
+]{geometry}
+
+% 不显示页码
+\pagestyle{empty}
+
+\begin{document}
+
+\begin{center}
+    {\LARGE\textbf{chapter 4}}\\[0.5em]
+    姓名：卢洁芸 \qquad 学号：2026213102
+\end{center}
+
+\vspace{0.5em}
+
+% 第 13 题
+\noindent\textbf{13.}
+Let \(\{X_n,n\geq 1\}\) be iid with
+\[
+    P[X_1=1]=p=1-P[X_1=0].
+\]
+What is the probability that the pattern \(1,0,1\) appears
+infinitely often?
+
+\medskip
+\noindent\textbf{Hint:} Let
+\[
+    A_k=[X_k=1,X_{k+1}=0,X_{k+2}=1]
+\]
+and consider \(A_1,A_4,A_7,\ldots\).
+
+\newpage
+
+% 第 15 题
+\noindent\textbf{15.}
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+    \item A finite family \(\mathcal{B}_i,i\in I\) of
+    \(\sigma\)-algebras is independent iff for every choice
+    of non-negative \(\mathcal{B}_i\)-measurable random
+    variable \(Y_i,i\in I\), we have
+    \[
+        E\left(\prod_{i\in I}Y_i\right)
+        =\prod_{i\in I}E(Y_i).
+    \]
+
+    (One direction is immediate. For the opposite direction,
+    prove the result first for positive simple functions and
+    then extend.)
+
+    \item If \(\{\mathcal{B}_t,t\in T\}\) is an arbitrary
+    independent family of \(\sigma\)-algebras in
+    \((\Omega,\mathcal{B},P)\), the family
+    \(\{\mathcal{B}'_t,t\in T\}\) is again independent if
+    \(\mathcal{B}_t\supset\mathcal{B}'_t\), \((t\in T)\).
+
+    Deduce from this that \(\{f_t(X_t),t\in T\}\) is a family
+    of independent random variables if the family
+    \(\{X_t,t\in T\}\) is independent and the \(f_t\) are
+    measurable. In order for the family \(\{X_t,t\in T\}\)
+    of random variables to be independent, it is necessary
+    and sufficient that
+    \[
+        E\left(\prod_J f_j(X_j)\right)
+        =\prod_J E\bigl(f_j(X_j)\bigr)
+    \]
+    for every finite family \(\{f_j,j\in J\}\) of bounded
+    measurable functions.
+\end{enumerate}
+
+\newpage
+
+% 第 29 题
+\noindent\textbf{29.}
+Let
+\[
+    \Omega=\{1,\ldots,r\}^n
+    =\{(x_1,\ldots,x_n):x_i\in\{1,\ldots,r\},
+    \ i=1,\ldots,n\}
+\]
+and assume an assignment of probabilities such that each
+point of \(\Omega\) is equally likely. Define the coordinate
+random variables
+\[
+    X_i((x_1,\ldots,x_n))=x_i,
+    \qquad i=1,\ldots,n.
+\]
+Prove that the random variables \(X_1,\ldots,X_n\) are
+independent.
+
+\newpage
+
+% 第 30 题
+\noindent\textbf{30.}
+Refer to Subsection 4.3.2.
+
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+    \item Define
+    \[
+        A=\{[d_{2n}=0]\ \text{i.o.}\},
+        \qquad
+        B=\{[d_{2n+1}=1]\ \text{i.o.}\}.
+    \]
+    Show \(A\mathrel{\perp\!\!\!\perp}B\).
+
+    \item Define
+    \[
+        l_n(\omega)
+        :=\text{length of the run of \(0\)'s starting at }
+        d_n(\omega),
+    \]
+    \[
+        =
+        \begin{cases}
+            k\geq 1,
+            & \text{if }d_n(\omega)=0,\ldots,
+              d_{n+k-1}(\omega)=0,\ d_{n+k}(\omega)=1,\\
+            0,
+            & \text{if }d_n(\omega)=1.
+        \end{cases}
+    \]
+    Show
+    \begin{equation*}
+        P[l_n=k]=\left(\frac12\right)^{k+1},
+        \qquad
+        P[l_n\geq r]=\left(\frac12\right)^r.
+        \tag{4.18}
+    \end{equation*}
+
+    \item Show \(\{[l_n=0],n\geq 1\}\) are independent events.
+
+    \item Show
+    \(P\{[l_n=0]\ \text{i.o.}\}=1\).
+    (Use the Borel Zero-One Law.)
+
+    \item The events \(\{[l_n=1],n\geq 1\}\) are not
+    independent but the events \(\{[l_{2n}=1],n\geq 1\}\)
+    are, and therefore prove
+    \[
+        P\{[l_{2n}=1]\ \text{i.o.}\}=1
+    \]
+    so that
+    \[
+        P\{[l_n=1]\ \text{i.o.}\}=1.
+    \]
+
+    \item Let \(\log_2 n\) be the logarithm to the base \(2\)
+    of \(n\). Show
+    \begin{equation*}
+        P\left[
+            \limsup_{n\to\infty}\frac{l_n}{\log_2 n}
+            \leq 1
+        \right]=1.
+        \tag{4.19}
+    \end{equation*}
+
+    \noindent\textbf{Hint:} Show
+    \[
+        \sum_n P[l_n>(1+\epsilon)\log_2 n]<\infty
+    \]
+    and use Borel-Cantelli. Then replace \(\epsilon\) by
+    \(\epsilon_k\downarrow 0\).
+
+    \item Show
+    \[
+        P\left[
+            \limsup_{n\to\infty}\frac{l_n}{\log_2 n}
+            \geq 1
+        \right]=1.
+    \]
+    Combine this with (4.19).
+
+    \noindent\textbf{Hint:} Set \(r_n=[\log_2 n]\) and define
+    \(n_k\) by
+    \[
+        n_1=1,\quad n_2=1+r_1,\quad\ldots,\quad
+        n_{k+1}=n_k+r_{n_k}
+    \]
+    so that \(n_{k+1}-n_k=r_{n_k}\). Then
+    \[
+        [l_{n_k}\geq r_{n_k}]
+        \in\mathcal{B}(d_i,n_k\leq i<n_{k+1})
+    \]
+    and hence \(\{[l_{n_k}\geq r_{n_k}],k\geq 1\}\) are
+    independent events. Use the Borel Zero-One Law to show
+    \[
+        P\{[l_{n_k}\geq r_{n_k}]\ \text{i.o.}\}=1
+    \]
+    and hence
+    \[
+        P\{[l_n\geq r_n]\ \text{i.o.}\}=1.
+    \]
+\end{enumerate}
+
+\end{document}

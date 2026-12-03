@@ -1,0 +1,331 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{xcolor}
+\geometry{margin=2cm}
+
+\lstset{
+    basicstyle=\small\ttfamily,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    breaklines=true,
+    columns=fullflexible
+}
+\lstdefinestyle{output}{
+    backgroundcolor=\color{blue!5},
+    basicstyle=\small\ttfamily\color{blue!80!black}
+}
+
+\title{卢洁芸_2026213102_第5题}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\# 《统计学习》作业2 — 第5题：前馈神经网络的手写数字识别
+
+**数据：** `optdigits.csv`（5620 条观测，67 列）  
+**目标：** 训练单隐藏层神经网络识别手写数字（0-9）。
+
+**网络结构：** 输入 64 → 隐藏层 16（tanh）→ 输出层 10（softmax）
+
+像素特征除以 16 作为输入，使用固定训练集和测试集，验证集不使用。
+
+\begin{lstlisting}
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import matplotlib
+
+matplotlib.rcParams['font.family'] = 'Heiti TC'
+matplotlib.rcParams['axes.unicode_minus'] = False
+
+df = pd.read_csv('../optdigits.csv')
+print(df.head())\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+   sample_id  target  split  pixel_00  ...  pixel_60  pixel_61  pixel_62  pixel_63
+0          1       0  train         0  ...         7         1         0         0
+1          2       0  train         0  ...        15         3         0         0
+2          3       7  train         0  ...         0         0         0         0
+3          4       4  train         0  ...        15         2         0         0
+4          5       6  train         0  ...        14         7         0         0
+
+[5 rows x 67 columns]
+\end{lstlisting}
+
+\begin{lstlisting}
+# 数据划分
+train = df[df['split'] == 'train'].copy()
+test = df[df['split'] == 'test'].copy()
+
+# 像素列 (64 个)
+pixel_cols = [f'pixel_{i:02d}' for i in range(64)]
+
+# 提取特征，除以 16 归一化
+X_train = train[pixel_cols].values.astype(float) / 16.0
+y_train = train['target'].values.astype(int)
+X_test = test[pixel_cols].values.astype(float) / 16.0
+y_test = test['target'].values.astype(int)
+
+n_train, d = X_train.shape
+n_test = X_test.shape[0]
+n_classes = 10
+print(f'训练集: {n_train} 条')
+print(f'测试集: {n_test} 条')
+print(f'输入维度: {d}')
+print(f'类别数: {n_classes}')
+
+# 独热编码
+def one_hot(y, k=10):
+    return np.eye(k)[y]
+
+Y_train = one_hot(y_train, n_classes)\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+训练集: 3058 条
+测试集: 1797 条
+输入维度: 64
+类别数: 10
+\end{lstlisting}
+
+---
+\#\# (a) 前向传播与初始损失
+
+\#\#\# 网络结构
+
+\$\$
+h = \textbackslash tanh(W\_1 x + b\_1), \textbackslash quad s = W\_2 h + b\_2, \textbackslash quad p\_c = \textbackslash frac\{\textbackslash exp(s\_c)\}\{\textbackslash sum\_\{j=1\}\textasciicircum \{10\} \textbackslash exp(s\_j)\}
+\$\$
+
+多类交叉熵损失：
+
+\$\$
+L = -\textbackslash frac\{1\}\{n\} \textbackslash sum\_\{i=1\}\textasciicircum n \textbackslash sum\_\{c=1\}\textasciicircum \{10\} y\_\{ic\} \textbackslash log p\_\{ic\}
+\$\$
+
+初始化：\$W\_1, W\_2 \textbackslash sim N(0, 0.1\textasciicircum 2)\$，\$b\_1 = b\_2 = 0\$。
+
+\begin{lstlisting}
+np.random.seed(42)
+n_hidden = 16
+
+# 初始化权重
+W1 = np.random.normal(0, 0.1, (n_hidden, d))
+b1 = np.zeros(n_hidden)
+W2 = np.random.normal(0, 0.1, (n_classes, n_hidden))
+b2 = np.zeros(n_classes)
+
+def softmax(s):
+    s_shift = s - s.max(axis=1, keepdims=True)
+    exp_s = np.exp(s_shift)
+    return exp_s / np.sum(exp_s, axis=1, keepdims=True)
+
+def forward(X, W1, b1, W2, b2):
+    z1 = X @ W1.T + b1
+    h = np.tanh(z1)
+    s = h @ W2.T + b2
+    p = softmax(s)
+    return z1, h, s, p
+
+def cross_entropy(p, Y):
+    eps = 1e-15
+    return -np.mean(np.sum(Y * np.log(p + eps), axis=1))
+
+# 前向传播，计算初始损失
+z1, h, s, p = forward(X_train, W1, b1, W2, b2)
+initial_loss = cross_entropy(p, Y_train)
+print(f'初始训练损失: {initial_loss:.6f}')
+print()
+# 第一个训练样本的预测概率
+print('第一个训练样本的预测概率:')
+for c in range(10):
+    print(f'  数字 {c}: {p[0, c]:.6f}')
+print(f'\n真实标签: {y_train[0]}')
+print(f'预测类别: {np.argmax(p[0])}')\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+初始训练损失: 2.316545
+
+第一个训练样本的预测概率:
+  数字 0: 0.091202
+  数字 1: 0.104001
+  数字 2: 0.104132
+  数字 3: 0.101697
+  数字 4: 0.087821
+  数字 5: 0.093637
+  数字 6: 0.100532
+  数字 7: 0.089409
+  数字 8: 0.131729
+  数字 9: 0.095841
+
+真实标签: 0
+预测类别: 8
+\end{lstlisting}
+
+---
+\#\# (b) 误差反向传播与梯度下降
+
+\#\#\# 梯度推导
+
+对单个样本 \$i\$，令 \$L\_i = -\textbackslash sum\_c y\_\{ic\} \textbackslash log p\_\{ic\}\$：
+
+\$\$
+\textbackslash frac\{\textbackslash partial L\_i\}\{\textbackslash partial s\} = p\_i - y\_i  \textbackslash quad\textbackslash text\{(10 维向量)\}
+\$\$
+
+\$\$
+\textbackslash frac\{\textbackslash partial L\_i\}\{\textbackslash partial W\_2\} = \textbackslash frac\{\textbackslash partial L\_i\}\{\textbackslash partial s\} \textbackslash cdot h\_i\textasciicircum \textbackslash top, \textbackslash quad\textbackslash frac\{\textbackslash partial L\_i\}\{\textbackslash partial b\_2\} = \textbackslash frac\{\textbackslash partial L\_i\}\{\textbackslash partial s\}
+\$\$
+
+\$\$
+\textbackslash frac\{\textbackslash partial L\_i\}\{\textbackslash partial h\} = W\_2\textasciicircum \textbackslash top \textbackslash frac\{\textbackslash partial L\_i\}\{\textbackslash partial s\}
+\$\$
+
+\$\$
+\textbackslash frac\{\textbackslash partial L\_i\}\{\textbackslash partial z\_1\} = \textbackslash frac\{\textbackslash partial L\_i\}\{\textbackslash partial h\} \textbackslash odot (1 - \textbackslash tanh\textasciicircum 2(z\_1))
+\$\$
+
+\$\$
+\textbackslash frac\{\textbackslash partial L\_i\}\{\textbackslash partial W\_1\} = \textbackslash frac\{\textbackslash partial L\_i\}\{\textbackslash partial z\_1\} \textbackslash cdot x\_i\textasciicircum \textbackslash top, \textbackslash quad\textbackslash frac\{\textbackslash partial L\_i\}\{\textbackslash partial b\_1\} = \textbackslash frac\{\textbackslash partial L\_i\}\{\textbackslash partial z\_1\}
+\$\$
+
+对全部 \$n\$ 个样本取平均，更新：
+
+\$\$
+\textbackslash theta := \textbackslash theta - \textbackslash eta \textbackslash cdot \textbackslash frac\{1\}\{n\} \textbackslash sum\_i \textbackslash frac\{\textbackslash partial L\_i\}\{\textbackslash partial \textbackslash theta\}, \textbackslash quad \textbackslash eta = 0.5
+\$\$
+
+\begin{lstlisting}
+def backward(X, Y, z1, h, p, W2):
+    n = X.shape[0]
+    # 输出层梯度
+    ds = p - Y  # (n, 10)
+    dW2 = ds.T @ h / n  # (10, 16)
+    db2 = ds.mean(axis=0)  # (10,)
+    # 隐藏层梯度
+    dh = ds @ W2  # (n, 16)
+    dz1 = dh * (1 - np.tanh(z1) ** 2)  # (n, 16)
+    dW1 = dz1.T @ X / n  # (16, 64)
+    db1 = dz1.mean(axis=0)  # (16,)
+    return dW1, db1, dW2, db2
+
+
+# 梯度下降
+lr = 0.5
+n_epochs = 200
+loss_history = np.zeros(n_epochs)
+
+for epoch in range(n_epochs):
+    # 前向
+    z1, h, s, p = forward(X_train, W1, b1, W2, b2)
+    loss = cross_entropy(p, Y_train)
+    loss_history[epoch] = loss
+    # 反向
+    dW1, db1, dW2, db2 = backward(X_train, Y_train,
+                                   z1, h, p, W2)
+    # 更新
+    W1 -= lr * dW1
+    b1 -= lr * db1
+    W2 -= lr * dW2
+    b2 -= lr * db2
+
+    if (epoch + 1) % 20 == 0:
+        print(f'Epoch {epoch+1:3d}: loss = {loss:.6f}')
+
+print(f'\n最终训练损失: {loss_history[-1]:.6f}')\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+Epoch  20: loss = 1.520146
+Epoch  40: loss = 0.740609
+Epoch  60: loss = 0.440513
+Epoch  80: loss = 0.321398
+Epoch 100: loss = 0.261222
+Epoch 120: loss = 0.224343
+Epoch 140: loss = 0.198896
+Epoch 160: loss = 0.179994
+Epoch 180: loss = 0.165253
+Epoch 200: loss = 0.153351
+
+最终训练损失: 0.153351
+\end{lstlisting}
+
+\begin{lstlisting}
+# 绘制训练损失曲线
+plt.figure(figsize=(10, 5))
+plt.plot(range(1, n_epochs + 1), loss_history,
+         'b-', linewidth=1.5)
+plt.xlabel('迭代次数')
+plt.ylabel('交叉熵损失')
+plt.title('图5: 训练损失随迭代次数变化')
+plt.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()\end{lstlisting}
+
+\begin{center}\includegraphics[width=\textwidth]{卢洁芸_2026213102_第5题_images/img_1.png}\end{center}
+
+---
+\#\# (c) 测试集评估与结果展示
+
+使用训练好的模型预测测试集，报告分类准确率，展示至少 10 幅测试图像及其真实类别、预测类别。
+
+\begin{lstlisting}
+# 测试集预测
+_, _, _, p_test = forward(X_test, W1, b1, W2, b2)
+y_pred = np.argmax(p_test, axis=1)
+accuracy = np.mean(y_pred == y_test)
+print(f'测试集分类准确率: {accuracy:.4f}  ({accuracy*100:.2f}%)')
+print()
+
+# 混淆矩阵
+confusion = np.zeros((10, 10), dtype=int)
+for t, p in zip(y_test, y_pred):
+    confusion[t, p] += 1
+print('混淆矩阵 (行=真实, 列=预测):')
+print(confusion)\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+测试集分类准确率: 0.9349  (93.49%)
+
+混淆矩阵 (行=真实, 列=预测):
+[[176   0   0   0   2   0   0   0   0   0]
+ [  0 163   1   0   0   1   0   0   4  13]
+ [  0   3 172   0   0   0   0   0   2   0]
+ [  0   0  10 166   0   4   0   1   2   0]
+ [  0   4   0   0 174   0   0   0   3   0]
+ [  0   0   0   1   0 179   0   0   0   2]
+ [  0   3   0   0   2   0 175   0   1   0]
+ [  0   0   0   0   4   4   0 158   2  11]
+ [  0   9   0   0   0   3   0   0 154   8]
+ [  0   0   0   3   6   2   0   0   6 163]]
+\end{lstlisting}
+
+\begin{lstlisting}
+# 展示 10 张测试图像
+np.random.seed(123)
+indices = np.random.choice(n_test, 10, replace=False)
+
+fig, axes = plt.subplots(2, 5, figsize=(12, 5))
+for idx, ax in enumerate(axes.flat):
+    i = indices[idx]
+    img = X_test[i].reshape(8, 8)
+    ax.imshow(img, cmap='gray_r', vmin=0, vmax=1)
+    true_digit = y_test[i]
+    pred_digit = y_pred[i]
+    color = 'green' if true_digit == pred_digit else 'red'
+    ax.set_title(f'真: {true_digit} 预: {pred_digit}',
+                 color=color)
+    ax.axis('off')
+
+plt.suptitle('图6: 测试图像 — 真实类别与预测类别', fontsize=14)
+plt.tight_layout()
+plt.show()\end{lstlisting}
+
+\begin{center}\includegraphics[width=\textwidth]{卢洁芸_2026213102_第5题_images/img_2.png}\end{center}
+
+
+
+\end{document}

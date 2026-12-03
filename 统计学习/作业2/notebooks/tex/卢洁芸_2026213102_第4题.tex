@@ -1,0 +1,317 @@
+\documentclass[a4paper,12pt]{article}
+\usepackage[UTF8]{ctex}
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{xcolor}
+\geometry{margin=2cm}
+
+\lstset{
+    basicstyle=\small\ttfamily,
+    backgroundcolor=\color{gray!10},
+    frame=single,
+    breaklines=true,
+    columns=fullflexible
+}
+\lstdefinestyle{output}{
+    backgroundcolor=\color{blue!5},
+    basicstyle=\small\ttfamily\color{blue!80!black}
+}
+
+\title{卢洁芸_2026213102_第4题}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\# 《统计学习》作业2 — 第4题：多维尺度分析与聚类
+
+**数据：** `wine.csv`（178 条观测，16 列）  
+**目标：** 先将数据降至二维，再将样本聚为 3 类，并与原始特征空间中的聚类结果比较。  
+使用全部样本的 13 个特征，按列中心化和标准化（使用全样本总体标准差）。品种标签仅用于最后评价。
+
+\begin{lstlisting}
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import matplotlib
+
+matplotlib.rcParams['font.family'] = 'Heiti TC'
+matplotlib.rcParams['axes.unicode_minus'] = False
+
+df = pd.read_csv('../wine.csv')
+print(df.head())\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+   sample_id  target  split  ...   hue  od280_od315  proline
+0          1       1  train  ...  1.04         3.92     1065
+1          2       1   test  ...  1.05         3.40     1050
+2          3       1   test  ...  1.03         3.17     1185
+3          4       1  train  ...  0.86         3.45     1480
+4          5       1  train  ...  1.04         2.93      735
+
+[5 rows x 16 columns]
+\end{lstlisting}
+
+\begin{lstlisting}
+feature_cols = [
+    'alcohol', 'malic_acid', 'ash',
+    'alcalinity_of_ash', 'magnesium',
+    'total_phenols', 'flavanoids',
+    'nonflavanoid_phenols', 'proanthocyanins',
+    'color_intensity', 'hue', 'od280_od315',
+    'proline']
+X = df[feature_cols].values.astype(float)
+y_true = df['target'].values.astype(int)
+n, p = X.shape
+print(f'样本数: {n}, 特征数: {p}')
+print(f'品种取值: {np.unique(y_true)}')
+# 中心化和标准化（全样本总体标准差）
+X_center = X - X.mean(axis=0)
+X_std = X_center / X.std(axis=0, ddof=0)
+print('标准化后均值 ~ 0, 标准差 ~ 1')\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+样本数: 178, 特征数: 13
+品种取值: [1 2 3]
+标准化后均值 ~ 0, 标准差 ~ 1
+\end{lstlisting}
+
+---
+\#\# (a) 经典多维尺度分析（MDS）
+
+令 \$D\textasciicircum \{(2)\} = (\textbackslash |x\_i - x\_j\textbackslash |\textasciicircum 2)\_\{ij\}\$，\$J = I - \textbackslash frac\{1\}\{n\} \textbackslash mathbf\{1\}\textbackslash mathbf\{1\}\textasciicircum \textbackslash top\$，
+
+对 \$-\textbackslash frac\{1\}\{2\} J D\textasciicircum \{(2)\} J\$ 进行特征分解，取前 2 个特征值对应的特征向量作为降维结果。
+
+\begin{lstlisting}
+def classical_mds(X, n_components=2):
+    n = X.shape[0]
+    X_norm = np.sum(X ** 2, axis=1)
+    D2 = (X_norm[:, None] + X_norm[None, :]
+          - 2 * X @ X.T)
+    J = np.eye(n) - np.ones((n, n)) / n
+    B = -0.5 * J @ D2 @ J
+    eigvals, eigvecs = np.linalg.eigh(B)
+    idx = np.argsort(eigvals)[::-1][:n_components]
+    eigvals_k = eigvals[idx]
+    eigvecs_k = eigvecs[:, idx]
+    X_mds = eigvecs_k * np.sqrt(eigvals_k)
+    return X_mds, eigvals
+
+X_mds, eigvals_mds = classical_mds(X_std, n_components=2)
+ev1, ev2 = eigvals_mds[-1], eigvals_mds[-2]
+var_ratio = (ev1 + ev2) / np.sum(eigvals_mds)
+print(f'前 2 个特征值: {ev1:.2f}, {ev2:.2f}')
+print(f'解释方差比: {var_ratio:.4f}')\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+前 2 个特征值: 837.64, 444.46
+解释方差比: 0.5541
+\end{lstlisting}
+
+\begin{lstlisting}
+plt.figure(figsize=(8, 6))
+colors = ['#e41a1c', '#377eb8', '#4daf4a']
+labels_mark = ['品种 1', '品种 2', '品种 3']
+for k in [1, 2, 3]:
+    mask = y_true == k
+    plt.scatter(X_mds[mask, 0], X_mds[mask, 1],
+                c=colors[k-1], label=labels_mark[k-1],
+                edgecolors='white', linewidth=0.5,
+                alpha=0.8, s=40)
+plt.xlabel('MDS 维度 1')
+plt.ylabel('MDS 维度 2')
+plt.title('图4a: MDS 降维结果（按真实品种着色）')
+plt.legend()
+plt.gca().set_aspect('equal')
+plt.tight_layout()
+plt.show()\end{lstlisting}
+
+\begin{center}\includegraphics[width=\textwidth]{卢洁芸_2026213102_第4题_images/img_1.png}\end{center}
+
+---
+\#\# (b) K 均值聚类（MDS 降维后数据）
+
+将降维后的二维数据聚为 3 类。
+- 随机选取 3 个不同样本作为初始中心
+- 最大迭代 50 次
+- 若出现空簇则重新初始化
+- 从 10 次未出现空簇的运行中选择最终簇内平方和最小的结果
+
+\begin{lstlisting}
+def kmeans_one_run(X, k=3, max_iter=50):
+    n = X.shape[0]
+    idx = np.random.choice(n, k, replace=False)
+    centers = X[idx].copy()
+    sse_trace = []
+    for iteration in range(max_iter):
+        dists = np.sum(
+            (X[:, None, :] - centers[None, :, :]) ** 2,
+            axis=2)
+        labels = np.argmin(dists, axis=1)
+        for j in range(k):
+            if np.sum(labels == j) == 0:
+                return None
+        new_centers = np.array([
+            X[labels == j].mean(axis=0)
+            for j in range(k)])
+        sse = 0.0
+        for j in range(k):
+            sse += np.sum((X[labels == j] - centers[j]) ** 2)
+        sse_trace.append(sse)
+        if np.allclose(centers, new_centers):
+            break
+        centers = new_centers
+    return labels, centers, sse_trace
+
+def kmeans_best_run(X, k=3, n_runs=10, max_iter=50):
+    best = None
+    best_sse = np.inf
+    attempts = 0
+    while attempts < n_runs:
+        result = kmeans_one_run(X, k, max_iter)
+        if result is not None:
+            attempts += 1
+            labels, centers, sse_tr = result
+            if sse_tr[-1] < best_sse:
+                best_sse = sse_tr[-1]
+                best = (labels, centers, sse_tr)
+    return best
+
+np.random.seed(42)
+result_mds = kmeans_best_run(X_mds, k=3, n_runs=10)
+labels_mds, centers_mds, sse_trace_mds = result_mds
+print(f'K-means on MDS:')
+print(f'  最终簇内平方和: {sse_trace_mds[-1]:.2f}')
+print(f'  迭代次数: {len(sse_trace_mds)}')
+for j in range(3):
+    print(f'  簇 {j+1}: {np.sum(labels_mds == j)} 个样本')\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+K-means on MDS:
+  最终簇内平方和: 259.51
+  迭代次数: 5
+  簇 1: 49 个样本
+  簇 2: 64 个样本
+  簇 3: 65 个样本
+\end{lstlisting}
+
+\begin{lstlisting}
+plt.figure(figsize=(8, 5))
+plt.plot(range(1, len(sse_trace_mds) + 1),
+         sse_trace_mds, 'b-o', linewidth=1.5)
+plt.xlabel('迭代次数')
+plt.ylabel('簇内平方和')
+plt.title('图4b: K-means (MDS) — 簇内平方和随迭代变化')
+plt.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()\end{lstlisting}
+
+\begin{center}\includegraphics[width=\textwidth]{卢洁芸_2026213102_第4题_images/img_2.png}\end{center}
+
+\begin{lstlisting}
+plt.figure(figsize=(8, 6))
+colors = ['#e41a1c', '#377eb8', '#4daf4a']
+for j in range(3):
+    mask = labels_mds == j
+    plt.scatter(X_mds[mask, 0], X_mds[mask, 1],
+                c=colors[j], label=f'簇 {j+1}',
+                edgecolors='white', linewidth=0.5,
+                alpha=0.8, s=40)
+plt.scatter(centers_mds[:, 0], centers_mds[:, 1],
+            c='black', marker='x', s=100,
+            linewidths=2, label='聚类中心')
+plt.xlabel('MDS 维度 1')
+plt.ylabel('MDS 维度 2')
+plt.title('图4c: K-means 聚类结果（MDS 降维数据）')
+plt.legend()
+plt.gca().set_aspect('equal')
+plt.tight_layout()
+plt.show()\end{lstlisting}
+
+\begin{center}\includegraphics[width=\textwidth]{卢洁芸_2026213102_第4题_images/img_3.png}\end{center}
+
+---
+\#\# (c) 原始数据 K-means 聚类与准确率比较
+
+对未降维的标准化数据重复 K-means 聚类，计算两种聚类结果与真实品种的匹配准确率。
+
+准确率定义：在所有簇编号与品种编号的一一对应关系中，取正确匹配比例的最大值。
+
+\begin{lstlisting}
+np.random.seed(42)
+result_orig = kmeans_best_run(X_std, k=3, n_runs=10)
+labels_orig, centers_orig, sse_trace_orig = result_orig
+print(f'K-means on 原始数据:')
+print(f'  最终簇内平方和: {sse_trace_orig[-1]:.2f}')
+for j in range(3):
+    cnt = np.sum(labels_orig == j)
+    y_vals = y_true[labels_orig == j]
+    uniq, counts = np.unique(y_vals, return_counts=True)
+    distr = dict(zip(uniq, counts))
+    print(f'  簇 {j+1}: {cnt} 个, 品种分布: {distr}')\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+K-means on 原始数据:
+  最终簇内平方和: 1277.93
+  簇 1: 65 个, 品种分布: {np.int64(2): np.int64(65)}
+  簇 2: 62 个, 品种分布: {np.int64(1): np.int64(59), np.int64(2): np.int64(3)}
+  簇 3: 51 个, 品种分布: {np.int64(2): np.int64(3), np.int64(3): np.int64(48)}
+\end{lstlisting}
+
+\begin{lstlisting}
+from itertools import permutations
+
+def clustering_accuracy(labels, y_true):
+    k = len(np.unique(labels))
+    classes = np.unique(y_true)
+    best_acc = 0.0
+    for perm in permutations(classes, k):
+        mapping = {i: perm[i] for i in range(k)}
+        pred = np.array([mapping[l] for l in labels])
+        acc = np.mean(pred == y_true)
+        if acc > best_acc:
+            best_acc = acc
+    return best_acc
+
+acc_mds = clustering_accuracy(labels_mds, y_true)
+acc_orig = clustering_accuracy(labels_orig, y_true)
+print(f'聚类准确率:')
+print(f'  MDS 降维后 K-means: {acc_mds:.4f}  ({acc_mds*100:.2f}%)')
+print(f'  原始数据 K-means:   {acc_orig:.4f}  ({acc_orig*100:.2f}%)')
+
+if acc_mds > acc_orig:
+    print('降维后聚类准确率更高，可能是因为 MDS 去除了噪声，'
+          '突出了簇结构。')
+elif acc_mds < acc_orig:
+    print('原始数据聚类准确率更高，可能是因为降维过程中'
+          '丢失了部分判别信息。')
+else:
+    print('两者准确率相同。')
+
+print('\n降维影响分析：')
+print('MDS 将 13 维数据降至 2 维，保留了样本间的主要距离结构，')
+print('但也可能会丢失高维空间中一些对区分品种有用的信息。')
+print('因此降维对聚类效果的影响取决于数据本身的特性：')
+print('若数据本质上的流形结构接近 2 维，则降维有助于去噪；')
+print('反之若判别信息分散在高维方向，则降维可能造成信息损失。')\end{lstlisting}
+
+\begin{lstlisting}[style=output]
+聚类准确率:
+  MDS 降维后 K-means: 0.9663  (96.63%)
+  原始数据 K-means:   0.9663  (96.63%)
+两者准确率相同。
+
+降维影响分析：
+MDS 将 13 维数据降至 2 维，保留了样本间的主要距离结构，
+但也可能会丢失高维空间中一些对区分品种有用的信息。
+因此降维对聚类效果的影响取决于数据本身的特性：
+若数据本质上的流形结构接近 2 维，则降维有助于去噪；
+反之若判别信息分散在高维方向，则降维可能造成信息损失。
+\end{lstlisting}
+
+
+
+\end{document}
